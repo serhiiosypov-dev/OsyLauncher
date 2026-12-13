@@ -113,6 +113,8 @@
     menu: t => { puff(t, .07, .05, vary(1400, .1), .8); kit().play(note(wander()), t + .015, .22); },
     bell: t => { for (let i = 0; i < 5; i++) { const f = vary(4300, .06); osc('sine', f, t + i * .045, .16, .028, { wet: .4 }); osc('sine', f * 1.49, t + i * .045, .08, .012); } tune(t + .05, [5, 7], .1, .45); },
     update: t => tune(t, [0, 2, 4, 7, 9], .07, .75),
+    // достижение: у испытания мелодия длиннее и торжественнее
+    ach: (t, frame = 'task') => frame === 'challenge' ? (tune(t, [0, 2, 4, 5, 7, null, 7, 9, 10], .085, .9), puff(t + .6, .4, .04, 6000, 3)) : frame === 'goal' ? tune(t, [2, 4, 7, 9], .09, .85) : tune(t, any([[0, 4, 7], [2, 4, 7], [0, 2, 7]]), .08, .8),
     // снег
     swish: t => sweep(t, .16, .07, vary(1400, .2), vary(4200, .15), .8),
     shake: t => { for (let i = 0; i < 4; i++) puff(t + i * .03 + Math.random() * .015, .05, .06, vary(2400, .3), 1.2); },

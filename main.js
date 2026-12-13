@@ -18,6 +18,7 @@ require('./main/world');
 require('./main/checks');
 require('./main/launch');
 require('./main/view');
+require('./main/achievements');
 require('./main/modpacks');
 require('./main/news');
 require('./main/update');

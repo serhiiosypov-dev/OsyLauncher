@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/skin.css">
   <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/achievements.css">
   <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
@@ -213,6 +214,9 @@
         <div class="profile-cols">
           <div class="panel"><h2>О себе</h2><p id="profBio"></p><div id="profLinks" class="link-list"></div></div>
           <div id="profHoursBlock" class="panel"><h2>Время в игре</h2><p class="hours-total" id="profHours"></p><p class="muted small">Последние семь дней</p><div id="profWeek" class="week"></div><div id="profBuilds"></div></div>
+          <div id="profAchBlock" class="panel wide" hidden><h2>Достижения</h2><div class="ach-total"><b id="profAchCount"></b><span id="profAchOf"></span></div><div id="profAchShelf" class="ach-shelf"></div><button class="ghost prof-more" id="profAchAll" hidden>Все достижения</button></div>
+          <div id="profStatsBlock" class="panel" hidden><h2>В мирах Minecraft</h2><div id="profStats" class="stat-grid"></div></div>
+          <div id="profBadgesBlock" class="panel" hidden><h2>Награды лаунчера</h2><div id="profBadges" class="badge-grid"></div></div>
         </div>
       </div>
     </section>
@@ -236,6 +240,8 @@
         <h3>Что видят друзья</h3>
         <label class="check"><input type="checkbox" id="edHours"> Часы в игре</label>
         <label class="check"><input type="checkbox" id="edBuilds"> Во что я играю</label>
+        <label class="check"><input type="checkbox" id="edAch"> Достижения и витрина</label>
+        <label class="check"><input type="checkbox" id="edStats"> Статистика из миров</label>
       </div>
       <div class="editor-foot"><button id="edCancel" class="ghost">Отмена</button><button id="edSave" class="primary">Сохранить</button></div>
     </aside>
@@ -445,7 +451,14 @@
     <div class="row end"><button id="profileSettingsCancel" class="ghost">Отмена</button><button id="profileSettingsSave" class="primary">Сохранить</button></div>
   </dialog>
 
-  <dialog id="worldsDlg" class="wide-dialog">
+  <dialog id="achDlg" class="wide-dialog ach-dialog">
+    <h2 id="achTitle">Достижения</h2>
+    <div class="ach-head"><div class="ach-progress"><b id="achCount"></b><i><span id="achBar"></span></i></div><select id="achWorld" aria-label="Мир"></select></div>
+    <div class="ach-tabs" id="achTabs"></div>
+    <div id="achGrid" class="ach-grid"></div>
+    <div class="row end"><button id="achClose" class="primary">Готово</button></div>
+  </dialog>
+  <div id="achPops" aria-live="polite"></div>  <dialog id="worldsDlg" class="wide-dialog">
     <h2 id="worldsTitle">Миры сборки</h2>
     <div id="worldsList"></div>
     <div class="row end"><button id="worldsOpenFolder" class="ghost">Открыть папку</button><button id="worldsClose" class="primary">Готово</button></div>
@@ -521,5 +534,6 @@
   <script src="app/account.js"></script>
   <script src="app/bell.js"></script>
   <script src="app/update.js"></script>
+  <script src="app/achievements.js"></script>
 </body>
 </html>

@@ -2,8 +2,9 @@
 const fs = require('fs');
 const zlib = require('zlib');
 
-// Архив игры или мода. Читаем только нужные файлы.
-function openJar(file) {
+// Архив игры или мода. Читаем только нужные файлы: по умолчанию то, из чего рисуются блоки.
+const BLOCK_FILES = /^assets\/([\w.-]+)\/(blockstates|models|textures\/blocks?)\/.+\.(json|png)$/;
+function openJar(file, only = BLOCK_FILES) {
   const fd = fs.openSync(file, 'r');
   try {
     const size = fs.fstatSync(fd).size, tail = Buffer.alloc(Math.min(size, 66000));
@@ -16,12 +17,12 @@ function openJar(file) {
     fs.readSync(fd, list, 0, length, tail.readUInt32LE(end + 16));
     for (let at = 0; at + 46 <= length && list.readUInt32LE(at) === 0x02014b50;) {
       const name = list.readUInt16LE(at + 28), next = at + 46 + name + list.readUInt16LE(at + 30) + list.readUInt16LE(at + 32);
-      const key = list.toString('utf8', at + 46, at + 46 + name), m = /^assets\/([\w.-]+)\/(blockstates|models|textures\/blocks?)\/.+\.(json|png)$/.exec(key);
+      const key = list.toString('utf8', at + 46, at + 46 + name), m = only.exec(key);
       if (m) { files.set(key, [list.readUInt16LE(at + 10), list.readUInt32LE(at + 20), list.readUInt32LE(at + 42)]); spaces.add(m[1]); }
       at = next;
     }
     return {
-      spaces, has: key => files.has(key),
+      spaces, has: key => files.has(key), keys: () => files.keys(),
       read(key) {
         const entry = files.get(key);
         if (!entry || entry[1] > 4e6) return null;

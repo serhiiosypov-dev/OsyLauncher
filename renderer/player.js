@@ -5,7 +5,23 @@
   const KEY = 'osy-profile-data';
   const FRAMES = { none: 'Без рамки', oak: 'Дуб', gold: 'Золото', diamond: 'Алмаз', emerald: 'Изумруд', redstone: 'Редстоун', amethyst: 'Аметист', ender: 'Эндер' };
   const SITES = [['youtube.com', 'YouTube', '#e0403a'], ['youtu.be', 'YouTube', '#e0403a'], ['tiktok.com', 'TikTok', '#2b2b2f'], ['t.me', 'Telegram', '#3b94d4'], ['vk.com', 'VK', '#3f7bd1'], ['twitch.tv', 'Twitch', '#8657d6'], ['discord.gg', 'Discord', '#5b66d8'], ['discord.com', 'Discord', '#5b66d8'], ['instagram.com', 'Instagram', '#c9467f'], ['x.com', 'X', '#2b2b2f'], ['twitter.com', 'X', '#2b2b2f'], ['github.com', 'GitHub', '#3a3f47'], ['steamcommunity.com', 'Steam', '#37506b'], ['spotify.com', 'Spotify', '#3a9c55'], ['boosty.to', 'Boosty', '#d9643c'], ['modrinth.com', 'Modrinth', '#2f9c5c'], ['curseforge.com', 'CurseForge', '#d66a37'], ['facebook.com', 'Facebook', '#3f6fc4'], ['reddit.com', 'Reddit', '#d95a30']];
-  const DEFAULTS = { name: '', status: '', bio: '', country: '', banner: 'biome:plains', accent: '', frame: 'none', links: [], showHours: true, showBuilds: true };
+  const DEFAULTS = { name: '', status: '', bio: '', country: '', banner: 'biome:plains', accent: '', frame: 'none', links: [], showHours: true, showBuilds: true, showAch: true, showStats: true };
+  // Награды лаунчера: считаются здесь же, по тому, что лаунчер и так знает.
+  const BADGES = [
+    ['first', 'compass', 'Первые шаги', 'Сыграть в первый раз'],
+    ['builds', 'chest', 'Коллекционер', 'Завести три сборки'],
+    ['week', 'calendar', 'Каждый день', 'Играть семь дней подряд'],
+    ['marathon', 'clock', 'Марафонец', 'Провести в игре 100 часов'],
+    ['friends', 'heads', 'Душа компании', 'Добавить пятерых друзей'],
+    ['sniper', 'snowball', 'Снежный снайпер', 'Попасть снежком в человечка 25 раз'],
+    ['hunter', 'trophy', 'Охотник за достижениями', 'Получить 50 достижений'],
+    ['miner', 'pickaxe', 'Шахтёр', 'Добыть 10 000 блоков'],
+    ['diamond', 'diamond', 'Алмазный', 'Добыть 64 алмаза'],
+    ['traveler', 'boots', 'Путешественник', 'Пройти 100 км'],
+  ];
+  const FRAMES_ACH = ['task', 'goal', 'challenge'];
+  const STATS = [['b', 'pickaxe', 'Блоков добыто'], ['k', 'sword', 'Мобов побеждено'], ['m', 'boots', 'Пройдено'], ['d', 'diamond', 'Алмазов добыто'], ['f', 'fish', 'Рыбы поймано'], ['x', 'skull', 'Смертей']];
+  const snowHits = () => Number(localStorage.getItem('osy-snow-hits')) || 0;
   const color = (value, fallback = '') => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
   const text = (value, max) => String(value ?? '').replace(/[\u0000-\u001f‪-‮⁦-⁩]/g, ' ').trim().slice(0, max);
   const picture = (value, max) => typeof value === 'string' && value.length <= max && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : '';
@@ -41,6 +57,34 @@
   const myName = data => data.name || state.account?.name || state.s?.socialUsername || window.osyT('Игрок');
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const myWeek = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return Number(state.playLog?.[dayKey(d)]) || 0; });
+  const summary = () => window.osyAchSummary?.() || null;
+  function myStats() {
+    const s = summary()?.stats; if (!s) return null;
+    return { b: Math.round(s.blocks), k: Math.round(s.kills), m: Math.round(s.meters), d: Math.round(s.diamonds), f: Math.round(s.fish), x: Math.round(s.deaths) };
+  }
+  function myAch(limit = 6) {
+    const sum = summary(); if (!sum) return null;
+    return { n: sum.done, of: sum.of, s: (window.osyAchShowcase?.(limit) || []).map(a => ({ t: a.title, d: a.desc, f: a.frame, i: a.icon || '', p: !!a.pinned })) };
+  }
+  function myBadges() {
+    const s = summary()?.stats || {}, hours = state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0);
+    // Серия из семи дней подряд где угодно в истории игры.
+    let run = 0, best = 0, prev = 0;
+    for (const day of Object.keys(state.playLog || {}).filter(k => state.playLog[k] >= 60).sort()) {
+      const t = new Date(`${day}T12:00:00`).getTime();
+      run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t;
+    }
+    const has = {
+      first: state.profiles.some(p => p.launches > 0 || p.playSeconds > 0), builds: state.profiles.length >= 3, week: best >= 7, marathon: hours >= 360000,
+      friends: socialItems.filter(f => f.kind === 'friend').length >= 5, sniper: snowHits() >= 25, hunter: (summary()?.done || 0) >= 50,
+      miner: s.blocks >= 10000, diamond: s.diamonds >= 64, traveler: s.meters >= 100000,
+    };
+    // Полученная награда остаётся, даже если сборку или мир потом удалили.
+    let kept = []; try { kept = JSON.parse(localStorage.getItem('osy-badges')) || []; } catch {}
+    const got = BADGES.filter(([id]) => has[id] || kept.includes(id)).map(([id]) => id);
+    if (got.length !== kept.length) localStorage.setItem('osy-badges', JSON.stringify(got));
+    return got;
+  }
 
   // ---------- карточка, которую видят друзья ----------
   const small = { avatar: '', banner: '', key: '' };
@@ -69,6 +113,9 @@
       avatar: small.avatar, bannerImg: data.banner === 'image' ? small.banner : '', skin: state.skin && state.skin.length < 24000 ? state.skin : '', slim: state.skinVariant === 'slim', mc: state.account?.name || '',
       hours: data.showHours ? state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0) : null, week: data.showHours ? myWeek() : null,
       top: data.showHours && data.showBuilds ? builds().slice(0, 3).map(p => ({ n: p.name.slice(0, 48), s: p.playSeconds, b: window.osyScene.biomeOf(p) })) : [],
+      ach: data.showAch ? (a => a && { n: a.n, s: a.s.map(x => ({ ...x, i: x.i.length <= 4000 ? x.i : '', p: x.p ? 1 : 0 })) })(myAch()) : null,
+      stats: data.showStats ? myStats() : null,
+      badges: myBadges(),
     };
   }
   // Всё, что пришло от другого игрока, проверяем заново: доверять его лаунчеру нельзя.
@@ -80,6 +127,9 @@
       accent: color(raw.accent), frame: FRAMES[raw.frame] ? raw.frame : 'none', links: cleanLinks(raw.links), avatar: picture(raw.avatar, 30000), skin: picture(raw.skin, 24000), slim: raw.slim === true,
       hours: raw.hours === null || raw.hours === undefined ? null : num(raw.hours, 4e8), week: Array.isArray(raw.week) ? raw.week.slice(0, 7).map(v => num(v, 86400)) : null,
       top: (Array.isArray(raw.top) ? raw.top : []).slice(0, 3).map(t => ({ n: text(t?.n, 48), s: num(t?.s, 4e8), b: window.osyScene.BIOMES[t?.b] ? t.b : 'plains' })),
+      ach: raw.ach && typeof raw.ach === 'object' ? { n: num(raw.ach.n, 1e5), s: (Array.isArray(raw.ach.s) ? raw.ach.s : []).slice(0, 6).map(a => ({ t: text(a?.t, 80), d: text(a?.d, 200), f: FRAMES_ACH.includes(a?.f) ? a.f : 'task', i: /^data:image\/png;base64,[A-Za-z0-9+/=]{1,4000}$/.test(a?.i || '') ? a.i : '', p: a?.p === 1 })).filter(a => a.t) } : null,
+      stats: raw.stats && typeof raw.stats === 'object' ? Object.fromEntries(STATS.map(([k]) => [k, num(raw.stats[k], 1e12)])) : null,
+      badges: (Array.isArray(raw.badges) ? raw.badges : []).filter(id => BADGES.some(b => b[0] === id)).slice(0, BADGES.length),
     };
   }
   window.osyProfileCard = card; window.osyCleanCard = cleanCard;
@@ -145,7 +195,36 @@
       const showBuilds = me ? (draft || own()).showBuilds : true;
       q('#profBuilds').innerHTML = showBuilds ? top.map(t => `<div class="playtime"><span class="slot"><img src="${window.osyScene.blockIcon(t.b)}" alt=""></span><span>${esc(t.n)}</span><b>${esc(playtimeLabel(t.s))}</b></div>`).join('') : '';
     }
+    renderExtras(me, data);
   }
+  // Достижения, статистика из миров и награды лаунчера.
+  const plate = (icon, frame) => `<span class="ach-plate ${esc(frame)}">${icon ? `<img src="${esc(icon)}" alt="">` : window.osyPixels.html('trophy')}</span>`;
+  const big = n => Number(n || 0).toLocaleString(window.osyLocale());
+  const distance = m => m >= 1000 ? `${(m / 1000).toLocaleString(window.osyLocale(), { maximumFractionDigits: m >= 100000 ? 0 : 1 })} ${window.osyT('км')}` : `${big(m)} ${window.osyT('м')}`;
+  function renderExtras(me, data) {
+    const settings = me ? { ...own(), ...(draft || {}) } : null;
+    const ach = me ? myAch() : data.ach, stats = me ? myStats() : data.stats, badges = me ? myBadges() : data.badges || [];
+    const achHidden = me ? !settings.showAch && !!draft : !ach;
+    q('#profAchBlock').hidden = achHidden;
+    if (!achHidden) {
+      q('#profAchCount').textContent = ach ? big(ach.n) : '0';
+      q('#profAchOf').textContent = ach?.of ? window.osyT('из {{count}} во всех сборках', { count: big(ach.of) }) : window.osyT('получено');
+      q('#profAchShelf').innerHTML = (ach?.s || []).map(a => `<div class="ach-show ${esc(a.f)}${a.p ? ' pinned' : ''}" title="${esc(a.d)}">${plate(a.i, a.f)}<span><b>${esc(a.t)}</b><small>${esc(a.d)}</small></span></div>`).join('')
+        || `<p class="muted">${esc(window.osyT(me ? 'Пока пусто. Сыграйте в любую сборку от 1.12 — достижения появятся здесь сами. Отметьте звёздочкой до трёх любимых, и они встанут на витрину.' : 'Друг пока не получил достижений.'))}</p>`;
+      q('#profAchAll').hidden = !me;
+    }
+    const statsHidden = me ? (!settings.showStats && !!draft) || !stats : !stats;
+    q('#profStatsBlock').hidden = statsHidden;
+    if (!statsHidden) q('#profStats').innerHTML = STATS.map(([k, icon, label]) => `<div class="stat">${window.osyPixels.html(icon)}<b>${esc(k === 'm' ? distance(stats[k]) : big(stats[k]))}</b><small>${esc(window.osyT(label))}</small></div>`).join('');
+    const shown = me ? BADGES : BADGES.filter(([id]) => badges.includes(id));
+    q('#profBadgesBlock').hidden = !shown.length;
+    q('#profBadges').innerHTML = shown.map(([id, icon, title, goal]) => `<div class="badge${badges.includes(id) ? ' got' : ''}" title="${esc(window.osyT(goal))}">${window.osyPixels.html(icon)}<b>${esc(window.osyT(title))}</b><small>${esc(window.osyT(goal))}</small></div>`).join('');
+  }
+  q('#profAchAll').onclick = () => {
+    const per = Object.entries(summary()?.per || {}).sort((a, b) => b[1].done - a[1].done);
+    const id = per[0]?.[0] || state.sel || state.profiles[0]?.id;
+    if (id) openAchievements(id);
+  };
   const shortTime = seconds => seconds >= 3600 ? `${Math.round(seconds / 360) / 10} ${window.osyT('ч')}` : `${Math.round(seconds / 60)} ${window.osyT('мин')}`;
   function open(friend = null) { view = friend; closeEditor(); openTab('profile'); }
 
@@ -163,7 +242,7 @@
     draft.name = myName(draft).slice(0, 24);
     for (const [key, field] of Object.entries(fields)) q(field).value = draft[key] || '';
     q('#edAccentOn').checked = !!draft.accent; q('#edAccent').value = draft.accent || '#86b84f'; q('#edAccent').disabled = !draft.accent;
-    q('#edHours').checked = draft.showHours; q('#edBuilds').checked = draft.showBuilds;
+    q('#edHours').checked = draft.showHours; q('#edBuilds').checked = draft.showBuilds; q('#edAch').checked = draft.showAch; q('#edStats').checked = draft.showStats;
     drawEditor();
     q('#profileEditor').hidden = false; q('#profile').classList.add('editing');
     render();
@@ -190,6 +269,8 @@
   q('#edAccent').oninput = e => { draft.accent = e.target.value; render(); };
   q('#edHours').onchange = e => { draft.showHours = e.target.checked; render(); };
   q('#edBuilds').onchange = e => { draft.showBuilds = e.target.checked; render(); };
+  q('#edAch').onchange = e => { draft.showAch = e.target.checked; render(); };
+  q('#edStats').onchange = e => { draft.showStats = e.target.checked; render(); };
   q('#edBanners').onclick = async e => {
     const banner = e.target.closest('[data-banner]')?.dataset.banner; if (!banner) return;
     if (banner === 'image') {
@@ -231,7 +312,11 @@
   }
   const place = () => crowd?.place();
   // Снежки из winter.js попадают в человечков.
-  window.osyFolkHit = (x, y, vx, vy, r) => !!crowd?.hit(x, y, vx, vy, r);
+  window.osyFolkHit = (x, y, vx, vy, r) => {
+    const hit = !!crowd?.hit(x, y, vx, vy, r);
+    if (hit) localStorage.setItem('osy-snow-hits', String(snowHits() + 1));
+    return hit;
+  };
   window.osyFolkTops = () => crowd ? crowd.tops() : null;
   // Броски видны друзьям. Публичные реле не любят частых записей, поэтому у игры свой
   // запас — восемь записей за десять секунд; чат и статусы из-за неё не ждут.
@@ -359,5 +444,5 @@
 
   // Сообщает app.js, что состояние лаунчера обновилось.
   function update() { folk(); servers(); pingServers(); render(); wardrobe(); prepareCard().catch(() => {}); publish(); }
-  window.osyPlayer = { look: () => ({ skin: mySkin(), slim: state.skinVariant === 'slim' }), own, open, render, folk, place, update, wardrobe, model, stage, closeEditor, friend: () => view, reset: () => { view = null; } };
+  window.osyPlayer = { publish, look: () => ({ skin: mySkin(), slim: state.skinVariant === 'slim' }), own, open, render, folk, place, update, wardrobe, model, stage, closeEditor, friend: () => view, reset: () => { view = null; } };
 })();

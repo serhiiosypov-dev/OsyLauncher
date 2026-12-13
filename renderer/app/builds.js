@@ -87,6 +87,7 @@ async function buildAction(e) {
   if (e.target.closest('[data-build-new]')) return $('#new').click();
   if (on('build-mods')) return openTab('mods');
   if (on('build-shots')) return openShots(on('build-shots'));
+  if (on('build-ach')) return openAchievements(on('build-ach'));
   if (on('build-biome')) return openBiomes(on('build-biome'));
   if (on('build-folder')) { try { await call('profile:open', on('build-folder')); } catch {} return; }
   const repair = on('repair'), exportId = on('profile-export'), showBackups = on('backup-list'), profileSettings = on('profile-settings'), worlds = on('worlds');

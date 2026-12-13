@@ -11,6 +11,7 @@ const { msAuth } = require('./account');
 const { skinAgentArgs } = require('./skins');
 const { parseServerAddress, formatServerAddress } = require('./servers');
 const { watchLanWorld, stopLanWatch } = require('./world');
+const achievements = require('./achievements');
 
 function launchJvmArgs(p, versionJson, custom, configured) {
   const natives = path.join(ROOT, 'natives', `${p.mc}-java`);
@@ -78,6 +79,7 @@ async function launchGame(arg) {
   live.stopRequested = false;
   launcher.on('data', t => {
     log(t);
+    try { achievements.onLine(p, t); } catch {}
     if (playedMarked) return;
     playedMarked = true; playedFrom = Date.now();
     p.launches = (Number(p.launches) || 0) + 1;
@@ -96,6 +98,7 @@ async function launchGame(arg) {
   launcher.on('debug', log);
   launcher.on('close', (code, signal) => {
     if (gameProcess) gameProcesses.delete(gameProcess);
+    achievements.onClose(p);
     stopLanWatch();
     if (playedFrom) {
       addPlayTime(playedFrom, Date.now());

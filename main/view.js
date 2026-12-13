@@ -67,3 +67,5 @@ ipcMain.handle('profile:world', (_, { id, on } = {}) => {
   if (on) delete p.worldOff; else p.worldOff = true;
   save(); return pub();
 });
+
+module.exports = { gameJars, decode };

@@ -1,6 +1,16 @@
 {
   "news": [
     {
+      "id": "v1.21.0",
+      "date": "2026-12-13",
+      "title": { "ru": "Что нового в 1.21", "en": "What's new in 1.21" },
+      "text": {
+        "ru": "Достижения из игры: когда вы получаете достижение в Minecraft, лаунчер сразу его показывает, а у каждой сборки есть кнопка «Достижения» со всем списком. В профиле теперь витрина достижений, статистика из миров и награды лаунчера — и друзья всё это видят, а вы видите их достижения.",
+        "en": "In-game advancements: when you make an advancement in Minecraft, the launcher shows it right away, and every build has an Advancements button with the full list. Your profile now has an advancement showcase, world statistics and launcher awards — friends can see all of it, and you see theirs."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
       "id": "v1.20.0",
       "date": "2026-12-13",
       "title": { "ru": "Что нового в 1.20", "en": "What's new in 1.20" },

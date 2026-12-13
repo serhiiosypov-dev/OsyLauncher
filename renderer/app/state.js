@@ -161,7 +161,7 @@ function renderProfiles() {
       played && window.osyT('В игре {{time}}.', { time: played }),
     ].filter(Boolean).join(' ');
   } else $('#dinfo').textContent = window.osyT('Создайте сборку, чтобы начать');
-  $('#buildLinks').innerHTML = p ? [['data-build-mods', 'Моды', 'chest'], ['data-worlds', 'Миры', 'compass'], ['data-build-shots', 'Скриншоты', 'painting'], ['data-profile-settings', 'Параметры', 'lever'], ['data-build-folder', 'Открыть папку', 'folder'], ['data-build-menu', 'Ещё', 'dots']].map(([key, label, icon]) => `<button class="ghost" ${key}="${p.id}">${icon ? window.osyPixels.html(icon) : ''}${window.osyT(label)}</button>`).join('') : `<button class="primary" data-build-new>${window.osyT('Новая сборка')}</button>`;
+  $('#buildLinks').innerHTML = p ? [['data-build-mods', 'Моды', 'chest'], ['data-worlds', 'Миры', 'compass'], ['data-build-ach', 'Достижения', 'trophy'], ['data-build-shots', 'Скриншоты', 'painting'], ['data-profile-settings', 'Параметры', 'lever'], ['data-build-folder', 'Открыть папку', 'folder'], ['data-build-menu', 'Ещё', 'dots']].map(([key, label, icon]) => `<button class="ghost" ${key}="${p.id}">${icon ? window.osyPixels.html(icon) : ''}${window.osyT(label)}</button>`).join('') : `<button class="primary" data-build-new>${window.osyT('Новая сборка')}</button>`;
   $('#playbtn').hidden = !p;
   renderPlay();
   if (state.sel) localStorage.setItem('sel', state.sel);

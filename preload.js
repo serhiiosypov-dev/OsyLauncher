@@ -71,6 +71,8 @@ const invokeChannels = new Set([
   'world:view',
   'world:edit',
   'news:list',
+  'ach:list',
+  'ach:summary',
   'update:check',
   'update:install',
   'modpack:install',
@@ -110,6 +112,8 @@ const invokeChannels = new Set([
 ]);
 
 const eventChannels = new Set([
+  'ach:got',
+  'ach:changed',
   'log',
   'progress',
   'transfer',

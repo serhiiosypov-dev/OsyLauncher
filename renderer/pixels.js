@@ -48,7 +48,26 @@
     book: [{ o: '#3a1d12', b: '#8b4a2b', y: '#e6c35c', w: '#ece8de' },
       '............', '..ooooooooo.', '.obbbbbbbbo.', '.obyyyyyybo.', '.obbbbbbbbo.', '.obbbbbbbbo.', '.obbyybbbbo.', '.obbbbbbbbo.', '.obbbbbbbbo.', '.owwwwwwwwo.', '..ooooooooo.', '............'],
     door: [{ w: '#a8c6d8', b: '#a5783f', o: '#5a3c1c', k: '#2a2a2a' },
-      '............', '..oooooooo..', '..owwoowwo..', '..owwoowwo..', '..oooooooo..', '..obbobbbo..', '..obbobbko..', '..obbobbbo..', '..oooooooo..', '..obbobbbo..', '..oooooooo..', '............'],  };
+      '............', '..oooooooo..', '..owwoowwo..', '..owwoowwo..', '..oooooooo..', '..obbobbbo..', '..obbobbko..', '..obbobbbo..', '..oooooooo..', '..obbobbbo..', '..oooooooo..', '............'],    trophy: [{ o: '#6b4a12', y: '#f2c94c', l: '#fff0a8', d: '#c79a26', b: '#5a3c1c' },
+      '............', '.oooooooooo.', 'oylyyyyyyyyo', 'oyo.yyyyd.yo', 'oyo.lyyyd.yo', '.oo.yyyyd.o.', '...oyyyydo..', '....oyydo...', '.....oyo....', '....oyydo...', '...bbbbbbb..', '...bbbbbbb..'],
+    pickaxe: [{ o: '#2a2c30', d: '#4fc7c2', l: '#b7f3ee', h: '#8a6a42', s: '#5f4729' },
+      '............', '..ooooooo...', '.oldddddlo..', '.odooooodo..', '..o...oshdo.', '.......ohdo.', '......ohho..', '.....ohho...', '....ohho....', '...ohho.....', '..ohso......', '..oo........'],
+    sword: [{ o: '#2a2c30', l: '#e9edf0', m: '#b8c0c8', h: '#8a6a42', g: '#5f4729', y: '#e2b93b' },
+      '..........oo', '.........olo', '........olmo', '.......olmo.', '......olmo..', '.....olmo...', '.oo.olmo....', '.oyoomo.....', '..oyyo......', '..ohyyo.....', '.ohgo.yo....', '.oo...oo....'],
+    boots: [{ o: '#3a2414', b: '#8b5a2b', l: '#b07a43', d: '#6b4220' },
+      '............', '............', '.oooo..oooo.', '.oblo..oblo.', '.oblo..oblo.', '.oblo..oblo.', '.obloo.obloo', '.obllbooblll', '.oddddoodddd', '.oooooooooo.', '............', '............'],
+    diamond: [{ o: '#14504d', d: '#2fb8b0', l: '#a8f4ee', w: '#ffffff', m: '#1f8a84' },
+      '............', '............', '...oooooo...', '..olwlddmo..', '.olwlddddmo.', 'odddddddddmo', '.odddddddmo.', '..odddddmo..', '...odddmo...', '....odmo....', '.....oo.....', '............'],
+    fish: [{ o: '#1f3a4a', b: '#5a9bc0', l: '#a9d4ea', e: '#111111', t: '#3d7396' },
+      '............', '............', '............', '...oooo...oo', '..obbbbo.oto', '.obellbbootb', '.obblbbbbto.', '.obbbbbbootb', '..obbbbo.oto', '...oooo...oo', '............', '............'],
+    skull: [{ o: '#3a3a3a', w: '#e8e4d8', s: '#bdb8aa', e: '#1a1a1a' },
+      '............', '..oooooooo..', '.owwwwwwwwo.', '.owwwwwwwwo.', '.oweewweewo.', '.oweewweewo.', '.owwwwwwwwo.', '.osswweswso.', '..owwswwwo..', '..owswswso..', '..oooooooo..', '............'],
+    snowball: [{ o: '#7a92ad', w: '#ffffff', s: '#cfe0f0', d: '#a8bfd8' },
+      '............', '............', '....oooo....', '...owwwso...', '..owwwwsso..', '..owwwssso..', '..owwsssdo..', '..osssssdo..', '...osdddo...', '....oooo....', '............', '............'],
+    clock: [{ o: '#6b4a12', g: '#e2b93b', l: '#fbe58a', d: '#1f2b44', s: '#f6d77a', w: '#9fd6ff' },
+      '............', '...oooooo...', '..ogllllgo..', '.oglddddlgo.', '.olddwwddlo.', '.olddwwddlo.', '.olsssssslo.', '.olssddsslo.', '.oglssssglo.', '..ogllllgo..', '...oooooo...', '............'],
+    calendar: [{ o: '#3a3a3a', r: '#d8403a', p: '#f1efe8', g: '#86b84f', k: '#9a9a9a' },
+      '............', '..o....o....', '.oroooorooo.', '.orrrrrrrro.', '.opppppppppo', '.opgkpgkpgpo', '.opppppppppo', '.opgkpgkpkpo', '.opppppppppo', '.opkpkpppppo', '.ooooooooooo', '............'],  };
   const made = {};
   function icon(name) {
     if (made[name]) return made[name];
