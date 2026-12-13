@@ -66,6 +66,7 @@ function bellMarkTab() {
 function toggleBell(force) {
   const menu = $('#bellMenu'), open = typeof force === 'boolean' ? force : menu.hidden;
   if (!open && !menu.hidden) bellMarkTab();
+  if (open && menu.hidden) sfx.bell();
   menu.hidden = !open;
   $('#bellBtn').setAttribute('aria-expanded', String(open));
   if (open) {

@@ -21,7 +21,8 @@ window.osyStartSplash = finishStartup;
 setTimeout(finishStartup, 2500);
 
 const THEME_KEY = 'osy-theme-v5';
-const DEFAULT_THEME = { mode: 'dark', autoAccent: true, accent: '#86b84f', bgColor: '#2b2d31', textColor: '#eceae4', wallpaper: '', wallpaperName: '', scale: 100, preset: 'deepslate' };
+const DEFAULT_THEME = { mode: 'dark', autoAccent: true, accent: '#86b84f', bgColor: '#2b2d31', textColor: '#eceae4', wallpaper: '', wallpaperName: '', scale: 100, preset: 'deepslate', font: 'minecraft' };
+const FONTS = ['minecraft', 'pixel', 'arcade', 'modern', 'classic'];
 const THEME_PRESETS = {
   deepslate: { mode: 'dark', bgColor: '#2b2d31', textColor: '#eceae4' },
   lapis: { mode: 'dark', bgColor: '#1f2d4d', textColor: '#e8ecf6' },
@@ -51,6 +52,9 @@ function applyTheme(input = {}) {
   t.bgColor = validColor(t.bgColor, DEFAULT_THEME.bgColor);
   t.textColor = validColor(t.textColor, t.mode === 'light' ? '#25272a' : DEFAULT_THEME.textColor);
   t.scale = Math.max(85, Math.min(120, +t.scale || 100));
+  if (!FONTS.includes(t.font)) t.font = DEFAULT_THEME.font;
+  document.documentElement.dataset.font = t.font;
+  document.querySelectorAll('#fontPresets .font-swatch').forEach(b => b.classList.toggle('on', b.dataset.font === t.font));
   const light = t.mode === 'light', root = document.documentElement.style;
   root.setProperty('--base', t.bgColor);
   root.setProperty('--text', t.textColor);
@@ -148,6 +152,7 @@ $('#themeAutoAccent').onchange = e => saveTheme({ autoAccent: e.target.checked }
 $('#themeAccent').oninput = e => saveTheme({ accent: e.target.value });
 $('#themeBgColor').oninput = e => saveTheme({ bgColor: e.target.value, mode: luminance(e.target.value) > .35 ? 'light' : 'dark', preset: '' });
 $('#themeTextColor').oninput = e => saveTheme({ textColor: e.target.value, preset: '' });
+document.querySelectorAll('#fontPresets .font-swatch').forEach(b => { b.onclick = () => saveTheme({ font: b.dataset.font }); });
 $('#themeScale').oninput = e => { $('#themeScaleValue').textContent = e.target.value + '%'; };
 $('#themeScale').onchange = e => { saveTheme({ scale: +e.target.value }); applyScale(); };
 $('#themePresets').onclick = e => {

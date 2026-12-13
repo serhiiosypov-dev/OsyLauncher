@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' wss://nos.lol wss://relay.primal.net wss://nostr.mom wss://offchain.pub; img-src 'self' data: file: https://cdn.modrinth.com; style-src 'self'">
   <title>OsyLauncher</title>
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/window.css">
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/skin.css">
   <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
   <div class="startup-splash" id="startupSplash" aria-hidden="true"><img src="../build/icon.png" alt=""></div>
@@ -44,9 +46,9 @@
         <div class="join"><input id="nick" placeholder="Например, Alex" maxlength="16" spellcheck="false"><button id="offline" class="ghost">Добавить</button></div>
         <hr>
         <button class="menu-item" id="ms" type="button">Добавить аккаунт Microsoft</button>
-        <button class="menu-item" id="accountProfile" type="button">Профиль</button>
-        <button class="menu-item" id="accountFriends" type="button">Имя и код друга</button>
-        <button class="menu-item danger" id="out" type="button" hidden>Выйти из аккаунта</button>
+        <button class="menu-item" id="accountProfile" type="button"><img class="px" data-px="book" alt="">Профиль</button>
+        <button class="menu-item" id="accountFriends" type="button"><img class="px" data-px="nametag" alt="">Имя и код друга</button>
+        <button class="menu-item danger" id="out" type="button" hidden><img class="px" data-px="door" alt="">Выйти из аккаунта</button>
       </div>
     </div>
     <div class="window-controls">
@@ -68,7 +70,7 @@
         <div class="builds-head"><h2>Сборки</h2><button class="square" id="new" title="Новая сборка" aria-label="Новая сборка"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg></button></div>
         <input id="buildFilter" type="search" placeholder="Найти сборку" aria-label="Найти сборку" hidden>
         <div id="profiles"></div>
-        <button class="builds-import" id="importProfile">Импорт сборки</button>
+        <button class="builds-import" id="importProfile"><img class="px" data-px="hopper" alt="">Импорт сборки</button>
         <div class="builds-head servers-head"><h2>Серверы</h2><button class="square" id="serverAdd" title="Добавить сервер" aria-label="Добавить сервер"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg></button></div>
         <div id="serverList"></div>
       </aside>
@@ -265,8 +267,17 @@
               </div>
             </div>
             <div class="panel">
-              <h2>Цвета</h2>
-              <label class="set"><span>Цвет кнопок из пейзажа<small>Кнопки берут оттенок у выбранной сборки.</small></span><input type="checkbox" id="themeAutoAccent"></label>
+              <h2>Шрифт</h2>
+              <div class="font-presets" id="fontPresets">
+                <button class="font-swatch" data-font="minecraft" type="button"><b>Майнкрафт</b><small>Как в самой игре</small></button>
+                <button class="font-swatch" data-font="pixel" type="button"><b>Пиксели</b><small>Чёткий и плотный</small></button>
+                <button class="font-swatch" data-font="arcade" type="button"><b>Аркада</b><small>Ретро-заголовки</small></button>
+                <button class="font-swatch" data-font="modern" type="button"><b>Стильный</b><small>Современный и чёткий</small></button>
+                <button class="font-swatch" data-font="classic" type="button"><b>Обычный</b><small>Шрифт Windows</small></button>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>Цвета</h2>              <label class="set"><span>Цвет кнопок из пейзажа<small>Кнопки берут оттенок у выбранной сборки.</small></span><input type="checkbox" id="themeAutoAccent"></label>
               <label class="set"><span>Цвет кнопок</span><input id="themeAccent" type="color" value="#86b84f"></label>
               <label class="set"><span>Цвет фона</span><input id="themeBgColor" type="color" value="#2b2d31"></label>
               <label class="set"><span>Цвет текста</span><input id="themeTextColor" type="color" value="#eceae4"></label>
@@ -328,8 +339,9 @@
             <div class="panel">
               <h2>Звуки</h2>
               <label class="set"><span>Звуки интерфейса</span><input type="checkbox" data-pref="sound"></label>
+              <label class="set"><span>Щелчок при наведении<small>Тихий звук, когда курсор проходит по меню, вкладкам и сборкам.</small></span><input type="checkbox" data-pref="hoverSound"></label>
               <div class="set"><span><label for="prefVolume">Громкость</label></span><div class="set-control"><input type="range" id="prefVolume" min="0" max="100" step="5"></div></div>
-              <div class="set"><span><label for="prefKit">Набор звуков</label></span><div class="set-control"><select id="prefKit"><option value="wood">Дерево</option><option value="crystal">Аметист</option><option value="soft">Шерсть</option><option value="blocks">Нотный блок</option></select><button class="ghost" id="soundTest">Послушать</button></div></div>
+              <div class="set"><span><label for="prefKit">Набор звуков</label></span><div class="set-control"><select id="prefKit"><option value="wood">Дерево</option><option value="crystal">Аметист</option><option value="soft">Шерсть</option><option value="blocks">Нотный блок</option><option value="winter">Зимний</option><option value="retro">Ретро</option><option value="bubbles">Пузыри</option><option value="harp">Арфа</option></select><button class="ghost" id="soundTest">Послушать</button></div></div>
             </div>
             <div class="panel">
               <h2>Уведомления</h2>

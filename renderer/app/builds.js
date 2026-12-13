@@ -2,14 +2,15 @@
 const buildMenu = $('#buildMenu');
 function openBuildMenu(id, x, y, above = false) {
   const p = state.profiles.find(item => item.id === id); if (!p) return;
-  const item = (key, label, cls = '') => `<button class="menu-item ${cls}" role="menuitem" ${key}="${p.id}">${window.osyT(label)}</button>`;
+  const item = (key, label, cls = '', icon = '') => `<button class="menu-item ${cls}" role="menuitem" ${key}="${p.id}">${icon ? window.osyPixels.html(icon) : ''}${window.osyT(label)}</button>`;
   buildMenu.innerHTML = [
-    item('data-profile-rename', 'Переименовать'), item('data-profile-duplicate', 'Дублировать'), item('data-build-biome', 'Сменить пейзаж'),
-    item('data-profile-cover', 'Поставить обложку'), p.coverUrl ? item('data-profile-cover-clear', 'Убрать обложку') : '', '<hr>',
-    item('data-backup-list', 'Резервные копии'), item('data-profile-export', 'Экспорт'), item('data-repair', 'Починить файлы'), '<hr>',
-    state.profiles[0] !== p ? item('data-profile-up', 'Поднять в списке') : '', state.profiles.at(-1) !== p ? item('data-profile-down', 'Опустить в списке') : '',
-    item('data-del', 'Удалить', 'danger'),
+    item('data-profile-rename', 'Переименовать', '', 'nametag'), item('data-profile-duplicate', 'Дублировать', '', 'copy'), item('data-build-biome', 'Сменить пейзаж', '', 'map'),
+    item('data-profile-cover', 'Поставить обложку', '', 'painting'), p.coverUrl ? item('data-profile-cover-clear', 'Убрать обложку', '', 'barrier') : '', '<hr>',
+    item('data-backup-list', 'Резервные копии', '', 'barrel'), item('data-profile-export', 'Экспорт', '', 'pearl'), item('data-repair', 'Починить файлы', '', 'anvil'), '<hr>',
+    state.profiles[0] !== p ? item('data-profile-up', 'Поднять в списке', '', 'up') : '', state.profiles.at(-1) !== p ? item('data-profile-down', 'Опустить в списке', '', 'down') : '',
+    item('data-del', 'Удалить', 'danger', 'tnt'),
   ].join('');
+  if (buildMenu.hidden) sfx.menu();
   buildMenu.hidden = false;
   const box = buildMenu.getBoundingClientRect();
   buildMenu.style.left = `${Math.max(8, Math.min(x, innerWidth - box.width - 8))}px`;

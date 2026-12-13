@@ -18,8 +18,10 @@
   --lo: rgb(0 0 0 / .26);
   --danger: #f08672;
   --acc-ink: var(--acc);
-  --head: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", sans-serif;
-  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --sys-head: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --sys-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --head: var(--sys-head);
+  --body: var(--sys-body);
   --r: 3px;
   --bar-h: 46px;
   --crust: none;
@@ -38,6 +40,17 @@
   --acc-ink: color-mix(in srgb, var(--acc), #000 52%);
 }
 
+/* Шрифты на выбор (Внешний вид → Шрифт). Сами файлы — в fonts.css. */
+:root[data-font="minecraft"] { --head: "Osy Craft", var(--sys-head); --body: "Osy Craft", var(--sys-body); }
+:root[data-font="pixel"] { --head: "Osy Block", var(--sys-head); --body: "Osy Block", var(--sys-body); }
+:root[data-font="arcade"] { --head: "Osy Arcade", var(--sys-head); --body: "Osy Block", var(--sys-body); }
+:root[data-font="modern"] { --head: "Osy Display", var(--sys-head); --body: "Osy Text", var(--sys-body); }
+/* Пиксельным шрифтам браузер не дорисовывает жирность и наклон: буквы остаются чёткими. */
+:root[data-font="minecraft"], :root[data-font="pixel"], :root[data-font="arcade"] { font-synthesis: none; -webkit-font-smoothing: none; }
+:root[data-font="minecraft"] h1, :root[data-font="pixel"] h1 { letter-spacing: 0; }
+/* В Monocraft все буквы одной ширины, пробел выходит слишком широким. */
+:root[data-font="minecraft"] body { word-spacing: -.3em; }
+:root[data-font="arcade"] h1 { letter-spacing: 0; line-height: 1.3; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }

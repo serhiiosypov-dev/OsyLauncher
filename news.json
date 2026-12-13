@@ -1,6 +1,16 @@
 {
   "news": [
     {
+      "id": "v1.20.0",
+      "date": "2026-12-13",
+      "title": { "ru": "Что нового в 1.20", "en": "What's new in 1.20" },
+      "text": {
+        "ru": "Новые шрифты: майнкрафтовский, пиксельный, аркадный и стильный — выберите в «Настройки → Внешний вид → Шрифт». Ещё в меню появились пиксельные значки, интерфейс стал плавнее, а звуков стало больше: четыре новых набора, звуки снега и снежков.",
+        "en": "New fonts: Minecraft, pixel, arcade and stylish — pick one in Settings → Appearance → Font. Menus got pixel icons, the interface moves more smoothly, and there are more sounds: four new sound sets plus snow and snowball sounds."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
       "id": "v1.19.0",
       "date": "2026-12-13",
       "title": { "ru": "Что нового в 1.19", "en": "What's new in 1.19" },

@@ -15,7 +15,8 @@ main > section { height: 100%; }
 .build small { color: var(--muted); font-size: 12.5px; }
 .build.running small { color: var(--acc-ink); }
 .builds-empty { padding: 4px 10px; color: var(--muted); }
-.builds-import { margin: 8px 8px 0; padding: 7px 8px; text-align: left; color: var(--muted); border-radius: var(--r); }
+.builds-import { margin: 8px 8px 0; padding: 7px 8px; text-align: left; color: var(--muted); border-radius: var(--r); display: flex; align-items: center; gap: 9px; }
+.builds-import .px { width: 18px; height: 18px; opacity: .8; }
 .builds-import:hover { background: var(--raise); color: var(--text); }
 
 .world { position: relative; overflow: hidden; background: var(--base); }

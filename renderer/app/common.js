@@ -1,9 +1,9 @@
 // Общее для всех экранов: настройки звука, уведомления, окно с вопросом, связь с main.
 const PREF_KEY = 'osy-prefs';
-const prefs = { kit: 'wood', autoShare: true, sound: true, notify: true, notifyFriends: true, volume: 60, snow: true, garland: true, ...(() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })() };
+const prefs = { kit: 'wood', autoShare: true, sound: true, notify: true, notifyFriends: true, volume: 60, snow: true, garland: true, hoverSound: true, ...(() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })() };
 const savePrefs = () => localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
 const sfx = new Proxy({}, { get: (_, name) => arg => window.osySound.play(name, arg) });
-const syncSound = () => window.osySound.set({ on: prefs.sound, volume: prefs.volume, kit: prefs.kit });
+const syncSound = () => window.osySound.set({ on: prefs.sound, volume: prefs.volume, kit: prefs.kit, hover: prefs.hoverSound });
 syncSound();
 document.addEventListener('click', e => {
   const target = e.target.closest('button, .chip, summary');
@@ -14,6 +14,12 @@ document.addEventListener('click', e => {
   if (target.matches('.danger, [data-rm]')) return sfx.remove();
   if (target.classList.contains('primary')) return sfx.primary();
   sfx.click();
+}, true);
+// Тихий щелчок при наведении на пункты меню, вкладки и сборки.
+const HOVER = 'nav button, .menu-item, .build, .settings-nav button, .theme-swatch, .font-swatch, .build-links button, .play, .bell-item';
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest?.(HOVER);
+  if (el && !el.disabled && !el.contains(e.relatedTarget)) sfx.hover();
 }, true);
 document.addEventListener('change', e => { if (e.target.matches('input[type=checkbox]')) e.target.checked ? sfx.toggleOn() : sfx.toggleOff(); else if (e.target.matches('select') && e.target.id !== 'prefKit') sfx.pick(); }, true);
 let lastLevel = -1;

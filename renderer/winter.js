@@ -161,6 +161,9 @@
     const i = Math.floor((x - pile.x0) / COL);
     return i >= 0 && i < pile.h.length ? pile.h[i] : 0;
   }
+  // Звуки снега. Частые события (ловля, смахивание) звучат не чаще, чем раз в несколько кадров.
+  const heard = {};
+  const sound = (name, arg, gap = 0) => { const now = performance.now(); if (gap && now - (heard[name] || 0) < gap) return; heard[name] = now; window.osySound?.play(name, arg); };
   // Курсор, проведённый по сугробу, счищает его, и снег разлетается в сторону движения.
   function brush() {
     if (!mouse.in || mouse.speed < 1.2) return;
@@ -170,6 +173,7 @@
       const c = Math.floor((mouse.x - p.x0) / COL);
       let removed = 0;
       for (let j = c - 3; j <= c + 3; j++) if (j >= 0 && j < p.h.length && p.h[j] > 0) { removed += p.h[j]; p.h[j] = 0; }
+      if (removed > 2) sound('swish', 0, 140);
       for (let k = 0; k < Math.min(14, removed / 1.3); k++) {
         spawn(mouse.x + rand(-8, 8), p.top - rand(1, 5), { r: rand(.8, 1.8), vx: mouse.vx * rand(.25, .6) + rand(-1, 1), vy: -rand(.8, 2.4) - Math.abs(mouse.vy) * .15, thrown: true });
       }
@@ -181,6 +185,7 @@
     const el = e.target.closest?.('button, .chip'); const pile = el && piles.get(el);
     if (pile && pile.x0 !== undefined) {
       let total = 0; for (let i = 0; i < pile.h.length; i++) total += pile.h[i];
+      if (total > 4) sound('shake');
       for (let k = 0; k < Math.min(30, total / 1.6); k++) spawn(rand(pile.x0, pile.x1), pile.top - rand(0, 4), { r: rand(.8, 1.9), vx: rand(-1.2, 1.2), vy: -rand(.3, 1.8), thrown: true });
       pile.h.fill(0);
     }
@@ -225,6 +230,7 @@
     if (v < 5) return;
     const k = Math.min(1, 38 / v);
     balls.push({ x: b.x, y: b.y, vx: vx * k, vy: vy * k, r: ballR() });
+    sound('throw');
     caught = 0;
   }
   addEventListener('pointerup', endGather, true);
@@ -248,11 +254,11 @@
       for (let s = 0; s < parts && !gone; s++) {
         const prevY = b.y;
         b.vy += .32 * dt / parts; b.x += b.vx * dt / parts; b.y += b.vy * dt / parts;
-        if (window.osyFolkHit?.(b.x, b.y, b.vx, b.vy, b.r)) { splash(b.x, b.y, b.vx, b.vy, b.r); gone = true; break; }
+        if (window.osyFolkHit?.(b.x, b.y, b.vx, b.vy, b.r)) { splash(b.x, b.y, b.vx, b.vy, b.r); sound('splat', 1); gone = true; break; }
         if (b.vy > 0) for (const p of allSurf) {
           if (b.x < p.x0 || b.x > p.x1) continue;
           const sy = p.top - heightAt(p, b.x);
-          if (prevY + b.r <= sy && b.y + b.r >= sy) { addSnow(p, b.x, 2.5); splash(b.x, sy - 2, b.vx * .3, -2, b.r * .7); gone = true; break; }
+          if (prevY + b.r <= sy && b.y + b.r >= sy) { addSnow(p, b.x, 2.5); splash(b.x, sy - 2, b.vx * .3, -2, b.r * .7); sound('splat', .5); gone = true; break; }
         }
         if (b.y > H + 20 || b.x < -40 || b.x > W + 40) { if (b.y > H + 20) splash(b.x, H - 2, 0, -3, b.r * .6); gone = true; }
       }
@@ -385,6 +391,7 @@
         if (gathering && d2 < 8100) { const d = Math.sqrt(d2) || 1; f.vx -= dx / d * .18 * dt; f.vy -= dy / d * .12 * dt; }
         if (slow && (!f.thrown || gathering) && d2 < (br + f.r + (gathering ? 7 : 3)) ** 2) {
           caught = Math.min(400, caught + 1); lastCatch = t;
+          sound(gathering ? 'pack' : 'catch', Math.min(1, caught / 120), gathering ? 160 : 90);
           flakes.splice(i, 1); continue;
         }
         const mx = f.x - mouse.x, my = f.y - mouse.y, m2 = mx * mx + my * my;

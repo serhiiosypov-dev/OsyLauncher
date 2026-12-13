@@ -8,7 +8,9 @@ function showUpdateBar() {
   if (!updateInfo?.available) { bar.hidden = true; return; }
   $('#updateTitle').textContent = window.osyT('Вышла версия {{version}}', { version: updateInfo.version });
   $('#updateNote').textContent = window.osyT('Сейчас у вас {{version}}. Сборки, миры и настройки сохранятся.', { version: updateInfo.current });
+  const was = bar.hidden;
   bar.hidden = localStorage.getItem(UPDATE_LATER_KEY) === updateInfo.version && !updating;
+  if (was && !bar.hidden) sfx.update();
 }
 async function checkUpdate() {
   try {

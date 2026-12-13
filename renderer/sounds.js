@@ -5,7 +5,7 @@
   const SCALE = [0, 2, 4, 7, 9];
   const note = step => 523.25 * 2 ** ((SCALE[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
   const vary = (value, amount) => value * (1 + (Math.random() * 2 - 1) * amount);
-  let ctx = null, out = null, room = null, noise = null, lastStep = 0, options = { on: true, volume: 60, kit: 'wood' };
+  let ctx = null, out = null, room = null, noise = null, lastStep = 0, options = { on: true, volume: 60, kit: 'wood', hover: true };
 
   function start() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
@@ -59,10 +59,29 @@
     blocks: { name: 'Нотный блок', // короткие щипки из самой игры
       play(f, t, v = 1) { osc('triangle', f, t, .34, .17 * v, { wet: .12 }); osc('square', f, t, .07, .022 * v); },
       tap(t, v = 1) { osc('square', vary(620, .07), t, .028, .05 * v); puff(t, .03, .12 * v, 900, 1.4); } },
-  };
+    winter: { name: 'Зимний', // бубенцы и колокольчики
+      play(f, t, v = 1) { osc('sine', f * 2, t, .9, .09 * v, { wet: .45 }); osc('sine', f * 5.52, t, .18, .02 * v, { wet: .3 }); puff(t, .05, .035 * v, vary(6200, .1), 4); },
+      tap(t, v = 1) { for (let i = 0; i < 3; i++) puff(t + i * .018, .04, .07 * v, vary(5400, .12), 5); osc('sine', vary(3100, .08), t, .07, .025 * v, { wet: .2 }); } },
+    retro: { name: 'Ретро', // восьмибитная приставка
+      play(f, t, v = 1) { osc('square', f, t, .12, .045 * v); osc('square', f * 2, t + .045, .1, .03 * v); osc('triangle', f / 2, t, .2, .1 * v); },
+      tap(t, v = 1) { osc('square', vary(880, .06), t, .035, .04 * v, { to: 440 }); } },
+    bubbles: { name: 'Пузыри', // булькающие капли
+      play(f, t, v = 1) { osc('sine', f / 2, t, .2, .16 * v, { to: f * 1.05, wet: .15 }); osc('sine', f * 2, t + .03, .08, .03 * v, { to: f * 2.6 }); },
+      tap(t, v = 1) { const f = vary(520, .18); osc('sine', f, t, .07, .13 * v, { to: f * 2.7 }); } },
+    harp: { name: 'Арфа', // щипок струны
+      play(f, t, v = 1) { osc('triangle', f, t, 1, .16 * v, { attack: .002, wet: .3 }); osc('sine', f * 2, t, .45, .05 * v, { wet: .3 }); osc('sine', f * 3, t, .2, .02 * v); },
+      tap(t, v = 1) { osc('triangle', vary(1320, .1), t, .06, .07 * v, { attack: .001 }); puff(t, .015, .06 * v, 2600, 2); } },  };
   const kit = () => KITS[options.kit] || KITS.wood;
   const tune = (t, steps, gap = .07, v = 1) => steps.forEach((step, i) => step !== null && kit().play(note(step), t + i * gap, v));
   // Случайная нота рядом с прошлой: серия нажатий складывается в мелодию, а не в дробь.
+  // Несколько вариантов одной мелодии: «готово» и «сообщение» не звучат каждый раз одинаково.
+  const any = list => list[Math.floor(Math.random() * list.length)];
+  // Шум, который тянется по частоте: взмах, свист.
+  function sweep(t, length, peak, from, to, q = 1.2) {
+    const s = ctx.createBufferSource(); s.buffer = noise;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length);
+    s.connect(f).connect(voice(t, length, peak, length * .35, .08)); s.start(t, Math.random() * .3, length + .05);
+  }
   const wander = () => { lastStep = Math.max(-3, Math.min(4, lastStep + [-2, -1, 1, 2][Math.floor(Math.random() * 4)])); return lastStep; };
 
   const SOUNDS = {
@@ -74,28 +93,44 @@
     toggleOff: t => tune(t, [2, 0], .06, .4),
     open: t => { puff(t, .13, .07, 900, .7); kit().play(note(-1), t + .03, .35); },
     close: t => { puff(t, .1, .06, 520, .7); kit().play(note(-3), t + .02, .28); },
-    ok: t => tune(t, [0, 2, 4], .075, .8),
-    err: t => tune(t, [-2, -5], .13, .75),
+    ok: t => tune(t, any([[0, 2, 4], [0, 2, 5], [2, 4, 5], [0, 1, 2, 4]]), .075, .8),
+    err: t => tune(t, any([[-2, -5], [-1, -3, -5], [-3, -5]]), .13, .75),
     remove: t => { osc('sine', 240, t, .18, .16, { to: 90 }); puff(t + .02, .12, .12, 500, .8); },
-    msg: t => tune(t, [4, 6], .09, .7),
+    msg: t => tune(t, any([[4, 6], [3, 5], [4, 5, 7], [5, 7]]), .09, .7),
     sent: t => tune(t, [5], 0, .4),
     online: t => tune(t, [0, 3, 5], .1, .7),
     request: t => tune(t, [2, null, 2, 4], .085, .75),
     invite: t => tune(t, [0, 2, 4, null, 4, 5], .09, .85),
     joined: t => tune(t, [0, 2, 4, 5, 7], .08, .9),
     launch: t => { tune(t, [-5, -3, 0, 2, 5], .085, .9); puff(t, .5, .05, 300, .5, 'lowpass'); },
-    done: t => tune(t, [4, 5, 7], .1, .7),
+    done: t => tune(t, any([[4, 5, 7], [2, 4, 7], [5, 6, 7]]), .1, .7),
     paint: t => kit().tap(t, .22),
     thud: (t, force = .5) => { osc('sine', vary(125, .12), t, .13, .22 * force, { to: 52 }); puff(t, .07, .16 * force, 380, .8, 'lowpass'); },
     crack: (t, hard = 0) => { puff(t, .06, .2, vary(hard ? 900 : 2100, .25), .8); puff(t + .035, .05, .13, vary(hard ? 620 : 1500, .25), .9); if (hard) osc('sine', vary(170, .1), t, .08, .1, { to: 80 }); },
     level: (t, value = 0) => kit().play(note(Math.round(value * 8) - 3), t, .35),
+    // наведение: едва слышный щелчок, чтобы не надоедал
+    hover: t => { osc('sine', vary(1900, .12), t, .03, .018); },
+    menu: t => { puff(t, .07, .05, vary(1400, .1), .8); kit().play(note(wander()), t + .015, .22); },
+    bell: t => { for (let i = 0; i < 5; i++) { const f = vary(4300, .06); osc('sine', f, t + i * .045, .16, .028, { wet: .4 }); osc('sine', f * 1.49, t + i * .045, .08, .012); } tune(t + .05, [5, 7], .1, .45); },
+    update: t => tune(t, [0, 2, 4, 7, 9], .07, .75),
+    // снег
+    swish: t => sweep(t, .16, .07, vary(1400, .2), vary(4200, .15), .8),
+    shake: t => { for (let i = 0; i < 4; i++) puff(t + i * .03 + Math.random() * .015, .05, .06, vary(2400, .3), 1.2); },
+    catch: (t, size = 0) => { osc('sine', 1300 + size * 1400 + Math.random() * 120, t, .05, .02, { wet: .25 }); puff(t, .02, .02, 5000, 2); },
+    pack: t => puff(t, .06, .09, vary(900, .25), .9, 'lowpass'),
+    throw: t => sweep(t, .22, .12, 500, 2600, 1),
+    splat: (t, force = 1) => { puff(t, .14, .22 * force, vary(700, .2), .7, 'lowpass'); puff(t + .01, .09, .12 * force, vary(2200, .25), .9); osc('sine', vary(150, .1), t, .09, .12 * force, { to: 70 }); },
   };
-  let lastAt = 0;
+  let lastAt = 0, lastHover = 0;
   function play(name, arg) {
     if (!options.on || !options.volume || !SOUNDS[name] || !start()) return;
     const now = performance.now();
     if (now - lastAt < 22 && (name === 'click' || name === 'paint')) return;
-    lastAt = now;
+    if (name === 'hover') {
+      // наведение не будит звук до первого нажатия и не трещит при быстром проведении мышью
+      if (!options.hover || now - lastHover < 45 || ctx.state !== 'running') return;
+      lastHover = now;
+    } else lastAt = now;
     out.gain.value = (options.volume / 100) ** 1.4;
     try { SOUNDS[name](ctx.currentTime + .006, arg); } catch {}
   }
