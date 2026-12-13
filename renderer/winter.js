@@ -66,7 +66,7 @@
   const COL = 3, MAXH = 6;
   const piles = new WeakMap();
   let surfaces = [];
-  const SKIP = '.windowbar, .menu, dialog, .game, .winter-skip';
+  const SKIP = '.windowbar, .menu, dialog, .game, .folk, .winter-skip';
   function refreshSurfaces() {
     if (!on.snow) { surfaces = []; return; }
     const next = [];
@@ -94,7 +94,7 @@
   // Снег ложится только на кнопки, у которых есть фон: на текстовой ссылке он висел бы в воздухе.
   const solidCache = new WeakMap();
   function solid(el) {
-    if (el.matches('.build, .folk')) return true;
+    if (el.matches('.build')) return true;
     const key = el.className + '|' + (el.matches(':hover') ? 1 : 0);
     const hit = solidCache.get(el);
     if (hit && hit.key === key) return hit.value;
@@ -109,7 +109,31 @@
   document.addEventListener('click', softRefresh, true);
   setInterval(refreshSurfaces, 450);
 
-  const capAt = (pile, i) => MAXH * Math.min(1, (i + .6) / 3, (pile.h.length - i - .4) / 3);
+  const capAt = (pile, i) => (pile.max || MAXH) * Math.min(1, (i + .6) / (pile.ramp || 3), (pile.h.length - i - .4) / (pile.ramp || 3));
+
+  // Снег на человечках: макушка и плечи, их даёт folk.js. Человечек упал или его схватили — снег с него осыпается.
+  const bodyPiles = new Map();
+  let bodies = [], allSurf = [];
+  function updateBodies() {
+    const list = on.snow ? window.osyFolkTops?.() : [];
+    if (list === null || list === undefined) { bodies = []; return; }
+    const seen = new Set(), next = [];
+    for (const s of list) {
+      seen.add(s.key);
+      const n = Math.max(2, Math.floor((s.x1 - s.x0) / COL));
+      let pile = bodyPiles.get(s.key);
+      if (!pile || pile.h.length !== n) { pile = { h: new Float32Array(n), max: s.key.endsWith('|head') ? 4.5 : 3, ramp: s.key.endsWith('|head') ? 2 : 1.2 }; bodyPiles.set(s.key, pile); }
+      pile.x0 = s.x0 + ((s.x1 - s.x0) - n * COL) / 2; pile.x1 = pile.x0 + n * COL; pile.top = s.top;
+      next.push(pile);
+    }
+    for (const [key, pile] of bodyPiles) {
+      if (seen.has(key)) continue;
+      let total = 0; for (let i = 0; i < pile.h.length; i++) total += pile.h[i];
+      if (on.snow && pile.x0 !== undefined) for (let k = 0; k < Math.min(16, total / 1.4); k++) spawn(rand(pile.x0, pile.x1), pile.top - rand(0, 3), { r: rand(.8, 1.8), vx: rand(-1.4, 1.4), vy: -rand(.2, 1.6), thrown: true });
+      bodyPiles.delete(key);
+    }
+    bodies = next;
+  }
   function addSnow(pile, x, amount) {
     const i = Math.max(0, Math.min(pile.h.length - 1, Math.floor((x - pile.x0) / COL)));
     for (let d = -1; d <= 1; d++) {
@@ -140,7 +164,7 @@
   // Курсор, проведённый по сугробу, счищает его, и снег разлетается в сторону движения.
   function brush() {
     if (!mouse.in || mouse.speed < 1.2) return;
-    for (const p of surfaces) {
+    for (const p of allSurf) {
       if (mouse.x < p.x0 - 6 || mouse.x > p.x1 + 6) continue;
       if (mouse.y < p.top - MAXH - 9 || mouse.y > p.top + 6) continue;
       const c = Math.floor((mouse.x - p.x0) / COL);
@@ -225,7 +249,7 @@
         const prevY = b.y;
         b.vy += .32 * dt / parts; b.x += b.vx * dt / parts; b.y += b.vy * dt / parts;
         if (window.osyFolkHit?.(b.x, b.y, b.vx, b.vy, b.r)) { splash(b.x, b.y, b.vx, b.vy, b.r); gone = true; break; }
-        if (b.vy > 0) for (const p of surfaces) {
+        if (b.vy > 0) for (const p of allSurf) {
           if (b.x < p.x0 || b.x > p.x1) continue;
           const sy = p.top - heightAt(p, b.x);
           if (prevY + b.r <= sy && b.y + b.r >= sy) { addSnow(p, b.x, 2.5); splash(b.x, sy - 2, b.vx * .3, -2, b.r * .7); gone = true; break; }
@@ -330,6 +354,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
+    updateBodies();
+    allSurf = bodies.length ? surfaces.concat(bodies) : surfaces;
     if (on.snow || flakes.length || balls.length) stepSnow(t, dt);
     if (on.garland) drawGarland(t, dt);
     if (on.snow || on.garland || flakes.length || balls.length) raf = requestAnimationFrame(frame);
@@ -371,10 +397,10 @@
 
       let landed = false;
       if (on.snow && f.vy > 0) {
-        for (const p of surfaces) {
+        for (const p of allSurf) {
           if (f.x < p.x0 || f.x > p.x1) continue;
           const sy = p.top - heightAt(p, f.x);
-          if (prevY <= sy && f.y >= sy) { addSnow(p, f.x, .35 + f.r * .22); landed = true; break; }
+          if (prevY <= sy && f.y >= sy) { addSnow(p, f.x, (.35 + f.r * .22) * (p.max ? 2.2 : 1)); landed = true; break; }
         }
       }
       if (landed || f.y > H + 10 || f.x < -60 || f.x > W + 60) {
@@ -395,7 +421,7 @@
   function drawPiles(dt) {
     ctx.fillStyle = ink;
     if (light) { ctx.strokeStyle = 'rgba(60,90,130,.6)'; ctx.lineWidth = 1; }
-    for (const p of surfaces) {
+    for (const p of allSurf) {
       let any = false;
       for (let i = 0; i < p.h.length; i++) {
         if (!on.snow) p.h[i] = Math.max(0, p.h[i] - .06 * dt);
@@ -436,6 +462,6 @@
   }
   // Масштаб интерфейса меняет высоту верхней панели: перестраиваем гирлянду.
   new ResizeObserver(() => { wireW = 0; }).observe(document.querySelector('.windowbar') || document.body);
-  const stats = () => ({ flakes: flakes.length, surfaces: surfaces.length, snowy: surfaces.filter(p => p.h.some(v => v > .5)).length, caught: Math.floor(caught), balls: balls.length, gathering, running: !!raf });
+  const stats = () => ({ flakes: flakes.length, surfaces: surfaces.length, snowy: surfaces.filter(p => p.h.some(v => v > .5)).length, bodies: bodies.length, snowyBodies: bodies.filter(p => p.h.some(v => v > .5)).length, caught: Math.floor(caught), balls: balls.length, gathering, running: !!raf });
   window.osyWinter = { set, stats };
 })();

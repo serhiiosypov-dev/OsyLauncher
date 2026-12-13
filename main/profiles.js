@@ -76,6 +76,8 @@ ipcMain.handle('profile:del', async (_, arg) => {
   await fs.promises.rm(path.join(ROOT, 'backups', p.id), { recursive: true, force: true });
   await fs.promises.rm(path.join(ROOT, 'world-backups', p.id), { recursive: true, force: true });
   save();
+  // Окну нужен новый список, иначе удалённая сборка висит в нём до перезапуска.
+  return pub();
 });
 ipcMain.handle('profile:path', (_, id) => { const p = prof(id); if (!p) throw new Error('Сборка не найдена'); return dir(p); });
 ipcMain.handle('profile:open', async (_, id) => { const p = prof(id); if (!p) throw new Error('Сборка не найдена'); const folder = dir(p); await fs.promises.mkdir(folder, { recursive: true }); const error = await shell.openPath(folder); if (error) throw new Error(error); return folder; });

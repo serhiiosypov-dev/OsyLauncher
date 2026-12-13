@@ -367,8 +367,28 @@
       return false;
     }
 
+    // Куда может лечь снег: макушка и плечи стоящих человечков, в пикселях экрана.
+    // null — пейзаж сейчас не виден (другая вкладка), снег на человечках тогда просто ждёт.
+    function tops() {
+      const box = host.getBoundingClientRect();
+      if (!box.width || !W) return null;
+      const now = performance.now(), list = [];
+      for (const f of folk.values()) {
+        if (!f.image || f.state !== 'stand') continue;
+        const pts = standing(f, now), neck = pts[NECK], x = Math.round(pts[HIPS].x), arm = f.slim ? 3 : 4;
+        const headTop = Math.round(neck.y) - 8 + Math.max(0, Math.round(f.look.y));
+        const shoulder = Math.round(neck.y);
+        const put = (part, a, b, y) => list.push({ key: `${f.id}|${part}`, x0: box.left + (x + a) * S, x1: box.left + (x + b) * S, top: box.top + y * S });
+        put('head', -4, 4, headTop);
+        put('left', -4 - arm, -4, shoulder);
+        put('right', 4, 4 + arm, shoulder);
+      }
+      return list;
+    }
+
     return {
       hit,
+      tops,
       // people: [{ id, name, label, skin, slim, me, join }]
       set(people) {
         measure();

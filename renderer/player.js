@@ -232,6 +232,7 @@
   const place = () => crowd?.place();
   // Снежки из winter.js попадают в человечков.
   window.osyFolkHit = (x, y, vx, vy, r) => !!crowd?.hit(x, y, vx, vy, r);
+  window.osyFolkTops = () => crowd ? crowd.tops() : null;
   // Броски видны друзьям. Публичные реле не любят частых записей, поэтому у игры свой
   // запас — восемь записей за десять секунд; чат и статусы из-за неё не ждут.
   let tossed = [];
