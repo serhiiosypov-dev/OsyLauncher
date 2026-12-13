@@ -70,6 +70,7 @@ const invokeChannels = new Set([
   'profile:world',
   'world:view',
   'world:edit',
+  'news:list',
   'modpack:install',
   'shots:list',
   'shots:open',

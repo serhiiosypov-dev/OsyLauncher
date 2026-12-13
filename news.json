@@ -1,0 +1,24 @@
+{
+  "news": [
+    {
+      "id": "v1.18.0",
+      "date": "2026-12-13",
+      "title": { "ru": "Что нового в 1.18", "en": "What's new in 1.18" },
+      "text": {
+        "ru": "Зима пришла в лаунчер: снег ложится на кнопки, его можно смахнуть или поймать курсором, а сверху горит гирлянда. Отключить их можно в «Настройки → Внешний вид → Праздник». А в этом колокольчике теперь собираются сообщения друзей, заявки, приглашения и новости.",
+        "en": "Winter is here: snow settles on buttons, and you can sweep it off or catch it with the cursor, while a garland glows at the top. Turn them off in Settings → Appearance → Holiday. This bell now collects friends' messages, requests, invites and news."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "telegram",
+      "date": "2026-12-13",
+      "title": { "ru": "Канал OsyLauncher в Telegram", "en": "OsyLauncher on Telegram" },
+      "text": {
+        "ru": "Новости, новые версии и обратная связь. Идеи и ошибки пишите в комментариях.",
+        "en": "News, new versions and feedback. Post ideas and bugs in the comments."
+      },
+      "url": "https://t.me/osylauncher"
+    }
+  ]
+}

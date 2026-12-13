@@ -1,7 +1,7 @@
 {
   "name": "osylauncher",
   "productName": "OsyLauncher",
-  "version": "1.17.1",
+  "version": "1.18.0",
   "description": "Минималистичный лаунчер Minecraft",
   "main": "main.js",
   "scripts": {
@@ -38,7 +38,8 @@
       "renderer/**/*",
       "build/icon.png",
       "build/osy-skins.jar",
-      "package.json"
+      "package.json",
+      "news.json"
     ],
     "extraResources": [
       {

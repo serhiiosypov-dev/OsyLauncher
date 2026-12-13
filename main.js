@@ -19,6 +19,7 @@ require('./main/checks');
 require('./main/launch');
 require('./main/view');
 require('./main/modpacks');
+require('./main/news');
 
 app.whenReady().then(() => {
   if (!gotLock) return;

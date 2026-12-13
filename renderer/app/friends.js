@@ -82,12 +82,12 @@ function noteSocialSnapshot(list) {
     const incomingBefore = new Set(previousSocialItems.filter(item => item.kind === 'incoming').map(item => item.id));
     for (const item of next) {
       if (item.kind === 'incoming' && !incomingBefore.has(item.id)) {
-        fromFriend('request', window.osyT('Заявка в друзья'), item.nick, { onclick: () => document.querySelector('nav button[data-tab="friends"]')?.click() });
+        fromFriend('request', window.osyT('Заявка в друзья'), item.nick, { go: 'friends', onclick: () => document.querySelector('nav button[data-tab="friends"]')?.click() });
       }
       if (item.kind === 'friend') {
         const previous = socialPresence[item.id];
         if (prefs.notifyFriends && previous === false && item.online) {
-          fromFriend('online', window.osyT('Друг в сети'), item.nick, { onclick: () => document.querySelector('nav button[data-tab="friends"]')?.click() });
+          fromFriend('online', window.osyT('Друг в сети'), item.nick, { go: 'friends', onclick: () => document.querySelector('nav button[data-tab="friends"]')?.click() });
         }
         socialPresence[item.id] = item.online;
       }
@@ -135,7 +135,7 @@ window.addEventListener('osy-social', event => {
   if (detail.type === 'join-step') joinStep(detail);
   if (detail.type === 'world-ask') {
     const friend = socialItems.find(f => f.id === detail.id); if (!friend) return;
-    if (detail.ask === 'invite') fromFriend('invite', window.osyT('{{name}} зовёт в свой мир', { name: friend.nick }), '', { action: [window.osyT('Зайти'), () => joinFriend(friend.id)] });
+    if (detail.ask === 'invite') fromFriend('invite', window.osyT('{{name}} зовёт в свой мир', { name: friend.nick }), '', { go: 'join:' + friend.id, action: [window.osyT('Зайти'), () => joinFriend(friend.id)] });
     else fromFriend('invite', window.osyT('{{name}} просится в ваш мир', { name: friend.nick }), window.osyT(LAN_HINT));
   }
   if (detail.type === 'world-error') say(String(detail.error || 'Ошибка WebRTC'));
@@ -149,7 +149,7 @@ window.addEventListener('osy-social', event => {
       $('#chatLog').scrollTop = 1e9;
       if (document.hasFocus()) return fromFriend('msg');
     } else unread[friend.id] = (unread[friend.id] || 0) + 1;
-    fromFriend('msg', friend.nick, viewMessage.text.slice(0, 80), { onclick: () => openChat(friend.id) });
+    fromFriend('msg', friend.nick, viewMessage.text.slice(0, 80), { go: 'chat:' + friend.id, onclick: () => openChat(friend.id) });
     renderFriends();
   }
   if (detail.type === 'error') setSocialStatus(String(detail.error || 'Проблема соединения'));
@@ -161,7 +161,7 @@ const hhmm = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute
 function chatBubble(m) { return `<div class="chat-msg${m.me ? ' me' : ''}">${esc(m.text)}<small>${hhmm(m.ts)}</small></div>`; }
 async function openChat(id) {
   const f = socialItems.find(x => x.id === id && x.kind === 'friend'); if (!f) return;
-  chatFriend = id; unread[id] = 0; renderFriends();
+  chatFriend = id; unread[id] = 0; renderFriends(); if (typeof bellReadChat === 'function') bellReadChat(id);
   $('#chatTitle').textContent = f.nick;
   $('#chatStatus').textContent = window.osyT(f.playing ? 'Играет' : f.online ? 'В сети' : 'Не в сети'); $('#chatStatus').classList.toggle('on', !!f.online);
   $('#chatAvatar').innerHTML = `<img alt=""${f.card?.avatar ? ' class="photo"' : ''}>`;

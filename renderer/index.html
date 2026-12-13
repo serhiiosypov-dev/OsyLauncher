@@ -25,6 +25,14 @@
       <button id="settingsShortcut" data-tab="settings"><img class="px" data-px="lever" alt="">Настройки</button>
     </nav>
     <div class="who-wrap">
+      <button class="bell" id="bellBtn" type="button" aria-label="Уведомления" aria-haspopup="true" aria-expanded="false" aria-controls="bellMenu"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v1h1v1h1v6h1v1h1v1H1V9h1V8h1V2h1V1h1zM5 10h2v2H5z"/></svg><i class="bell-count" id="bellCount" hidden></i></button>
+      <div class="menu bell-menu" id="bellMenu" hidden>
+        <div class="bell-head">
+          <div class="switch" role="group" aria-label="Что показать"><button data-bell-tab="friends" class="on" type="button">Друзья<i class="bell-dot" id="bellFriendsDot" hidden></i></button><button data-bell-tab="news" type="button">Новости<i class="bell-dot" id="bellNewsDot" hidden></i></button></div>
+          <button class="ghost bell-clear" id="bellClear" type="button" hidden>Очистить</button>
+        </div>
+        <div class="bell-list" id="bellList"></div>
+      </div>
       <button class="who" id="whoCard" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu">
         <img id="whoAvatar" class="who-avatar" alt="" hidden><span id="who">Игровой вход не выполнен</span>
         <svg class="chevron" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
@@ -264,6 +272,11 @@
               <div class="set"><span><label for="themeScale">Масштаб интерфейса</label></span><div class="set-control"><input id="themeScale" type="range" min="85" max="120" value="100"><output id="themeScaleValue">100%</output></div></div>
               <div class="set"><span>Обои<small id="themeImageName">Без изображения</small></span><div class="set-control"><button id="themeImage" class="ghost">Выбрать обои</button><button id="themeImageClear" class="ghost">Убрать</button></div></div>
             </div>
+            <div class="panel">
+              <h2>Праздник</h2>
+              <label class="set"><span>Снег<small>Ложится на кнопки. Курсором его можно смахнуть, а медленным движением — поймать в снежок. Нажмите, чтобы бросить снежок.</small></span><input type="checkbox" data-pref="snow"></label>
+              <label class="set"><span>Гирлянда<small>Огоньки под верхней панелью.</small></span><input type="checkbox" data-pref="garland"></label>
+            </div>
             <button id="themeReset" class="ghost">Сбросить оформление</button>
           </div>
           <div data-pane="game" hidden>
@@ -478,6 +491,7 @@
   <script src="game.js"></script>
   <script src="pixels.js"></script>
   <script src="player.js"></script>
+  <script src="winter.js"></script>
   <script src="app/theme.js"></script>
   <script src="app/common.js"></script>
   <script src="app/launch.js"></script>
@@ -487,5 +501,6 @@
   <script src="app/editor.js"></script>
   <script src="app/friends.js"></script>
   <script src="app/account.js"></script>
+  <script src="app/bell.js"></script>
 </body>
 </html>

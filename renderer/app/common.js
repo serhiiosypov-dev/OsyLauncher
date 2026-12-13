@@ -1,6 +1,6 @@
 // Общее для всех экранов: настройки звука, уведомления, окно с вопросом, связь с main.
 const PREF_KEY = 'osy-prefs';
-const prefs = { kit: 'wood', autoShare: true, sound: true, notify: true, notifyFriends: true, volume: 60, ...(() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })() };
+const prefs = { kit: 'wood', autoShare: true, sound: true, notify: true, notifyFriends: true, volume: 60, snow: true, garland: true, ...(() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })() };
 const savePrefs = () => localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
 const sfx = new Proxy({}, { get: (_, name) => arg => window.osySound.play(name, arg) });
 const syncSound = () => window.osySound.set({ on: prefs.sound, volume: prefs.volume, kit: prefs.kit });
@@ -43,8 +43,9 @@ function notify(title, body, { force = false, onclick, action } = {}) {
     n.onclick = () => { api.invoke('window:show'); (action ? action[1] : onclick)?.(); };
   } catch {}
 }
-// Всё, что приходит от друзей. «Не беспокоить» — ни звука, ни сообщения: остаётся только метка непрочитанного.
+// Всё, что приходит от друзей. Колокольчик записывает всё; «Не беспокоить» — ни звука, ни всплывающего сообщения.
 function fromFriend(sound, ...message) {
+  if (message.length && typeof bellAdd === 'function') bellAdd(sound, message[0], message[1], message[2]);
   if (prefs.dnd) return;
   sfx[sound]();
   if (message.length) notify(...message);
@@ -53,7 +54,9 @@ function showPrefs() {
   document.querySelectorAll('[data-pref]').forEach(el => { el.checked = !!prefs[el.dataset.pref]; });
   document.documentElement.classList.toggle('dnd-on', !!prefs.dnd);
 }
-document.querySelectorAll('[data-pref]').forEach(el => { el.onchange = () => { prefs[el.dataset.pref] = el.checked; savePrefs(); syncSound(); showPrefs(); }; });
+document.querySelectorAll('[data-pref]').forEach(el => { el.onchange = () => { prefs[el.dataset.pref] = el.checked; savePrefs(); syncSound(); showPrefs(); syncWinter(); }; });
+const syncWinter = () => window.osyWinter?.set({ snow: prefs.snow, garland: prefs.garland });
+syncWinter();
 showPrefs();
 $('#prefKit').value = window.osySound.KITS[prefs.kit] ? prefs.kit : 'wood';
 $('#prefKit').onchange = e => { prefs.kit = e.target.value; savePrefs(); syncSound(); sfx.ok(); };
