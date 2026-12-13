@@ -7,7 +7,7 @@ let newsSeen = new Set(bellLoad(NEWS_SEEN_KEY, []));
 let newsList = [], newsLive = true, bellTab = 'friends';
 const bellSave = () => localStorage.setItem(BELL_KEY, JSON.stringify(bellItems.slice(0, BELL_MAX)));
 
-const BELL_KINDS = { msg: 'msg', request: 'request', online: 'online', invite: 'invite', joined: 'online' };
+const BELL_KINDS = { msg: 'msg', request: 'request', online: 'online', invite: 'invite', joined: 'online', update: 'update' };
 function bellAdd(sound, title, body, opts = {}) {
   const kind = BELL_KINDS[sound] || 'online';
   // Новое сообщение от того же друга заменяет прошлое, чтобы список не забивался перепиской.
@@ -86,6 +86,7 @@ $('#bellList').addEventListener('click', e => {
   const [what, id] = go.split(':');
   if (what === 'chat' && id) openChat(id);
   else if (what === 'join' && id) joinFriend(id);
+  else if (what === 'update') openUpdate();
   else document.querySelector('nav button[data-tab="friends"]')?.click();
 });
 document.addEventListener('pointerdown', e => { if (!$('#bellMenu').hidden && !e.target.closest('#bellMenu, #bellBtn')) toggleBell(false); });

@@ -338,7 +338,37 @@
       node.onclick = e => { if (e.detail === 0) { const box = node.getBoundingClientRect(); menu(box.right, box.top); } };
     }
 
+    // Попадание снежком: x, y — точка на экране, vx, vy — скорость снежка в пикселях экрана за кадр,
+    // r — его радиус. Человечек, в которого попали, отлетает по ходу снежка.
+    function hit(x, y, vx, vy, r) {
+      const box = host.getBoundingClientRect();
+      if (!box.width || !W) return false;
+      const lx = (x - box.left) / S, ly = (y - box.top) / S, reach = r / S + 2.5, now = performance.now();
+      if (lx < -reach || ly < -reach || lx > W + reach || ly > H + reach) return false;
+      for (const f of folk.values()) {
+        if (!f.image || f.state === 'drag') continue;
+        const pts = pose(f, now);
+        const near = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = clamp(((lx - a.x) * dx + (ly - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(a.x + dx * t - lx, a.y + dy * t - ly); };
+        const d = Math.min(near(pts[HEAD], pts[NECK]) - 3, near(pts[NECK], pts[HIPS]) - 3, near(pts[HIPS], pts[FOOT_L]) - 1, near(pts[HIPS], pts[FOOT_R]) - 1);
+        if (d > reach) continue;
+        if (f.state !== 'fall') loosen(f, now);
+        if (f.remote) { f.remote = null; caption(f, ''); }
+        // Скорость снежка — в шаги физики человечка (120 в секунду против 60 кадров), большой снежок бьёт сильнее.
+        const power = clamp(r / 6, .6, 1.7), kx = clamp(vx / S / 2 * 1.6 * power, -MAX_SPEED, MAX_SPEED), ky = clamp(vy / S / 2 * power - 1.6 * power, -MAX_SPEED, MAX_SPEED);
+        f.points.forEach(p => {
+          const close = clamp(1.4 - Math.hypot(p.x - lx, p.y - ly) / 20, .55, 1.3);
+          p.px = p.x - kx * close; p.py = p.y - ky * close;
+        });
+        f.state = 'fall'; f.since = now; f.calm = 0; f.watch = now + 6000;
+        sound('thud', clamp(power * .6, .3, 1));
+        wake();
+        return true;
+      }
+      return false;
+    }
+
     return {
+      hit,
       // people: [{ id, name, label, skin, slim, me, join }]
       set(people) {
         measure();

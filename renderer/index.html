@@ -56,6 +56,12 @@
     </div>
   </div>
 
+  <div class="update-bar" id="updateBar" role="status" hidden>
+    <div><b id="updateTitle">Вышла новая версия</b><small id="updateNote"></small></div>
+    <button class="primary" id="updateGo" type="button">Обновить</button>
+    <button class="ghost" id="updateLater" type="button">Позже</button>
+  </div>
+
   <main>
     <section id="play">
       <aside class="builds">
@@ -274,7 +280,7 @@
             </div>
             <div class="panel">
               <h2>Праздник</h2>
-              <label class="set"><span>Снег<small>Ложится на кнопки. Курсором его можно смахнуть, а медленным движением — поймать в снежок. Нажмите, чтобы бросить снежок.</small></span><input type="checkbox" data-pref="snow"></label>
+              <label class="set"><span>Снег<small>Ложится на кнопки. Курсором его можно смахнуть или медленно поймать в снежок. Зажмите левую кнопку мыши на пустом месте, чтобы слепить снежок, и отпустите на взмахе, чтобы бросить его в человечка.</small></span><input type="checkbox" data-pref="snow"></label>
               <label class="set"><span>Гирлянда<small>Огоньки под верхней панелью.</small></span><input type="checkbox" data-pref="garland"></label>
             </div>
             <button id="themeReset" class="ghost">Сбросить оформление</button>
@@ -502,5 +508,6 @@
   <script src="app/friends.js"></script>
   <script src="app/account.js"></script>
   <script src="app/bell.js"></script>
+  <script src="app/update.js"></script>
 </body>
 </html>

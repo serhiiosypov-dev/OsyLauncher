@@ -160,7 +160,7 @@
       for (let k = 0; k < Math.min(30, total / 1.6); k++) spawn(rand(pile.x0, pile.x1), pile.top - rand(0, 4), { r: rand(.8, 1.9), vx: rand(-1.2, 1.2), vy: -rand(.3, 1.8), thrown: true });
       pile.h.fill(0);
     }
-    throwBall(e.clientX, e.clientY);
+    if (e.button === 0 && !e.target.closest?.(BUSY)) startGather(e);
   }, true);
 
   // ---------- снежинки ----------
@@ -177,16 +177,70 @@
   const reset = f => { f.x = rand(-20, W + 20); f.y = rand(-40, -6); f.vx = 0; f.vy = f.fall; f.thrown = false; };
 
   // ---------- снежок под курсором ----------
-  let caught = 0, lastCatch = 0;
-  const ballR = () => Math.min(10, 2 + Math.sqrt(caught) * 1.15);
-  function throwBall(x, y) {
-    if (caught < 3) return;
-    const n = Math.min(40, Math.round(caught));
-    for (let k = 0; k < n; k++) {
-      const a = rand(0, Math.PI * 2), s = rand(1, 4);
-      spawn(x + 12, y + 16, { r: rand(.8, 2), vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, thrown: true });
-    }
+  // Медленный курсор сам ловит снежинки. С зажатой левой кнопкой снежок лепится быстрее и тянет снег к себе;
+  // если отпустить кнопку на взмахе, снежок летит и сбивает человечков на главной.
+  let caught = 0, lastCatch = 0, gathering = false;
+  const ballR = () => Math.min(12, 2 + Math.sqrt(caught) * 1.15);
+  const ballAt = () => gathering ? [mouse.x, mouse.y] : [mouse.x + 12, mouse.y + 16];
+  // Там, где зажатая кнопка мыши уже что-то делает, снежок не лепим.
+  const BUSY = 'button, a, input, select, textarea, label, summary, [contenteditable], .chip, .folk, .game, dialog, .menu, .stage, #skinBack, #skin3d, [draggable="true"], .set, .windowbar';
+  const trail = [];
+  addEventListener('pointermove', e => { if (!gathering) return; trail.push({ x: e.clientX, y: e.clientY, t: performance.now() }); while (trail.length > 2 && trail.at(-1).t - trail[0].t > 90) trail.shift(); }, { passive: true });
+  function startGather(e) {
+    gathering = true; mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true;
+    trail.length = 0; trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    document.body.classList.add('snow-gather');
+    kick();
+  }
+  function endGather() {
+    if (!gathering) return;
+    gathering = false; document.body.classList.remove('snow-gather');
+    const a = trail[0], b = trail.at(-1), span = b && a ? Math.max(16, b.t - a.t) : 0;
+    if (!span || performance.now() - b.t > 120 || caught < 3) return;
+    const vx = (b.x - a.x) / span * 16.67, vy = (b.y - a.y) / span * 16.67, v = Math.hypot(vx, vy);
+    if (v < 5) return;
+    const k = Math.min(1, 38 / v);
+    balls.push({ x: b.x, y: b.y, vx: vx * k, vy: vy * k, r: ballR() });
     caught = 0;
+  }
+  addEventListener('pointerup', endGather, true);
+  addEventListener('pointercancel', endGather, true);
+  addEventListener('blur', endGather);
+
+  // ---------- летящие снежки ----------
+  const balls = [];
+  function splash(x, y, vx, vy, r) {
+    for (let k = 0; k < Math.min(34, r * 3.2); k++) {
+      const a = rand(0, Math.PI * 2), s = rand(.6, 3.2);
+      spawn(x, y, { r: rand(.8, 2.1), vx: Math.cos(a) * s - vx * .15, vy: Math.sin(a) * s - Math.abs(vy) * .1 - 1, thrown: true });
+    }
+  }
+  function flyBalls(dt) {
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i];
+      let gone = false;
+      // Быстрый снежок проверяем по частям пути, чтобы он не пролетал сквозь человечка.
+      const parts = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / 6));
+      for (let s = 0; s < parts && !gone; s++) {
+        const prevY = b.y;
+        b.vy += .32 * dt / parts; b.x += b.vx * dt / parts; b.y += b.vy * dt / parts;
+        if (window.osyFolkHit?.(b.x, b.y, b.vx, b.vy, b.r)) { splash(b.x, b.y, b.vx, b.vy, b.r); gone = true; break; }
+        if (b.vy > 0) for (const p of surfaces) {
+          if (b.x < p.x0 || b.x > p.x1) continue;
+          const sy = p.top - heightAt(p, b.x);
+          if (prevY + b.r <= sy && b.y + b.r >= sy) { addSnow(p, b.x, 2.5); splash(b.x, sy - 2, b.vx * .3, -2, b.r * .7); gone = true; break; }
+        }
+        if (b.y > H + 20 || b.x < -40 || b.x > W + 40) { if (b.y > H + 20) splash(b.x, H - 2, 0, -3, b.r * .6); gone = true; }
+      }
+      if (gone) { balls.splice(i, 1); continue; }
+      drawSnowball(b.x, b.y, b.r);
+    }
+  }
+  function drawSnowball(x, y, r) {
+    const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, light ? '#a9c3de' : '#cfe0f0');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    if (light) { ctx.strokeStyle = 'rgba(60,90,130,.5)'; ctx.lineWidth = 1; ctx.stroke(); }
   }
 
   // ---------- гирлянда ----------
@@ -276,9 +330,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    if (on.snow || flakes.length) stepSnow(t, dt);
+    if (on.snow || flakes.length || balls.length) stepSnow(t, dt);
     if (on.garland) drawGarland(t, dt);
-    if (on.snow || on.garland || flakes.length) raf = requestAnimationFrame(frame);
+    if (on.snow || on.garland || flakes.length || balls.length) raf = requestAnimationFrame(frame);
     else last = 0;
   }
   function stepSnow(t, dt) {
@@ -288,8 +342,9 @@
     while (on.snow && base < want) { const f = spawn(rand(-20, W + 20), rand(-H, -6)); f.extra = false; base++; }
     if (on.snow) brush();
     const wind = Math.sin(t / 4300) * .25 + Math.sin(t / 1700) * .08;
-    const slow = mouse.in && mouse.speed < 7, br = ballR();
-    const bx = mouse.x + 12, by = mouse.y + 16;
+    const slow = gathering || (mouse.in && mouse.speed < 7), br = ballR();
+    const [bx, by] = ballAt();
+    if (gathering) caught = Math.min(400, caught + .07 * dt), lastCatch = t;
     for (let i = flakes.length - 1; i >= 0; i--) {
       const f = flakes[i];
       const prevY = f.y;
@@ -301,7 +356,8 @@
 
       if (on.snow && mouse.in) {
         const dx = f.x - bx, dy = f.y - by, d2 = dx * dx + dy * dy;
-        if (slow && !f.thrown && d2 < (br + f.r + 3) ** 2) {
+        if (gathering && d2 < 8100) { const d = Math.sqrt(d2) || 1; f.vx -= dx / d * .18 * dt; f.vy -= dy / d * .12 * dt; }
+        if (slow && (!f.thrown || gathering) && d2 < (br + f.r + (gathering ? 7 : 3)) ** 2) {
           caught = Math.min(400, caught + 1); lastCatch = t;
           flakes.splice(i, 1); continue;
         }
@@ -333,6 +389,7 @@
       } else ctx.drawImage(s.c, f.x - s.half, f.y - s.half, s.half * 2, s.half * 2);
     }
     drawPiles(dt);
+    flyBalls(dt);
     drawBall(t, dt);
   }
   function drawPiles(dt) {
@@ -359,11 +416,8 @@
     if (caught <= 0) return;
     if (t - lastCatch > 5000) caught = Math.max(0, caught - .04 * dt);
     if (!mouse.in || caught < .5) return;
-    const r = ballR(), x = mouse.x + 12, y = mouse.y + 16;
-    const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(1, light ? '#a9c3de' : '#cfe0f0');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    if (light) { ctx.strokeStyle = 'rgba(60,90,130,.5)'; ctx.stroke(); }
+    const r = ballR(), [x, y] = ballAt();
+    drawSnowball(x, y, r);
     if (caught >= 5) {
       ctx.font = '600 11px Bahnschrift, "Segoe UI", sans-serif';
       ctx.fillStyle = textColor; ctx.textBaseline = 'middle';
@@ -375,13 +429,13 @@
   function set(next) {
     on.snow = !!next.snow; on.garland = !!next.garland;
     cv.hidden = !on.snow && !on.garland && !flakes.length;
-    if (!on.snow) caught = 0;
+    if (!on.snow) { caught = 0; balls.length = 0; endGather(); }
     refreshSurfaces();
     paint();
     if (on.snow || on.garland) { cv.hidden = false; kick(); }
   }
   // Масштаб интерфейса меняет высоту верхней панели: перестраиваем гирлянду.
   new ResizeObserver(() => { wireW = 0; }).observe(document.querySelector('.windowbar') || document.body);
-  const stats = () => ({ flakes: flakes.length, surfaces: surfaces.length, snowy: surfaces.filter(p => p.h.some(v => v > .5)).length, caught: Math.floor(caught), running: !!raf });
+  const stats = () => ({ flakes: flakes.length, surfaces: surfaces.length, snowy: surfaces.filter(p => p.h.some(v => v > .5)).length, caught: Math.floor(caught), balls: balls.length, gathering, running: !!raf });
   window.osyWinter = { set, stats };
 })();
