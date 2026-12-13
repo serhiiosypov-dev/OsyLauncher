@@ -404,9 +404,17 @@ Var osyNote
       Pop $0
       ${OsyLabel} 32 58 400 46 "$(osyDoneText)" $osyBody ${OSY_MUTED}
       Pop $0
+      ${OsyLabel} 32 112 400 20 "$(osyTg)" $osySmall ${OSY_GREEN}
+      Pop $0
+      ${NSD_AddStyle} $0 0x100 ; SS_NOTIFY
+      ${NSD_OnClick} $0 osyOpenTg
       ${OsyButton} 472 18 216 54 "$(osyPlayBtn)" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} osyNext
       ${OsyButton} 472 92 216 36 "$(osyClose)" $osyBody ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} osyQuit
       nsDialogs::Show
+    FunctionEnd
+    Function osyOpenTg
+      Pop $0
+      ExecShell "open" "https://t.me/osylauncher"
     FunctionEnd
     Function osyQuit
       Pop $0
@@ -519,6 +527,12 @@ Var osyNote
     !insertmacro osyLang ${LANG_GERMAN} en "Launcher installieren" "Launcher aktualisieren" "Das dauert etwa eine Minute. Minecraft wird beim ersten Start geladen." "Welten, Profile, Skins und Einstellungen bleiben erhalten." "Ordner für den Launcher" "Anderen Ordner wählen" "Verknüpfung auf dem Desktop" "Installieren" "Aktualisieren" "Mit dem Klick akzeptieren Sie die Bedingungen. Lesen" "Installation läuft" "Das dauert meist weniger als eine Minute." "Fertig" "Der Launcher ist installiert." "Spielen" "Schließen"
     !insertmacro osyLang ${LANG_SPANISHINTERNATIONAL} en "Instalar el launcher" "Actualizar el launcher" "Tarda cerca de un minuto. Minecraft se descarga en el primer inicio." "Tus mundos, perfiles, skins y ajustes se conservan." "Carpeta del launcher" "Elegir otra carpeta" "Acceso directo en el escritorio" "Instalar" "Actualizar" "Al continuar aceptas las condiciones. Leer" "Instalando" "Suele tardar menos de un minuto." "Todo listo" "El launcher está instalado." "Jugar" "Cerrar"
     !insertmacro osyLang ${LANG_FRENCH} en "Installer le launcher" "Mettre à jour le launcher" "Cela prend environ une minute. Minecraft se télécharge au premier lancement." "Vos mondes, profils, skins et réglages sont conservés." "Dossier du launcher" "Choisir un autre dossier" "Raccourci sur le bureau" "Installer" "Mettre à jour" "En continuant, vous acceptez les conditions. Lire" "Installation" "Cela prend généralement moins d’une minute." "C’est prêt" "Le launcher est installé." "Jouer" "Fermer"
+    LangString osyTg ${LANG_RUSSIAN} "Новости и обратная связь: t.me/osylauncher"
+    LangString osyTg ${LANG_ENGLISH} "News and feedback: t.me/osylauncher"
+    LangString osyTg ${LANG_GERMAN} "Neuigkeiten und Feedback: t.me/osylauncher"
+    LangString osyTg ${LANG_SPANISHINTERNATIONAL} "Noticias y comentarios: t.me/osylauncher"
+    LangString osyTg ${LANG_FRENCH} "Actualités et retours : t.me/osylauncher"
+    LangString osyTg ${LANG_POLISH} "Nowości i opinie: t.me/osylauncher"
     !insertmacro osyLang ${LANG_POLISH} en "Zainstaluj launcher" "Zaktualizuj launcher" "To zajmie około minuty. Minecraft pobierze się przy pierwszym uruchomieniu." "Światy, profile, skiny i ustawienia pozostaną." "Folder launchera" "Wybierz inny folder" "Skrót na pulpicie" "Zainstaluj" "Zaktualizuj" "Kontynuując, akceptujesz warunki. Przeczytaj" "Instalowanie" "Zwykle trwa to mniej niż minutę." "Gotowe" "Launcher jest zainstalowany." "Graj" "Zamknij"
   !else
     !insertmacro osyUnLang ${LANG_RUSSIAN} "Удалить лаунчер?" "Вместе с лаунчером удалятся все миры, сборки, моды, скриншоты, скины и профиль. Вернуть их будет нельзя." "Лаунчер удалится, а миры, сборки и настройки останутся для следующей установки." "Удалить миры и все данные" "Удалить" "Отмена" "Удаляю" "Убираю файлы лаунчера." "Лаунчер удалён" "Миры, сборки и настройки тоже удалены. Следующая установка начнётся с чистого листа." "Миры и настройки остались на компьютере." "Часть файлов занята. Закройте Minecraft и нажмите «Повтор»." "Закрыть"

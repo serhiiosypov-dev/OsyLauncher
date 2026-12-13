@@ -122,6 +122,8 @@ document.querySelectorAll('[data-k]').forEach(el => el.onchange = async () => {
 $('#ram').oninput = e => { $('#ramv').textContent = e.target.value + ' ' + window.osyT('ГБ'); };
 $('#folder').onclick = () => call('folder:open');
 $('#log').onclick = () => call('log:open');
+$('#tgOpen').onclick = () => call('open', 'https://t.me/osylauncher');
+$('#ghOpen').onclick = () => call('open', 'https://github.com/serhiiosypov-dev/OsyLauncher');
 
 const LOADER_NAMES = { vanilla: 'Vanilla', fabric: 'Fabric', quilt: 'Quilt', forge: 'Forge', neoforge: 'NeoForge' };
 const buildKind = p => `${p.mc}, ${LOADER_NAMES[p.loader] || p.loader}`;

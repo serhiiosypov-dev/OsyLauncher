@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/cover.png" alt="OsyLauncher — лаунчер Minecraft для Windows"></p>
 
-<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Скачать для Windows</b></a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Скачать для Windows</b></a> · <a href="https://t.me/osylauncher">Канал в Telegram</a> · <a href="#english">English</a></p>
 
 > **Проект активно разрабатывается.** Интерфейс и функции могут меняться.
 
@@ -64,7 +64,7 @@ npm run dist
 
 <p align="center"><img src="docs/cover-en.png" alt="OsyLauncher — Minecraft launcher for Windows"></p>
 
-<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Download for Windows</b></a></p>
+<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Download for Windows</b></a> · <a href="https://t.me/osylauncher">Telegram channel</a></p>
 
 > **This project is under active development.** Features and interface may change.
 
