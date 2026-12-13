@@ -1,0 +1,3 @@
+const base=require('./screens.js');
+module.exports=[['_en',`$('#language').value='en';$('#language').dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,400));return 1`],...base.filter(x=>!['_x','s24light','s13worlds','s17ask','s23crash'].includes(x[0])),
+ ['_rus',`const bad=new Set();const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(/[а-яё]/i.test(t)&&!/Выживание|паровозы|Хардкор|Мирон|Ищу шерсть|достроил мост|Уже бегу|возьми еды/.test(t)&&!['SCRIPT','OPTION'].includes(n.parentElement.tagName))bad.add(t.slice(0,60));}if(bad.size)throw new Error('Без перевода: '+[...bad].join(' | '))`]];

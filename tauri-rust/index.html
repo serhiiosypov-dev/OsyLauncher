@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co; img-src 'self' data: asset: http://asset.localhost https://cdn.modrinth.com; style-src 'self' 'unsafe-inline'">
+  <title>OsyLauncher</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="startup-splash" id="startupSplash" aria-hidden="true">
+    <img class="splash-image" src="/splash.png" alt="OsyLauncher">
+  </div>
+  <div class="windowbar" data-tauri-drag-region>
+    <div class="window-title" data-tauri-drag-region><img src="/icon.png" alt=""><span>OsyLauncher</span></div>
+    <div class="window-controls">
+      <button class="window-control" id="win-min" aria-label="Свернуть"><span class="icon-min"></span></button>
+      <button class="window-control" id="win-max" aria-label="Развернуть"><span class="icon-max"></span></button>
+      <button class="window-control close" id="win-close" aria-label="Закрыть"><span class="icon-close"></span></button>
+    </div>
+  </div>
+  <aside>
+    <div class="brand"><img src="/icon.png" alt="OsyLauncher"><b>Osy</b><span>Launcher</span></div>
+      <button id="gameShortcut" class="game-shortcut on" data-tab="play" title="Игра" aria-label="Игра"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.165 4.77922 10.6669 5.13443A2.31 2.31 0 0 0 12 5.55844a2.31 2.31 0 0 0 1.3332-.42403l.5019-.35519A4.46 4.46 0 0 1 16.2849 4h.6125c.4042 0 .8125.02549 1.1934.16059 2.3825.84487 4.0212 3.93444 3.9032 10.94201-.0238 1.4119-.3541 2.9724-1.628 3.5816-.397.1899-.8625.3158-1.3925.3158-.635 0-1.1406-.1813-1.5309-.4368-.914-.5986-1.584-1.5989-2.554-2.1019A4.2 4.2 0 0 0 12.9989 16h-1.9978a4.2 4.2 0 0 0-1.88985.4605c-.97003.503-1.64002 1.5033-2.554 2.1019-.3903.2555-.8959.4368-1.5309.4368-.53 0-.99551-.1259-1.39248-.3158-1.27392-.6092-1.60425-2.1697-1.62808-3.5816C1.88749 8.09503 3.52618 5.00566 5.90915 4.16059 6.29009 4.02549 6.69838 4 7.10257 4h.61247c.87753 0 1.73339.27225 2.44996.77922Z"/><path d="M7.5 9v3m-1.5-1.5h3"/><circle cx="18.25" cy="10.25" r=".75" fill="currentColor"/><circle cx="15.25" cy="10.25" r=".75" fill="currentColor"/><circle cx="16.75" cy="8.75" r=".75" fill="currentColor"/><circle cx="16.75" cy="11.75" r=".75" fill="currentColor"/></svg><span>Игра</span></button>
+    <nav>
+      <button data-tab="mods" title="Моды" aria-label="Моды"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h4M7 10v4M17 10v4M10 17h4"/></svg><span>Моды</span></button>
+      <button data-tab="friends" title="Друзья" aria-label="Друзья"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="3.5"/><path d="M16 4.2a3.5 3.5 0 0 1 0 6.7M18 14.5a4 4 0 0 1 4 4V20"/></svg><span>Друзья</span></button>
+    </nav>
+    <div class="who-wrap"><button class="who" id="whoCard" type="button" aria-haspopup="true" aria-expanded="false"><img id="whoAvatar" class="who-avatar" alt="" hidden><i class="dot"></i><div class="who-copy"><span id="who">Игровой вход не выполнен</span><small id="whoNote">Microsoft или офлайн-вход</small></div><span class="who-chevron" aria-hidden="true">⌃</span></button><div class="account-menu" id="accountMenu" hidden><span class="account-menu-label">АККАУНТ MINECRAFT</span><label class="account-nick-label" for="nick">Имя офлайн-профиля</label><div class="account-nick-row"><input id="nick" placeholder="Например, Alex" maxlength="16"><button id="offline" class="account-menu-go" title="Играть офлайн" aria-label="Играть офлайн">↵</button></div><button class="account-menu-item" id="accountProfile" type="button"><span class="account-menu-icon profile-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg></span><span><b>Профиль</b><small>Настройки и внешний вид</small></span><span class="account-menu-arrow">›</span></button><button class="account-menu-item" id="ms" type="button"><span class="account-menu-icon microsoft-icon">M</span><span><b>Войти в Microsoft</b><small>Официальный аккаунт Minecraft</small></span><span class="account-menu-arrow">›</span></button><button class="account-menu-item" id="accountSupabase" type="button"><span class="account-menu-icon supabase-icon">✳</span><span><b>Подключить Supabase</b><small>Друзья, статусы и сообщения</small></span><span class="account-menu-arrow">›</span></button><button class="account-menu-item account-menu-logout" id="out" type="button" hidden><span class="account-menu-icon">↪</span><span><b>Выйти из аккаунта</b><small>Отключить игровой профиль</small></span></button></div></div>
+  </aside>
+
+  <main>
+    <section id="play">
+      <header class="library-header">
+        <div class="library-heading"><h1>Библиотека</h1><div class="library-current"><b id="dname">Нет сборки</b><span class="muted" id="dinfo">Создайте сборку, чтобы начать</span></div></div>
+        <button class="play" id="playbtn">Играть</button>
+        <div class="row library-actions"><button class="ghost icon-label" id="importProfile"><img class="ui-action-icon" src="icons/file-import.svg" alt="" aria-hidden="true"><span>Импорт сборки</span></button><button class="ghost icon-label" id="new"><img class="ui-action-icon" src="icons/add-document.svg" alt="" aria-hidden="true"><span>+ Новая сборка</span></button></div>
+      </header>
+      <div class="library-summary">
+        <div class="library-copy">
+          <span class="eyebrow">ВАША ИГРОВАЯ БИБЛИОТЕКА</span>
+          <h2 class="library-title">Твоя игра. Твои правила.</h2>
+          <span id="libraryHint" class="library-description">Создайте отдельные профили для разных версий и модов</span>
+          <div class="library-badges"><b id="profileCount">0 сборок</b><button class="hero-shortcut" id="friendsShortcut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>Друзья</button><button class="hero-shortcut hero-account" id="homeAccountShortcut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg><span id="homeAccountLabel">Войти в аккаунт</span></button></div>
+        </div>
+        <div class="library-art" aria-hidden="true"><span class="art-orbit"></span><span class="art-block art-block-back"></span><span class="art-block art-block-front"></span><span class="art-spark art-spark-one"></span><span class="art-spark art-spark-two"></span></div>
+      </div>
+      <div id="profiles"></div>
+      <div class="continue-dock" id="continueDock">
+        <div class="continue-copy"><span>ПОСЛЕДНЯЯ ИГРА</span><b id="continueName">Нет недавней игры</b><small id="continueInfo">Запустите сборку, чтобы она появилась здесь</small></div>
+        <button class="continue-action" id="continuebtn" disabled>Продолжить игру <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="dashboard-lastplayed" id="dashboardLastPlayed" hidden></div>
+    </section>
+
+    <section id="mods" hidden>
+      <header><h1>Моды</h1><select id="mprof"></select></header>
+      <input id="q" type="search" placeholder="Поиск модов на Modrinth">
+      <div class="chips" id="chips"></div>
+      <div id="results"></div>
+      <div class="mods-installed-head"><h2>Установлено <span id="modsCount" class="pill"></span></h2><div class="row"><button id="modsFolder" class="ghost">Папка модов</button><button id="modsUpdateAll" class="ghost">Обновить все</button></div></div>
+      <p id="modsUpdateNote" class="muted small">Обновления доступны для модов, установленных через лаунчер.</p>
+      <div id="installed"></div>
+    </section>
+
+    <section id="skin" hidden>
+      <header><h1>Скин</h1><span class="muted" id="hover">Наведите на макет</span></header>
+      <div class="skin-wrap">
+        <div class="stage"><canvas id="cv" width="64" height="64"></canvas><canvas id="grid" width="512" height="512"></canvas></div>
+        <div class="tools">
+          <div class="pv"><canvas id="pv" width="16" height="32"></canvas></div>
+          <div class="row"><input type="color" id="color" value="#3b82f6"><button id="eraser" class="ghost">Ластик</button><button id="undo" class="ghost">Отменить</button></div>
+          <label class="check"><input type="checkbox" id="showgrid" checked> Показывать макет</label>
+          <div class="row"><button id="base" class="ghost">Заготовка</button><button id="clear" class="ghost">Очистить</button></div>
+          <div class="row"><button id="sopen" class="ghost">Открыть PNG</button><button id="ssave" class="ghost">Сохранить</button></div>
+          <select id="variant"><option value="classic">Классический</option><option value="slim">Тонкий</option></select>
+          <button id="supload" class="primary">Загрузить в аккаунт</button>
+          <p class="muted small">Яркие зоны макета — места, где можно рисовать. Тёмные не используются. Правая кнопка мыши — пипетка, Ctrl+Z — отмена. «Слой» — внешний слой (шапка, куртка, рукава). Загрузка работает только с аккаунтом Microsoft.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="friends" hidden>
+      <header class="friends-header">
+        <div><span class="eyebrow" data-i18n="COMMUNITY">СООБЩЕСТВО</span><h1>Друзья</h1><p class="muted friends-subtitle">Добавляйте друзей, общайтесь и смотрите, кто в сети</p></div>
+        <button class="ghost" id="frefresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.2 9a7 7 0 0 1 11.5-2L20 12M4 12l2.3 5a7 7 0 0 0 11.5-2"/></svg><span>Обновить список</span></button>
+      </header>
+      <div class="friends-layout">
+        <div class="friends-list-panel">
+          <div class="friends-panel-heading"><div><span class="eyebrow">SUPABASE</span><h2>Друзья и заявки</h2></div><span class="friend-count" id="friendCount"></span></div>
+          <div class="group world-share-card">
+            <b>Подключение к миру</b>
+            <p class="muted small">Откройте мир для сети, затем нажмите «Поделиться миром». Лаунчер создаст P2P-туннель без установки модов и передаст друзьям NodeId через список друзей.</p>
+            <div class="row"><select id="worldProfile" class="wide"></select><button id="worldShare" class="primary">Поделиться миром</button></div>
+            <p class="muted small" id="worldShareStatus"></p>
+          </div>
+          <div id="flist"></div>
+        </div>
+        <div class="friends-side">
+          <div class="group friends-invite">
+            <div class="friends-card-heading"><span class="friends-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><h2>Добавить друга</h2><p class="muted small">Введите его код Osy из 10 символов</p></div></div>
+            <input id="socialFriendCode" maxlength="10" autocomplete="off" placeholder="Например: 3A7F91C042">
+            <div class="row invite-actions"><button id="socialAddFriend" class="primary">Отправить заявку</button></div>
+            <p class="muted small" id="socialFriendsStatus">Для списка друзей подключите Supabase в Настройках.</p>
+          </div>
+          <div class="group social-identity">
+            <div class="friends-card-heading"><span class="friends-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></span><div><h2>Ваш код друга</h2><p class="muted small">Отправьте его другу, чтобы получить заявку</p></div></div>
+            <div class="row social-code-row"><code id="socialFriendId">Сервер друзей не настроен</code><button id="socialCopyFriendId" class="ghost" disabled>Копировать</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile" hidden>
+      <header><h1>Профиль</h1></header>
+      <div class="profile-page">
+        <div class="profile-left">
+          <div class="profile-avatar-large" id="profileAvatarLarge">
+            <img id="profileAvatarImg" src="" alt="" hidden>
+            <span id="profileAvatarLetter">?</span>
+          </div>
+          <div class="profile-info">
+            <h2 id="profileName">Имя пользователя</h2>
+            <p class="muted" id="profileStatus">Нет статуса</p>
+            <p class="muted small" id="profileUuid"></p>
+            <div class="profile-country" id="profileCountry" hidden>
+              <span id="profileCountryFlag"></span>
+              <span id="profileCountryName"></span>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat-item">
+              <b id="statProfiles">0</b>
+              <span>Сборок</span>
+            </div>
+            <div class="stat-item">
+              <b id="statHours">0</b>
+              <span>Часов игры</span>
+            </div>
+            <div class="stat-item">
+              <b id="statViews">0</b>
+              <span>Просмотров</span>
+            </div>
+            <div class="stat-item">
+              <b id="statLikes">0</b>
+              <span>Лайков</span>
+            </div>
+          </div>
+          <div class="profile-badges" id="profileBadges" hidden>
+            <span class="eyebrow">BADGES</span>
+            <div class="badges-list" id="badgesList"></div>
+          </div>
+        </div>
+        <div class="profile-right">
+          <div class="group">
+            <span class="eyebrow">О ПРОФИЛЕ</span>
+            <h2>Описание</h2>
+            <p class="muted" id="profileBio">Нет описания</p>
+          </div>
+          <div class="group profile-social-links" id="profileSocialLinks" hidden>
+            <span class="eyebrow">СОЦИАЛЬНЫЕ СЕТИ</span>
+            <div class="social-links-grid" id="socialLinksGrid"></div>
+          </div>
+          <div class="group profile-name-history" id="profileNameHistory" hidden>
+            <span class="eyebrow">ИСТОРИЯ ИМЕНИ</span>
+            <div class="name-history-list" id="nameHistoryList"></div>
+          </div>
+          <div class="group profile-theme-card" id="profileThemeCard">
+            <span class="eyebrow">ТЕМА ПРОФИЛЯ</span>
+            <h2>Внешний вид</h2>
+            <p class="muted small">Настройте уникальный стиль вашего профиля.</p>
+            <div class="theme-presets" id="profileThemePresets">
+              <button class="theme-swatch" data-preset="midnight"><i></i>Полночь</button>
+              <button class="theme-swatch" data-preset="violet"><i></i>Аметист</button>
+              <button class="theme-swatch" data-preset="forest"><i></i>Лес</button>
+              <button class="theme-swatch" data-preset="sunset"><i></i>Закат</button>
+              <button class="theme-swatch" data-preset="ocean"><i></i>Океан</button>
+              <button class="theme-swatch" data-preset="rose"><i></i>Роза</button>
+              <button class="theme-swatch" data-preset="graphite"><i></i>Графит</button>
+              <button class="theme-swatch" data-preset="amber"><i></i>Янтарь</button>
+            </div>
+            <div class="theme-grid">
+              <label>Цвет акцента<input id="profileAccent" type="color" value="#3b82f6"></label>
+              <label>Цвет фона<input id="profileBgColor" type="color" value="#101722"></label>
+            </div>
+            <div class="row theme-actions"><button id="profileThemeReset" class="ghost">Сбросить тему</button></div>
+          </div>
+          <div class="row profile-actions" id="profileActions">
+            <button id="editProfileBtn" class="primary">Редактировать профиль</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" hidden>
+      <header><h1>Настройки</h1><div class="row"><button class="ghost icon-label" id="activityOpen"><img class="ui-action-icon" src="icons/time-past.svg" alt="" aria-hidden="true"><span>История действий</span></button><button class="ghost icon-label" id="storageOpen"><img class="ui-action-icon" src="icons/database.svg" alt="" aria-hidden="true"><span>Хранилище</span></button></div></header>
+      <div class="group account-settings-card">
+        <span class="eyebrow">АВАТАР ПРОФИЛЯ</span>
+        <h2>Внешний вид игрока</h2>
+        <p class="muted small settings-intro">Настройте изображение профиля, которое отображается в лаунчере.</p>
+        <div class="row avatar-row"><img id="avatarPreview" class="avatar-preview" alt="" hidden><button id="avatarPick" class="ghost">Выбрать аватар</button><button id="avatarClear" class="ghost">Убрать аватар</button></div>
+      </div>
+      <div class="group account-settings-card supabase-account-card" id="socialSettings">
+        <span class="eyebrow">ДРУЗЬЯ И СООБЩЕНИЯ</span>
+        <h2>Аккаунт Supabase</h2>
+
+        <p class="muted small">Регистрация не нужна: лаунчер создаст гостевой профиль. Друзья, статусы, уведомления и чат работают через Supabase без проброса портов.</p>
+        <p class="muted small" id="socialSessionNote"></p>
+        <p class="muted small" id="socialBackendInfo">Подключение к серверу друзей не настроено.</p>
+        <label>Имя в списке друзей<input id="socialUsername" maxlength="24" autocomplete="nickname" placeholder="Ваше имя"></label>
+        <div class="row"><button id="socialConnect" class="primary">Сохранить имя и подключить</button><span id="socialStatus" class="muted small">Не подключено</span></div>
+        <div class="row social-settings-code"><label>Ваш код друга</label><code id="socialSettingsFriendId">—</code><button id="socialCopySettingsId" class="ghost" disabled>Копировать</button></div>
+      </div>
+      <div class="group">
+        <span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h2>Внешний вид</h2>
+        <div class="row language-row"><label for="language">Язык</label><select id="language"><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option></select></div>
+        <div class="theme-presets" id="themePresets">
+          <button class="theme-swatch" data-preset="midnight"><i></i>Полночь</button>
+          <button class="theme-swatch" data-preset="violet"><i></i>Аметист</button>
+          <button class="theme-swatch" data-preset="forest"><i></i>Лес</button>
+          <button class="theme-swatch" data-preset="sunset"><i></i>Закат</button>
+          <button class="theme-swatch" data-preset="ocean"><i></i>Океан</button>
+          <button class="theme-swatch" data-preset="rose"><i></i>Роза</button>
+          <button class="theme-swatch" data-preset="graphite"><i></i>Графит</button>
+          <button class="theme-swatch" data-preset="amber"><i></i>Янтарь</button>
+        </div>
+        <div class="theme-grid">
+          <label>Режим<select id="themeMode"><option value="dark">Тёмный</option><option value="light">Светлый</option></select></label>
+          <label>Цвет акцента<input id="themeAccent" type="color" value="#3b82f6"></label>
+          <label>Цвет фона<input id="themeBgColor" type="color" value="#101722"></label>
+          <label>Цвет текста<input id="themeTextColor" type="color" value="#edf2fb"></label>
+        </div>
+        <div class="row theme-wallpaper"><button id="themeImage" class="ghost">Выбрать обои</button><span id="themeImageName" class="muted small">Без изображения</span><button id="themeImageClear" class="ghost">Убрать</button></div>
+        <p class="muted small theme-note">Акцентный цвет одновременно меняет кнопки, активные вкладки и выделение сборок. Все палитры подобраны без резких оттенков.</p>
+        <div class="theme-slider"><label for="themeScale">Масштаб интерфейса <span id="themeScaleValue">100%</span></label><input id="themeScale" type="range" min="85" max="120" value="100"></div>
+
+        <div class="row theme-actions"><button id="themeReset" class="ghost">Сбросить оформление</button></div>
+      </div>
+      <div class="group">
+        <h2>Игровые параметры</h2>
+        <div class="row"><label>Память</label><input type="range" data-k="ram" id="ram" min="1" max="16" step="1"><span id="ramv"></span></div>
+        <div class="row"><label>Окно</label><input type="number" data-k="width" min="640" max="7680"><span class="muted">×</span><input type="number" data-k="height" min="480" max="4320"></div>
+        <label class="check"><input type="checkbox" data-k="fullscreen"> Полный экран</label>
+        <div class="row"><label>Аргументы JVM</label><input data-k="jvmArgs" placeholder="-XX:+UseG1GC" class="wide"></div>
+      </div>
+      <div class="group">
+        <h2>Java для игры</h2>
+        <p id="java" class="muted small">Лаунчер сам подготовит нужную Java внутри своей папки. Устанавливать JDK отдельно не нужно.</p>
+      </div>
+      <div class="group">
+        <h2>Защита аккаунта</h2>
+        <p id="accountSecurity" class="muted small">Токен Microsoft хранится с системным шифрованием Windows.</p>
+      </div>
+      <div class="group">
+        <h2>Звуки и уведомления</h2>
+        <label class="check"><input type="checkbox" data-pref="sound"> Звуки интерфейса</label>
+        <label class="check"><input type="checkbox" data-pref="notify"> Уведомления (сообщения, игра)</label>
+        <label class="check"><input type="checkbox" data-pref="notifyFriends"> Уведомлять, когда друг зашёл в сеть</label>
+        <div class="row"><label>Громкость</label><input type="range" id="prefVolume" min="0" max="100" step="5"></div>
+      </div>
+      <div class="group">
+        <h2>Лаунчер</h2>
+        <label class="check"><input type="checkbox" data-k="tray"> При закрытии сворачивать в трей</label>
+        <label class="check"><input type="checkbox" data-k="hideOnLaunch"> Прятать лаунчер, пока идёт игра</label>
+        <label class="check"><input type="checkbox" data-k="autostart"> Запускать вместе с Windows</label>
+        <label class="check"><input type="checkbox" data-k="autoPortMapping"> Открывать порт для старых прямых приглашений через UPnP</label>
+        <p class="muted small">Список друзей, статусы и чат через Supabase работают без портов. Эта настройка нужна только старым прямым приглашениям для подключения к миру.</p>
+        <div class="turn-advanced" hidden>
+        <label class="check"><input type="checkbox" data-k="turnDisabled"> Отключить TURN-реле (для сетей со строгим NAT)</label>
+        <div class="row"><label>TURN-ключ</label><input data-k="turnCredentialUrl" placeholder="https://ваш-проект.metered.live/api/v1/turn/credentials?apiKey=..." class="wide"></div>
+        <p class="muted small">TURN нужен, только если прямое подключение не проходит. Ключ хранится в настройках лаунчера и его можно заменить или отозвать.</p>
+        </div>
+        <div class="row"><button id="folder" class="ghost">Папка данных</button><button id="log" class="ghost">Лог игры</button></div>
+      </div>
+    </section>
+
+    <footer>
+      <button id="skinShortcut" class="footer-skin" data-tab="skin" title="Скин" aria-label="Скин"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 0-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/></svg></button>
+            <button id="settingsShortcut" class="footer-settings" data-tab="settings" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M12 8.25C9.92893 8.25 8.25 9.92893 8.25 12C8.25 14.0711 9.92893 15.75 12 15.75C14.0711 15.75 15.75 14.0711 15.75 12C15.75 9.92893 14.0711 8.25 12 8.25ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M12 1.25C11.2954 1.25 10.6519 1.44359 9.94858 1.77037C9.26808 2.08656 8.48039 2.55304 7.49457 3.13685L6.74148 3.58283C5.75533 4.16682 4.96771 4.63324 4.36076 5.07944C3.73315 5.54083 3.25177 6.01311 2.90334 6.63212C2.55548 7.25014 2.39841 7.91095 2.32306 8.69506C2.24999 9.45539 2.24999 10.3865 2.25 11.556V12.444C2.24999 13.6135 2.24999 14.5446 2.32306 15.3049C2.39841 16.0891 2.55548 16.7499 2.90334 17.3679C3.25177 17.9869 3.73315 18.4592 4.36076 18.9206C4.96771 19.3668 5.75533 19.8332 6.74148 20.4172L7.4946 20.8632C8.48038 21.447 9.2681 21.9135 9.94858 22.2296C10.6519 22.5564 11.2954 22.75 12 22.75C12.7046 22.75 13.3481 22.5564 14.0514 22.2296C14.7319 21.9134 15.5196 21.447 16.5054 20.8632L17.2585 20.4172C18.2446 19.8332 19.0323 19.3668 19.6392 18.9206C20.2669 18.4592 20.7482 17.9869 21.0967 17.3679C21.4445 16.7499 21.6016 16.0891 21.6769 15.3049C21.75 14.5446 21.75 13.6135 21.75 12.4441V11.556C21.75 10.3866 21.75 9.45538 21.6769 8.69506C21.6016 7.91095 21.4445 7.25014 21.0967 6.63212C20.7482 6.01311 20.2669 5.54083 19.6392 5.07944C19.0323 4.63324 18.2447 4.16683 17.2585 3.58285L16.5054 3.13685C15.5196 2.55303 14.7319 2.08656 14.0514 1.77037C13.3481 1.44359 12.7046 1.25 12 1.25ZM8.22524 4.44744C9.25238 3.83917 9.97606 3.41161 10.5807 3.13069C11.1702 2.85676 11.5907 2.75 12 2.75C12.4093 2.75 12.8298 2.85676 13.4193 3.13069C14.0239 3.41161 14.7476 3.83917 15.7748 4.44744L16.4609 4.85379C17.4879 5.46197 18.2109 5.89115 18.7508 6.288C19.2767 6.67467 19.581 6.99746 19.7895 7.36788C19.9986 7.73929 20.1199 8.1739 20.1838 8.83855C20.2492 9.51884 20.25 10.378 20.25 11.5937V12.4063C20.25 13.622 20.2492 14.4812 20.1838 15.1614C20.1199 15.8261 19.9986 16.2607 19.7895 16.6321C19.581 17.0025 19.2767 17.3253 18.7508 17.712C18.2109 18.1089 17.4879 18.538 16.4609 19.1462L15.7748 19.5526C14.7476 20.1608 14.0239 20.5884 13.4193 20.8693C12.8298 21.1432 12.4093 21.25 12 21.25C11.5907 21.25 11.1702 21.1432 10.5807 20.8693C9.97606 20.5884 9.25238 20.1608 8.22524 19.5526L7.53909 19.1462C6.5121 18.538 5.78906 18.1089 5.24923 17.712C4.72326 17.3253 4.419 17.0025 4.2105 16.6321C4.00145 16.2607 3.88005 15.8261 3.81618 15.1614C3.7508 14.4812 3.75 13.622 3.75 12.4063V11.5937C3.75 10.378 3.7508 9.51884 3.81618 8.83855C3.88005 8.1739 4.00145 7.73929 4.2105 7.36788C4.419 6.99746 4.72326 6.67467 5.24923 6.288C5.78906 5.89115 6.5121 5.46197 7.53909 4.85379L8.22524 4.44744Z" fill="currentColor"/>
+</svg></button>
+      <div id="bar" hidden><i id="fill"></i></div>
+      <div class="download-strip" id="downloadStrip" hidden>
+        <div class="download-copy"><span id="downloadText"></span><small id="downloadMeta"></small></div>
+        <button class="ghost" id="downloadToggle">Пауза</button>
+      </div>
+      <div id="status">Готово</div>
+    </footer>
+  </main>
+
+  <dialog id="chatDlg" class="wide-dialog chat-dialog">
+    <div class="chat-header">
+      <div class="chat-avatar" id="chatAvatar">О</div>
+      <div class="chat-person"><h2 id="chatTitle">Чат</h2><span>Личная переписка</span></div>
+      <button id="chatClose" class="ghost icon-action" type="button" aria-label="Закрыть чат" title="Закрыть чат">×</button>
+    </div>
+    <div id="chatLog"></div>
+    <div class="emoji-tray" id="chatEmojiTray" hidden><button type="button">🙂</button><button type="button">😄</button><button type="button">✨</button><button type="button">❤️</button><button type="button">👍</button><button type="button">🎮</button><button type="button">👋</button><button type="button">😂</button></div>
+    <div class="chat-compose"><button id="chatEmoji" class="ghost emoji-toggle" type="button" aria-label="Добавить смайлик" title="Смайлики">☺</button><input id="chatInput" class="wide" maxlength="1000" placeholder="Напишите сообщение…"><button id="chatSend" class="primary">Отправить</button></div>
+  </dialog>
+  <div id="toasts"></div>
+  <dialog id="dlg">
+    <h2>Новая сборка</h2>
+    <label>Название<input id="pname" placeholder="Моя сборка"></label>
+    <label>Версия Minecraft<select id="pver"></select></label>
+    <p id="releaseDate" class="muted small release-date">Выберите версию, чтобы увидеть дату релиза</p>
+    <label class="check"><input type="checkbox" id="pall"> Снапшоты и старые версии</label>
+    <label>Загрузчик
+      <select id="ploader">
+        <option value="vanilla">Vanilla</option><option value="fabric" selected>Fabric</option>
+        <option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option>
+      </select>
+    </label>
+    <div class="row end"><button id="pcancel" class="ghost">Отмена</button><button id="pok" class="primary">Создать</button></div>
+  </dialog>
+
+  <dialog id="backupDlg">
+    <h2>Резервные копии сборки</h2>
+    <p id="backupHint" class="muted small">Перед восстановлением текущие файлы будут сохранены отдельной копией.</p>
+    <div id="backupList"></div>
+    <div class="row end"><button id="backupClose" class="ghost">Закрыть</button></div>
+  </dialog>
+
+  <dialog id="profileSettingsDlg">
+    <h2 id="profileSettingsTitle">Параметры сборки</h2>
+    <label>Папка сборки<input id="profilePath" readonly></label>
+    <div class="row"><button id="profileOpenFolder" class="ghost">Открыть папку</button><button id="profileDeleteFiles" class="ghost danger">Удалить файлы сборки</button></div>
+    <label>Память, ГБ<input id="profileRam" type="number" min="1" max="64" step="1"></label>
+    <div class="row profile-window-size"><label>Размер окна</label><input id="profileWidth" type="number" min="640" max="7680" step="10"><span>×</span><input id="profileHeight" type="number" min="360" max="4320" step="10"></div>
+    <label>Аргументы Java<input id="profileJvmArgs" maxlength="500" placeholder="-XX:+UseG1GC"></label>
+    <label class="check"><input id="profileFullscreen" type="checkbox"> Полноэкранный режим</label>
+    <div class="row end"><button id="profileSettingsDelete" class="ghost danger">Удалить сборку полностью</button><button id="profileSettingsCancel" class="ghost">Отмена</button><button id="profileSettingsSave" class="primary">Сохранить</button></div>
+  </dialog>
+
+  <dialog id="worldsDlg" class="wide-dialog">
+    <h2 id="worldsTitle">Миры сборки</h2>
+    <div id="worldsList"></div>
+    <div class="row end"><button id="worldsOpenFolder" class="ghost">Открыть папку</button><button id="worldsClose" class="primary">Готово</button></div>
+  </dialog>
+
+  <dialog id="modHistoryDlg">
+    <h2 id="modHistoryTitle">История версий</h2>
+    <div id="modHistoryList"></div>
+    <div class="row end"><button id="modHistoryClose" class="primary">Закрыть</button></div>
+  </dialog>
+
+  <dialog id="crashDlg" class="wide-dialog">
+    <h2 id="crashTitle">Помощник по сбоям</h2>
+    <p class="crash-summary" id="crashSummary"></p>
+    <pre id="crashExcerpt"></pre>
+    <div class="row end"><button id="crashOpenLog" class="ghost">Открыть полный лог</button><button id="crashClose" class="primary">Закрыть</button></div>
+  </dialog>
+
+  <dialog id="preflightDlg" class="wide-dialog">
+    <h2 id="preflightTitle">Проверка сборки</h2>
+    <p id="preflightIntro" class="muted small">Перед запуском проверю файлы и зависимости профиля.</p>
+    <div id="preflightList" class="preflight-list"></div>
+    <div class="row end"><button id="preflightCancel" class="ghost">Отмена</button><button id="preflightLaunch" class="primary">Запустить всё равно</button></div>
+  </dialog>
+
+  <dialog id="storageDlg" class="wide-dialog">
+    <h2>Хранилище лаунчера</h2>
+    <div id="storageSummary" class="storage-summary"></div>
+    <div id="storageGroups" class="storage-groups"></div>
+    <h3 class="storage-subtitle">Сборки</h3>
+    <div id="storageProfiles" class="storage-profiles"></div>
+    <p class="muted small">Очистка удаляет только временные файлы старше 3 дней и незавершённые импорты. Сборки, миры, моды и резервные копии сохраняются.</p>
+    <div class="row end"><button id="storageRefresh" class="ghost">Обновить</button><button id="storageClean" class="ghost">Очистить временные файлы</button><button id="storageClose" class="primary">Готово</button></div>
+  </dialog>
+
+  <dialog id="activityDlg" class="wide-dialog">
+    <h2>История действий</h2>
+    <div id="activityList" class="activity-list"></div>
+    <div class="row end"><button id="activityClose" class="primary">Готово</button></div>
+  </dialog>
+
+  <dialog id="onboardingDlg" class="onboarding-dialog">
+    <div class="onboarding-mark">O</div>
+    <p class="eyebrow" id="onboardingStep">ШАГ 1 ИЗ 4</p>
+    <h2 id="onboardingHeading">Добро пожаловать в OsyLauncher</h2>
+    <p id="onboardingCopy" class="onboarding-copy"></p>
+    <div id="onboardingDots" class="onboarding-dots"></div>
+    <div class="row onboarding-actions"><button id="onboardingSkip" class="ghost">Пропустить</button><div class="row"><button id="onboardingBack" class="ghost">Назад</button><button id="onboardingNext" class="primary">Далее</button></div></div>
+  </dialog>
+
+  <dialog id="editProfileDlg" class="wide-dialog">
+    <h2>Редактировать профиль</h2>
+    <label>Имя профиля<input id="editProfileName" maxlength="24" placeholder="Ваше имя"></label>
+    <label>Статус<input id="editProfileStatus" maxlength="64" placeholder="Например, Играю в Minecraft"></label>
+    <label>Описание<textarea id="editProfileBio" rows="4" maxlength="256" placeholder="Расскажите о себе"></textarea></label>
+    <label>Страна<input id="editProfileCountry" maxlength="32" placeholder="Например, Germany"></label>
+    <span class="eyebrow">СОЦИАЛЬНЫЕ СЕТИ</span>
+    <label>GitHub<input id="editProfileGithub" maxlength="64" placeholder="username"></label>
+    <label>Spotify<input id="editProfileSpotify" maxlength="64" placeholder="username"></label>
+    <label>Twitter/X<input id="editProfileTwitter" maxlength="64" placeholder="username"></label>
+    <label>Discord<input id="editProfileDiscord" maxlength="64" placeholder="username"></label>
+    <div class="row end"><button id="editProfileCancel" class="ghost">Отмена</button><button id="editProfileSave" class="primary">Сохранить</button></div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,66 @@
+﻿<!doctype html><meta charset="utf-8"><body></body>
+<script>
+// Часы пейзажа задаёт художник, а не время сборки.
+let artHour = 11; const RealDate = Date;
+window.Date = class extends RealDate { getHours() { return artHour; } getMinutes() { return 0; } };
+</script>
+<script src="../../../renderer/scene.js"></script><script src="../../../renderer/skin.js"></script>
+<script>
+const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+// Логотип: буква O, вырезанная в блоке травы. В вырезе видно небо и солнце.
+function tile() {
+  const c = make(16, 16), x = c.getContext('2d');
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const put = (px, py, hex, spread) => { const k = 1 + (Math.floor(rnd() * 4) / 3 - .5) * spread; x.fillStyle = `rgb(${rgb(hex).map(v => Math.min(255, v * k) | 0)})`; x.fillRect(px, py, 1, 1); };
+  const drip = [5, 4, 6, 5, 4, 5, 4, 4, 5, 4, 4, 6, 5, 4, 5, 4];
+  for (let py = 0; py < 16; py++) for (let px = 0; px < 16; px++) {
+    if ((px === 0 || px === 15) && (py === 0 || py === 15)) continue;
+    const hole = px >= 4 && px <= 11 && py >= 4 && py <= 11 && !((px < 5 || px > 10) && (py < 5 || py > 10));
+    if (hole) { x.fillStyle = py < 6 ? '#5c9bdc' : py < 8 ? '#74aee4' : py < 11 ? '#a7d1ee' : '#c3e1f2'; x.fillRect(px, py, 1, 1); continue; }
+    if (py < Math.min(drip[px], px >= 4 && px <= 11 ? 4 : 9)) put(px, py, '#7fb84a', .2);
+    else if (py < 12) put(px, py, '#86603f', .22);
+    else put(px, py, '#7b7d80', .18);
+  }
+  x.fillStyle = '#fff4c4'; x.fillRect(6, 6, 4, 4); x.fillStyle = '#ffe894'; x.fillRect(7, 7, 2, 2);
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(5, 4, 6, 1); x.fillRect(4, 5, 1, 6);
+  x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(1, 0, 14, 1);
+  x.fillStyle = 'rgba(0,0,0,.26)'; x.fillRect(1, 15, 14, 1);
+  x.fillStyle = '#59c7b0'; x.fillRect(2, 13, 2, 1); x.fillRect(3, 12, 1, 1); x.fillStyle = '#e0b84a'; x.fillRect(12, 13, 1, 2); x.fillRect(13, 13, 1, 1);
+  return c;
+}
+function grow(source, w, h) {
+  const big = make(source.width * 12, source.height * 12), b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(source, 0, 0, big.width, big.height);
+  const c = make(w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = w % source.width > 0; x.imageSmoothingQuality = 'high'; x.drawImage(x.imageSmoothingEnabled ? big : source, 0, 0, w, h); return c;
+}
+const logo = size => grow(tile(), size, size);
+const pause = ms => new Promise(r => setTimeout(r, ms));
+let posterUrl = '';
+async function poster(scale, hour, id = 'osy-12') {
+  artHour = hour;
+  const W = 720, H = 264, host = document.createElement('div'), panel = document.createElement('div'), canvas = make(1, 1);
+  Object.assign(host.style, { position: 'absolute', left: 0, top: 0, width: W + 'px', height: H + 'px' }); Object.assign(panel.style, { height: '1px' });
+  host.append(canvas, panel); document.body.append(host);
+  let ready; const done = new Promise(r => ready = r);
+  const scene = osyScene.createScene(canvas, host, panel, () => ready());
+  scene.show({ id, biome: 'plains', base: '#2b2d31', cover: '' });
+  await done; await pause(120);
+  const w = Math.round(W * scale), h = Math.round(H * scale), c = make(w, h), x = c.getContext('2d');
+  x.fillStyle = '#2b2d31'; x.fillRect(0, 0, w, h); x.drawImage(grow(canvas, w, h), 0, 0);
+  for (const [at, name] of [[474, 'Miron'], [540, 'Dinnerbone'], [618, 'zz']]) {
+    const body = make(16, 32); await osySkin.flat(body, osySkin.starter(name));
+    const y = scene.groundAt(at); x.imageSmoothingEnabled = false;
+    if (hour > 20) { const b = body.getContext('2d'); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(20,28,60,.35)'; b.fillRect(0, 0, body.width, body.height); }
+    x.drawImage(grow(body, Math.round(39 * scale), Math.round(78 * scale)), Math.round((at - 19) * scale), Math.round((y - 78) * scale));
+  }
+  x.drawImage(logo(Math.round(64 * scale)), Math.round(32 * scale), Math.round(28 * scale));
+  x.font = `600 ${38 * scale}px Bahnschrift`; x.textBaseline = 'middle';
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText('OsyLauncher', 112 * scale, 64.5 * scale);
+  x.fillStyle = '#fff'; x.fillText('OsyLauncher', 112 * scale, 62 * scale);
+  host.remove(); posterUrl = c.toDataURL();
+  const raw = x.getImageData(0, 0, w, h).data; let s = ''; for (let i = 0; i < raw.length; i += 32768) s += String.fromCharCode(...raw.subarray(i, i + 32768));
+  return { w, h, data: btoa(s) };
+}
+function sheet() { const c = make(560, 280), x = c.getContext('2d'); x.fillStyle = '#202225'; x.fillRect(0, 0, 560, 280); let at = 10; for (const s of [256, 64, 48, 32, 24, 16]) { x.drawImage(logo(s), at, 12); at += s + 14; } return c; }
+</script>
+

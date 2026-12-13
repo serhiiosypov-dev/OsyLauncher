@@ -1,0 +1,360 @@
+// Игрок: оформление профиля, карточка для друзей, фигурки в пейзаже, гардероб скинов и серверы.
+// Файл грузится до app.js, поэтому его глобальные функции ($, call, state, say…) зовём только внутри обработчиков.
+(() => {
+  const q = s => document.querySelector(s);
+  const KEY = 'osy-profile-data';
+  const FRAMES = { none: 'Без рамки', oak: 'Дуб', gold: 'Золото', diamond: 'Алмаз', emerald: 'Изумруд', redstone: 'Редстоун', amethyst: 'Аметист', ender: 'Эндер' };
+  const SITES = [['youtube.com', 'YouTube', '#e0403a'], ['youtu.be', 'YouTube', '#e0403a'], ['tiktok.com', 'TikTok', '#2b2b2f'], ['t.me', 'Telegram', '#3b94d4'], ['vk.com', 'VK', '#3f7bd1'], ['twitch.tv', 'Twitch', '#8657d6'], ['discord.gg', 'Discord', '#5b66d8'], ['discord.com', 'Discord', '#5b66d8'], ['instagram.com', 'Instagram', '#c9467f'], ['x.com', 'X', '#2b2b2f'], ['twitter.com', 'X', '#2b2b2f'], ['github.com', 'GitHub', '#3a3f47'], ['steamcommunity.com', 'Steam', '#37506b'], ['spotify.com', 'Spotify', '#3a9c55'], ['boosty.to', 'Boosty', '#d9643c'], ['modrinth.com', 'Modrinth', '#2f9c5c'], ['curseforge.com', 'CurseForge', '#d66a37'], ['facebook.com', 'Facebook', '#3f6fc4'], ['reddit.com', 'Reddit', '#d95a30']];
+  const DEFAULTS = { name: '', status: '', bio: '', country: '', banner: 'biome:plains', accent: '', frame: 'none', links: [], showHours: true, showBuilds: true };
+  const color = (value, fallback = '') => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
+  const text = (value, max) => String(value ?? '').replace(/[\u0000-\u001f‪-‮⁦-⁩]/g, ' ').trim().slice(0, max);
+  const picture = (value, max) => typeof value === 'string' && value.length <= max && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : '';
+
+  // ---------- ссылки ----------
+  function parseLink(input) {
+    const value = text(input, 200);
+    if (!value || /^(?!https?:)[a-z][a-z0-9+.-]*:(?!\d)/i.test(value)) return null;
+    if (/\s/.test(value) || !/[a-z0-9-]\.[a-z]{2,}/i.test(value)) return { plain: value };
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value.replace(/^http:/i, 'https:') : `https://${value}`);
+      if (url.protocol !== 'https:' || url.username || url.password) return null;
+      const host = url.hostname.replace(/^www\./, ''), site = SITES.find(([domain]) => host === domain || host.endsWith('.' + domain));
+      return { url: url.href, host, site: site?.[1] || host, color: site?.[2] || '' };
+    } catch { return null; }
+  }
+  const cleanLinks = list => (Array.isArray(list) ? list : []).slice(0, 8).map(item => ({ t: text(item?.t, 32), u: text(item?.u, 200) })).filter(item => parseLink(item.u));
+
+  // ---------- свои данные ----------
+  function own() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+    if (!saved.links && saved.social) {
+      const s = saved.social;
+      saved.links = [s.github && { t: '', u: `github.com/${s.github}` }, s.twitter && { t: '', u: `x.com/${s.twitter}` }, s.spotify && { t: '', u: `open.spotify.com/user/${s.spotify}` }, s.discord && { t: 'Discord', u: s.discord }].filter(Boolean);
+    }
+    const data = { ...DEFAULTS, ...saved };
+    data.links = cleanLinks(data.links);
+    if (!FRAMES[data.frame]) data.frame = 'none';
+    return data;
+  }
+  const mySkin = () => state.s && q ? (state.skin || window.osySkin.starter(state.account?.name || 'Osy')) : '';
+  const myName = data => data.name || state.account?.name || state.s?.socialUsername || window.osyT('Игрок');
+  const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const myWeek = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return Number(state.playLog?.[dayKey(d)]) || 0; });
+
+  // ---------- карточка, которую видят друзья ----------
+  const small = { avatar: '', banner: '', key: '' };
+  async function shrink(url, width, height, quality, type = 'image/jpeg') {
+    const img = await window.osySkin.load(url), canvas = document.createElement('canvas'), scale = Math.max(width / img.width, height / img.height);
+    canvas.width = width; canvas.height = height;
+    const c = canvas.getContext('2d'); c.imageSmoothingQuality = 'high';
+    c.drawImage(img, (width - img.width * scale) / 2, (height - img.height * scale) / 2, img.width * scale, img.height * scale);
+    return canvas.toDataURL(type, quality);
+  }
+  async function prepareCard() {
+    const key = [state.avatar, state.banner].map(v => `${v?.length || 0}${v?.slice(-24) || ''}`).join();
+    if (key === small.key) return;
+    small.key = key;
+    small.avatar = state.avatar ? await shrink(state.avatar, 64, 64, .85, 'image/webp').catch(() => '') : '';
+    small.banner = state.banner ? await shrink(state.banner, 720, 240, .62).catch(() => '') : '';
+    if (small.banner.length > 70000) small.banner = await shrink(state.banner, 480, 160, .5).catch(() => '');
+    publish();
+  }
+  function builds() { return state.profiles.filter(p => p.playSeconds >= 60).sort((a, b) => b.playSeconds - a.playSeconds); }
+  function card() {
+    if (!state.s) return null;
+    const data = own();
+    return {
+      status: data.status, bio: data.bio, country: data.country, banner: data.banner, accent: data.accent, frame: data.frame, links: data.links,
+      avatar: small.avatar, bannerImg: data.banner === 'image' ? small.banner : '', skin: state.skin && state.skin.length < 24000 ? state.skin : '', slim: state.skinVariant === 'slim', mc: state.account?.name || '',
+      hours: data.showHours ? state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0) : null, week: data.showHours ? myWeek() : null,
+      top: data.showHours && data.showBuilds ? builds().slice(0, 3).map(p => ({ n: p.name.slice(0, 48), s: p.playSeconds, b: window.osyScene.biomeOf(p) })) : [],
+    };
+  }
+  // Всё, что пришло от другого игрока, проверяем заново: доверять его лаунчеру нельзя.
+  function cleanCard(raw) {
+    const num = (value, max) => Math.max(0, Math.min(max, Math.round(Number(value) || 0)));
+    return {
+      nick: text(raw.nick, 24) || 'Игрок', mc: /^\w{1,16}$/.test(raw.mc || '') ? raw.mc : '', status: text(raw.status, 64), bio: text(raw.bio, 256), country: text(raw.country, 32),
+      banner: raw.banner === 'image' ? 'image' : /^biome:\w{2,12}$/.test(raw.banner || '') ? raw.banner : DEFAULTS.banner, bannerImg: picture(raw.bannerImg, 90000),
+      accent: color(raw.accent), frame: FRAMES[raw.frame] ? raw.frame : 'none', links: cleanLinks(raw.links), avatar: picture(raw.avatar, 30000), skin: picture(raw.skin, 24000), slim: raw.slim === true,
+      hours: raw.hours === null || raw.hours === undefined ? null : num(raw.hours, 4e8), week: Array.isArray(raw.week) ? raw.week.slice(0, 7).map(v => num(v, 86400)) : null,
+      top: (Array.isArray(raw.top) ? raw.top : []).slice(0, 3).map(t => ({ n: text(t?.n, 48), s: num(t?.s, 4e8), b: window.osyScene.BIOMES[t?.b] ? t.b : 'plains' })),
+    };
+  }
+  window.osyProfileCard = card; window.osyCleanCard = cleanCard;
+  let publishTimer, published = '';
+  function publish() {
+    clearTimeout(publishTimer);
+    publishTimer = setTimeout(() => { const next = JSON.stringify(card()); if (next === published) return; const first = !published; published = next; if (!first || window.osySocial?.connected) window.osySocial?.refreshCard?.(); }, 1500);
+  }
+
+  // ---------- страница профиля ----------
+  let view = null, draft = null, bannerScene = null;
+  const friendNow = () => view && (socialItems.find(f => f.id === view.id) || view);
+  const frameBox = (image, letter, frame) => `<div class="avatar-frame frame-${frame}">${image ? `<img src="${esc(image)}" alt="">` : `<span>${esc(letter)}</span>`}</div>`;
+  const initial = name => (String(name).trim().charAt(0) || '?').toUpperCase();
+  function linkButton(item) {
+    const link = parseLink(item.u); if (!link) return '';
+    const label = item.t || link.site || link.plain, hint = link.url ? link.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') : link.plain;
+    return `<button class="link-card" ${link.url ? `data-link="${esc(link.url)}"` : `data-copy="${esc(link.plain)}"`} title="${esc(hint)}"><i class="link-dot" data-color="${esc(link.color)}">${esc(initial(link.site || label))}</i><span><b>${esc(label)}</b><small>${esc(hint)}</small></span></button>`;
+  }
+  async function render() {
+    if (q('#profile').hidden) return;
+    const friend = friendNow(), me = !friend;
+    const data = me ? { ...own(), ...(draft || {}) } : { ...DEFAULTS, ...(friend.card || {}) };
+    const name = me ? myName(data) : friend.nick;
+    const skin = me ? mySkin() : data.skin || window.osySkin.starter(data.mc || name), slim = me ? state.skinVariant === 'slim' : data.slim;
+    const avatar = (me ? state.avatar : data.avatar) || await window.osySkin.face(skin).catch(() => '');
+    q('#profile').style.setProperty('--pacc', data.accent || 'var(--acc)');
+    q('#profAvatar').innerHTML = frameBox(avatar, initial(name), data.frame);
+    q('#profName').textContent = name;
+    q('#profStatus').textContent = data.status || ''; q('#profStatus').hidden = !data.status;
+    const playing = me ? state.playing : friend.playing;
+    q('#profOnline').textContent = window.osyT(me ? (playing ? 'Играет' : 'Это вы') : friend.kind !== 'friend' ? 'Ещё не в друзьях' : playing ? 'Играет' : friend.online ? 'В сети' : 'Не в сети') + (playing && !me && friend.gameProfile ? `: ${friend.gameProfile}` : '');
+    q('#profOnline').classList.toggle('on', !!(me ? playing : friend.online));
+    const code = me ? window.osySocial?.profile?.friend_code : friend.code;
+    q('#profCode').hidden = !code; q('#profCode').textContent = code || '';
+    q('#profCountry').textContent = data.country || ''; q('#profCountry').hidden = !data.country;
+    q('#profBio').textContent = data.bio || (me ? window.osyT('Расскажите о себе: нажмите «Оформить профиль».') : window.osyT('Друг пока ничего о себе не написал.'));
+    q('#profBio').classList.toggle('muted', !data.bio);
+    q('#profLinks').innerHTML = cleanLinks(data.links).map(linkButton).join('') || (me ? `<button class="text-btn" data-edit-links>${window.osyT('Добавить ссылку на соцсеть')}</button>` : '');
+    document.querySelectorAll('#profLinks .link-dot').forEach(dot => { if (dot.dataset.color) dot.style.backgroundColor = dot.dataset.color; });
+    q('#profEdit').hidden = !me || !!draft; q('#profAvatarBtn').hidden = !me;
+    q('#profChat').hidden = me || friend.kind !== 'friend'; q('#profJoin').hidden = me || !friend.worldAvailable; q('#profBack').hidden = me;
+    // фон
+    const image = data.banner === 'image' ? (me ? state.banner : data.bannerImg) : '';
+    q('#bannerCover').style.backgroundImage = image ? `url("${image}")` : 'none';
+    bannerScene ||= window.osyScene.createScene(q('#bannerScene'), q('#banner'), q('#bannerGround'), () => {
+      const figure = q('#bannerSkin'), x = figure.offsetLeft + 32;
+      figure.style.top = `${Math.round(Math.min(bannerScene.groundAt(x - 20), bannerScene.groundAt(x + 20))) - 128}px`;
+    });
+    const biome = data.banner.startsWith('biome:') && window.osyScene.BIOMES[data.banner.slice(6)] ? data.banner.slice(6) : 'plains';
+    bannerScene.show({ id: `profile-${name}`, biome, base: theme.bgColor, cover: image ? 'image' : '', flat: true });
+    window.osySkin.flat(q('#bannerSkin'), skin, slim).catch(() => {});
+    // часы
+    const hours = me ? state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0) : data.hours, week = me ? myWeek() : data.week;
+    const top = me ? builds().slice(0, 5).map(p => ({ n: p.name, s: p.playSeconds, b: window.osyScene.biomeOf(p) })) : data.top || [];
+    const hidden = me ? draft && !draft.showHours : hours === null || hours === undefined;
+    q('#profHoursBlock').hidden = !!hidden;
+    if (!hidden) {
+      q('#profHours').textContent = playtimeLabel(hours) || `0 ${window.osyT('мин')}`;
+      const best = Math.max(3600, ...(week || [0]));
+      q('#profWeek').innerHTML = (week || []).map((seconds, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const label = d.toLocaleDateString(window.osyLocale(), { weekday: 'short' }); return `<div class="day" title="${esc(playtimeLabel(seconds) || window.osyT('не играл'))}"><b>${seconds >= 60 ? esc(shortTime(seconds)) : ''}</b><i data-h="${seconds / best}"></i><span>${esc(label)}</span></div>`; }).join('');
+      document.querySelectorAll('#profWeek i').forEach(bar => { bar.style.height = `${Math.max(3, Number(bar.dataset.h) * 92)}px`; bar.classList.toggle('none', Number(bar.dataset.h) === 0); });
+      const showBuilds = me ? (draft || own()).showBuilds : true;
+      q('#profBuilds').innerHTML = showBuilds ? top.map(t => `<div class="playtime"><span class="slot"><img src="${window.osyScene.blockIcon(t.b)}" alt=""></span><span>${esc(t.n)}</span><b>${esc(playtimeLabel(t.s))}</b></div>`).join('') : '';
+    }
+  }
+  const shortTime = seconds => seconds >= 3600 ? `${Math.round(seconds / 360) / 10} ${window.osyT('ч')}` : `${Math.round(seconds / 60)} ${window.osyT('мин')}`;
+  function open(friend = null) { view = friend; closeEditor(); openTab('profile'); }
+
+  // ---------- оформление ----------
+  const fields = { name: '#edName', status: '#edStatus', bio: '#edBio', country: '#edCountry' };
+  function drawEditor() {
+    q('#edBanners').innerHTML = Object.entries(window.osyScene.BIOMES).map(([key, b]) => `<button class="biome${draft.banner === `biome:${key}` ? ' on' : ''}" data-banner="biome:${key}" title="${window.osyT(b.name)}" aria-label="${window.osyT(b.name)}"><img src="${window.osyScene.blockIcon(key)}" alt=""></button>`).join('') + `<button class="biome own-banner${draft.banner === 'image' ? ' on' : ''}" data-banner="image">${window.osyT('Своя картинка')}</button>`;
+    const face = state.avatar || '';
+    q('#edFrames').innerHTML = Object.entries(FRAMES).map(([key, name]) => `<button class="frame-pick${draft.frame === key ? ' on' : ''}" data-frame="${key}" title="${window.osyT(name)}" aria-label="${window.osyT(name)}">${frameBox(face, initial(myName(draft)), key)}</button>`).join('');
+    q('#edLinks').innerHTML = draft.links.map((item, i) => `<div class="link-row" data-i="${i}"><input data-link-field="u" maxlength="200" placeholder="youtube.com/@channel" value="${esc(item.u)}" aria-label="${window.osyT('Ссылка или ник')}"><input data-link-field="t" maxlength="32" placeholder="${window.osyT('Подпись')}" value="${esc(item.t)}" aria-label="${window.osyT('Подпись')}"><button class="square" data-link-remove title="${window.osyT('Удалить')}" aria-label="${window.osyT('Удалить')}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>`).join('');
+    q('#edAddLink').disabled = draft.links.length >= 8;
+  }
+  function openEditor(focus) {
+    draft = own();
+    draft.name = myName(draft).slice(0, 24);
+    for (const [key, field] of Object.entries(fields)) q(field).value = draft[key] || '';
+    q('#edAccentOn').checked = !!draft.accent; q('#edAccent').value = draft.accent || '#86b84f'; q('#edAccent').disabled = !draft.accent;
+    q('#edHours').checked = draft.showHours; q('#edBuilds').checked = draft.showBuilds;
+    drawEditor();
+    q('#profileEditor').hidden = false; q('#profile').classList.add('editing');
+    render();
+    if (focus === 'links') { if (!draft.links.length) addLink(); q('#edLinks').scrollIntoView({ block: 'center' }); q('#edLinks input')?.focus(); }
+  }
+  function closeEditor() { draft = null; q('#profileEditor').hidden = true; q('#profile').classList.remove('editing'); }
+  function addLink() { draft.links.push({ t: '', u: '' }); drawEditor(); q('#edLinks .link-row:last-child input')?.focus(); }
+  async function saveEditor() {
+    const name = text(draft.name, 24);
+    if (name.length < 2) { say(window.osyT('В имени должно быть от 2 до 24 знаков')); q('#edName').focus(); return; }
+    const bad = draft.links.filter(item => item.u.trim() && !parseLink(item.u));
+    if (bad.length) { say(window.osyT('Проверьте ссылку: {{link}}', { link: bad[0].u })); return; }
+    try {
+      const next = await call('config:set', { socialUsername: name });
+      const data = { ...draft, name, status: text(draft.status, 64), bio: text(draft.bio, 256), country: text(draft.country, 32), links: cleanLinks(draft.links) };
+      localStorage.setItem(KEY, JSON.stringify(data));
+      closeEditor(); apply(next);
+      window.osySocial?.updateProfile?.(name);
+      render(); publish(); sfx.ok(); say(window.osyT('Профиль сохранён'));
+    } catch {}
+  }
+  for (const [key, field] of Object.entries(fields)) q(field).oninput = e => { if (draft) { draft[key] = e.target.value; render(); } };
+  q('#edAccentOn').onchange = e => { q('#edAccent').disabled = !e.target.checked; draft.accent = e.target.checked ? q('#edAccent').value : ''; render(); };
+  q('#edAccent').oninput = e => { draft.accent = e.target.value; render(); };
+  q('#edHours').onchange = e => { draft.showHours = e.target.checked; render(); };
+  q('#edBuilds').onchange = e => { draft.showBuilds = e.target.checked; render(); };
+  q('#edBanners').onclick = async e => {
+    const banner = e.target.closest('[data-banner]')?.dataset.banner; if (!banner) return;
+    if (banner === 'image') {
+      try { const next = await call('banner:pick'); if (next) apply(next); else if (!state.banner) return; } catch { return; }
+    }
+    draft.banner = banner; drawEditor(); render();
+  };
+  q('#edFrames').onclick = e => { const frame = e.target.closest('[data-frame]')?.dataset.frame; if (frame) { draft.frame = frame; drawEditor(); render(); } };
+  q('#edAddLink').onclick = addLink;
+  q('#edLinks').oninput = e => { const row = e.target.closest('[data-i]'); if (row) { draft.links[row.dataset.i][e.target.dataset.linkField] = e.target.value; render(); } };
+  q('#edLinks').onclick = e => { if (!e.target.closest('[data-link-remove]')) return; draft.links.splice(e.target.closest('[data-i]').dataset.i, 1); drawEditor(); render(); };
+  q('#edAvatar').onclick = async () => { try { apply(await call('avatar:pick')); drawEditor(); render(); } catch {} };
+  q('#edAvatarClear').onclick = async () => { try { apply(await call('avatar:clear')); drawEditor(); render(); } catch {} };
+  q('#edSave').onclick = saveEditor;
+  q('#edCancel').onclick = () => { closeEditor(); render(); };
+  q('#profEdit').onclick = () => openEditor();
+  q('#profBack').onclick = () => openTab('friends');
+  q('#profChat').onclick = () => openChat(view.id);
+  q('#profJoin').onclick = () => joinFriend(view.id);
+  q('#profAvatarBtn').onclick = () => openTab('skin');
+  q('#profCode').onclick = () => copyText(q('#profCode').textContent, window.osyT('Код друга скопирован'));
+  q('#profLinks').onclick = async e => {
+    if (e.target.closest('[data-edit-links]')) return openEditor('links');
+    const copy = e.target.closest('[data-copy]')?.dataset.copy; if (copy) return copyText(copy, window.osyT('Скопировано'));
+    const link = e.target.closest('[data-link]')?.dataset.link; if (!link) return;
+    // Чужую ссылку открываем только после того, как игрок увидел её целиком.
+    if (view && !await askUser({ title: 'Открыть ссылку в браузере?', text: link, ok: 'Открыть' })) return;
+    call('open', link).catch(() => {});
+  };
+
+  // ---------- фигурки в пейзаже ----------
+  let crowd = null;
+  function folk() {
+    const host = q('#sceneFolk'); if (!host || !state.s) return;
+    crowd ||= window.osyFolk.create(host, scene, { onMenu: folkMenu, onToss: sendToss });
+    const friends = socialItems.filter(f => f.kind === 'friend' && f.online).slice(0, 5), name = state.account?.name || '';
+    crowd.set([{ id: '', name, label: name || window.osyT('Ваш профиль'), skin: mySkin(), slim: state.skinVariant === 'slim', me: true }, ...friends.map(f => ({ id: f.id, label: f.worldAvailable ? window.osyT('{{name}}: мир открыт', { name: f.nick }) : f.nick, skin: f.card?.skin || window.osySkin.starter(f.card?.mc || f.nick), slim: !!f.card?.slim, join: f.worldAvailable }))]);
+    shareSkins();
+  }
+  const place = () => crowd?.place();
+  // Броски видны друзьям. Публичные реле не любят частых записей, поэтому у игры свой
+  // запас — восемь записей за десять секунд; чат и статусы из-за неё не ждут.
+  let tossed = [];
+  function sendToss(id, msg) {
+    const friends = socialItems.filter(f => f.kind === 'friend' && f.online && (!id || f.id === id)).slice(0, 5), now = Date.now();
+    if (!friends.length || !window.osySocial?.connected) return true;
+    tossed = tossed.filter(at => now - at < 10000);
+    if (tossed.length + friends.length > (msg.v ? 8 : 6)) return false;
+    for (const f of friends) { tossed.push(now); window.osySocial.signal(f.id, 'toss', { w: id ? 'you' : 'me', ...msg }); }
+    return true;
+  }
+  const gotToss = {};
+  window.addEventListener('osy-social', event => {
+    const { type, id, data } = event.detail || {};
+    if (type !== 'toss' || !data || !crowd) return;
+    const now = Date.now(), recent = gotToss[id] = (gotToss[id] || []).filter(at => now - at < 10000), friend = socialItems.find(f => f.id === id && f.kind === 'friend');
+    if (!friend || recent.push(now) > 16) return;
+    crowd.toss(data.w === 'you' ? '' : id, data, data.w === 'you' ? window.osyT('{{name}} вас швыряет', { name: friend.nick }) : '');
+  });
+  // Скины друзей отдаём игре: там их покажет агент по нику.
+  let sharedSkins = '';
+  function shareSkins() {
+    if (!socialItems.length && !sharedSkins) return;
+    const list = socialItems.filter(f => f.kind === 'friend' && f.card?.skin && f.card.mc).map(f => ({ name: f.card.mc, skin: f.card.skin, slim: !!f.card.slim }));
+    const key = JSON.stringify(list.map(f => [f.name, f.slim, f.skin.length, f.skin.slice(-60)]));
+    if (key === sharedSkins) return;
+    sharedSkins = key;
+    window.osy.invoke('skins:friends', list).catch(() => { sharedSkins = ''; });
+  }
+  const menu = q('#folkMenu');
+  let menuFor = '';
+  function folkMenu(id, x, y) {
+    const friend = socialItems.find(f => f.id === id);
+    menuFor = id;
+    menu.innerHTML = `<button class="menu-item" role="menuitem" data-folk="profile">${window.osyT('Посмотреть профиль')}</button>` + (friend?.worldAvailable ? `<button class="menu-item" role="menuitem" data-folk="join">${window.osyT('Зайти в мир')}</button>` : '');
+    menu.hidden = false;
+    const box = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(8, Math.min(x, innerWidth - box.width - 8))}px`; menu.style.top = `${Math.max(8, Math.min(y, innerHeight - box.height - 8))}px`;
+    menu.firstChild.focus({ preventScroll: true });
+  }
+  menu.onclick = e => {
+    const action = e.target.closest('[data-folk]')?.dataset.folk; if (!action) return;
+    menu.hidden = true;
+    const friend = socialItems.find(f => f.id === menuFor);
+    if (action === 'join') { if (friend) joinFriend(friend.id); } else if (friend || !menuFor) open(friend || null);
+  };
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#folkMenu')) menu.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true; });
+  window.addEventListener('blur', () => { menu.hidden = true; });
+
+  // ---------- гардероб ----------
+  let skinScene = null, shown = null;
+  function model(url, slim) { shown = { url, slim }; fit(); }
+  function stage() {
+    skinScene ||= window.osyScene.createScene(q('#skinScene'), q('#skinBack'), q('#skinFloor'), fit);
+    skinScene.show({ id: 'wardrobe-3', biome: 'plains', base: theme.bgColor, cover: '' });
+  }
+  function fit() {
+    const host = q('#skin3d'), w = host.clientWidth, h = host.clientHeight;
+    const figure = window.osySkinFigure;
+    if (!(shown || figure) || !skinScene || w < 40 || h < 40) return;
+    const floor = skinScene.groundAt(w / 2) || h * .8, size = Math.max(2, Math.min(22, Math.floor(Math.min((floor - 14) / 32, w / 21))));
+    if (figure) { figure.fit(size, Math.round(floor)); return; }
+    window.osySkin.mount(q('#skinModel'), shown.url, { slim: shown.slim, size });
+    q('#skinModel').style.paddingTop = `${Math.round(floor - 32 * size)}px`;
+  }
+  const READY = ['Ольха', 'Кварц', 'Бруно', 'Мята', 'Искра', 'Лютик', 'Граб', 'Сойка', 'Ежевика', 'Янтарь', 'Ветер', 'Пион', 'Рысь', 'Осока', 'Кедр', 'Лада'];
+  async function wardrobe() {
+    if (q('#skin').hidden) return;
+    q('#skinInGame').checked = state.skinInGame !== false;
+    q('#skinFetch').hidden = q('#supload').hidden = state.account?.type !== 'ms';
+    q('#skinOff').hidden = !state.skin;
+    const mine = await call('skins:list').catch(() => []);
+    const list = [...mine, ...READY.filter(name => !mine.some(s => s.url === window.osySkin.starter(name))).map(name => ({ file: 'ready-' + name, url: window.osySkin.starter(name), variant: 'classic' }))], shelf = q('#skinShelf');
+    const item = (s, own) => `<div class="shelf-item${s.url === state.skin ? ' on' : ''}"><button data-wear="${esc(s.file)}" title="${window.osyT('Надеть')}" aria-label="${window.osyT('Надеть')}"><canvas width="16" height="32"></canvas></button>${own ? `<button class="shelf-x" data-skin-delete="${esc(s.file)}" title="${window.osyT('Удалить')}" aria-label="${window.osyT('Удалить')}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button>` : ''}</div>`;
+    const top = shelf.scrollTop;
+    shelf.innerHTML = (mine.map(s => item(s, true)).join('') || `<h3>${window.osyT('Надетые скины сохраняются здесь.')}</h3>`) + `<h3>${window.osyT('Готовые')}</h3>` + list.slice(mine.length).map(s => item(s)).join('');
+    shelf.scrollTop = top;
+    shelf.osyList = list;
+    shelf.querySelectorAll('canvas').forEach((canvas, i) => window.osySkin.flat(canvas, list[i].url, list[i].variant === 'slim').catch(() => {}));
+  }
+  async function wear(dataUrl, variant) {
+    try { apply(await call('skin:wear', { dataUrl, variant })); sfx.ok(); toast(window.osyT(state.playing ? 'Скин надет. В игре он сменится после перезахода в мир.' : 'Скин надет')); publish(); } catch {}
+  }
+  q('#skinWear').onclick = () => wear(q('#cv').toDataURL('image/png'), q('#variant').value);
+  q('#skinOff').onclick = async () => { try { apply(await call('skin:takeoff')); publish(); } catch {} };
+  q('#skinInGame').onchange = async e => { try { apply(await call('skin:in-game', e.target.checked)); } catch {} };
+  q('#skinFetch').onclick = async () => { try { const s = await call('skin:fetch'); q('#variant').value = s.variant; await loadSkinToEditor(s.dataUrl); await wear(q('#cv').toDataURL('image/png'), s.variant); } catch {} };
+  q('#skinShelf').onclick = async e => {
+    const file = e.target.closest('[data-wear]')?.dataset.wear, del = e.target.closest('[data-skin-delete]')?.dataset.skinDelete, item = (q('#skinShelf').osyList || []).find(s => s.file === file);
+    if (item) { q('#variant').value = item.variant; await loadSkinToEditor(item.url); await wear(item.url, item.variant); }
+    if (del) { try { await call('skins:delete', del); wardrobe(); } catch {} }
+  };
+
+  // ---------- серверы ----------
+  const pings = {};
+  function servers() {
+    const list = state.servers || [];
+    q('#serverList').innerHTML = list.map(s => {
+      const r = pings[s.id];
+      const info = !r ? window.osyT('Проверяю…') : r.online ? window.osyT('{{count}} из {{max}} играют', { count: r.players, max: r.max }) : window.osyT('Не отвечает');
+      return `<div class="server${r?.online ? ' up' : ''}"><button class="server-main" data-server="${esc(s.id)}" title="${esc(r?.motd || s.address)}"><span class="slot">${r?.icon ? `<img src="${esc(r.icon)}" alt="">` : ''}</span><span><b>${esc(s.name)}</b><small>${esc(info)}</small></span></button><button class="server-x" data-server-remove="${esc(s.id)}" title="${window.osyT('Удалить')}" aria-label="${window.osyT('Удалить')}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>`;
+    }).join('');
+  }
+  let pinging = 0;
+  async function pingServers(force) {
+    if (!force && Date.now() - pinging < 45000 && (state.servers || []).every(s => s.id in pings)) return;
+    for (const s of state.servers || []) if (!(s.id in pings)) pings[s.id] = null;
+    pinging = Date.now();
+    await Promise.all((state.servers || []).map(async s => { pings[s.id] = await window.osy.invoke('servers:ping', s.id).catch(() => ({ online: false })); servers(); }));
+  }
+  q('#serverAdd').onclick = async () => {
+    const address = await askUser({ title: 'Адрес сервера', value: '', ok: 'Добавить' }); if (!address) return;
+    try { apply(await call('servers:add', { address })); pingServers(true); sfx.ok(); } catch {}
+  };
+  q('#serverList').onclick = async e => {
+    const remove = e.target.closest('[data-server-remove]')?.dataset.serverRemove, id = e.target.closest('[data-server]')?.dataset.server;
+    if (remove) { if (await askDelete(window.osyT('Убрать сервер из списка?'))) try { apply(await call('servers:remove', remove)); } catch {} return; }
+    const server = (state.servers || []).find(s => s.id === id), p = state.profiles.find(x => x.id === state.sel);
+    if (!server || !p || state.playing) return;
+    if (await askUser({ title: server.name, text: window.osyT('Запустить сборку «{{name}}» и подключиться к {{address}}?', { name: p.name, address: server.address }), ok: 'Играть' })) launchFromButton(p.id, server.address);
+  };
+  setInterval(() => { if (!document.hidden && !q('#play').hidden) pingServers(); }, 60000);
+
+  // Сообщает app.js, что состояние лаунчера обновилось.
+  function update() { folk(); servers(); pingServers(); render(); wardrobe(); prepareCard().catch(() => {}); publish(); }
+  window.osyPlayer = { look: () => ({ skin: mySkin(), slim: state.skinVariant === 'slim' }), own, open, render, folk, place, update, wardrobe, model, stage, closeEditor, friend: () => view, reset: () => { view = null; } };
+})();

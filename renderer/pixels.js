@@ -1,0 +1,52 @@
+// Значки вкладок и разделов: предметы 12×12, нарисованные буквами. Точка — прозрачно.
+(() => {
+  const ART = {
+    chest: [{ o: '#3a2612', b: '#8f6230', c: '#b9874a', y: '#ded9c8' },
+      '............', '.oooooooooo.', '.obbbbbbbbo.', '.obccccccbo.', '.obbbbbbbbo.', '.ooooyyoooo.', '.obbbyybbbo.', '.obccyyccbo.', '.obccccccbo.', '.obbbbbbbbo.', '.oooooooooo.', '............'],
+    heads: [{ h: '#3d2a1d', s: '#c98f68', w: '#f4f2ee', e: '#34456b', m: '#8a5538', g: '#b07a3c', t: '#e6b892', k: '#3f7a3a' },
+      '............', '.hhhhhh.....', '.hssssh.....', '.wessew.....', '.ssmmss.....', '.ssssgggggg.', '.....gggggg.', '.....gttttg.', '.....wkttkw.', '.....ttmmtt.', '.....tttttt.', '............'],
+    tunic: [{ o: '#173d3a', a: '#3f8f88', b: '#2f6f6a', c: '#5fb4ab' },
+      '............', '..oo....oo..', '.oacoooocao.', 'oaaccccccaao', 'oaaaaccaaaao', 'obbaaaaaabbo', '.oobaaaaboo.', '..obaaaabo..', '..obaaaabo..', '..obaaaabo..', '..obbbbbbo..', '..oooooooo..'],
+    lever: [{ k: '#4d4f53', j: '#7b7d80', l: '#9fa1a4', s: '#6b4a2a', t: '#9a6f40', r: '#d8403a' },
+      '............', '........rr..', '........rr..', '.......tt...', '......tts...', '......ts....', '.....tts....', '..kkkkkkkk..', '.kjljjlljlk.', '.kllkjljkjk.', '.kjjljkjllk.', '.kkkkkkkkkk.'],
+    painting: [{ o: '#4f3a20', f: '#8a6a42', s: '#74aee4', g: '#6fa35c', d: '#3d6b38', y: '#ffe894', w: '#ffffff' },
+      '............', '.ffffffffff.', '.fssssssyyf.', '.fswwsssyyf.', '.fssssssssf.', '.fsssgsssgf.', '.fssgggsggf.', '.fggggggggf.', '.fggdgggdgf.', '.fddddddddf.', '.oooooooooo.', '............'],
+    furnace: [{ k: '#3c3e42', j: '#6d6f73', l: '#8d8f93', d: '#232427', f: '#ffb13b', r: '#e0602a' },
+      '............', '.llllllllll.', '.ljjjjjjjjl.', '.ljkkkkkkjl.', '.ljkddddkjl.', '.ljjjjjjjjl.', '.ljkkkkkkjl.', '.ljkdffdkjl.', '.ljkfrrfkjl.', '.ljkrffrkjl.', '.kkkkkkkkkk.', '............'],
+    note: [{ o: '#3f2417', b: '#7a4a2e', c: '#935c3a', n: '#f0e6d0' },
+      '............', '.oooooooooo.', '.obcbccbcbo.', '.ocbbnnnbbo.', '.obcbnbnbco.', '.ocbbnbnbco.', '.obbbnbbcbo.', '.obnnnbbbco.', '.ocnnnbcbbo.', '.obcbbcbcbo.', '.oooooooooo.', '............'],
+    table: [{ o: '#3f2b18', a: '#c09459', b: '#8a6438', c: '#6b4a2a', t: '#a9abae' },
+      '............', '.aaaaaaaaaa.', '.abaabaabaa.', '.oooooooooo.', '.bccbbbbccb.', '.bttbbcbttb.', '.btcbbcbtcb.', '.bccbbcbccb.', '.bbcbbcbbcb.', '.bbcbbcbbcb.', '.oooooooooo.', '............'],
+    compass: [{ o: '#4d4f53', l: '#b5b7ba', d: '#2c2e33', r: '#e0483f', w: '#e9e6dc' },
+      '............', '....oooo....', '..oolllloo..', '.olddddddlo.', '.olddddrdlo.', 'oldddrrdddlo', 'olddwwddddlo', '.oldwddddlo.', '.olddddddlo.', '..oolllloo..', '....oooo....', '............'],
+  };
+  const made = {};
+  function icon(name) {
+    if (made[name]) return made[name];
+    const [ink, ...rows] = ART[name], canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+    canvas.width = canvas.height = 12;
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ink[ch]) { c.fillStyle = ink[ch]; c.fillRect(x, y, 1, 1); } }));
+    return made[name] = canvas.toDataURL();
+  }
+  const html = name => `<img class="px" src="${icon(name)}" alt="">`;
+  document.querySelectorAll('[data-px]').forEach(img => { img.src = icon(img.dataset.px); });
+
+  // Картинка мира с фигурками: карточка друга, окно входа, свой аккаунт.
+  // people: [{ skin, slim, at }], at — место по ширине от 0 до 1.
+  async function postcard(canvas, { id, biome, people = [], scale = 2 }) {
+    const key = JSON.stringify([id, biome, canvas.clientWidth, canvas.clientHeight, people.map(p => [p.skin?.length, p.skin?.slice(-40), p.slim, p.at])]);
+    if (canvas.osyKey === key) return;
+    canvas.osyKey = key;
+    const land = window.osyScene.view(canvas, { id, biome, scale });
+    if (!land) { canvas.osyKey = ''; return; }
+    const c = canvas.getContext('2d');
+    for (const person of people) {
+      const figure = document.createElement('canvas'); figure.width = 16; figure.height = 32;
+      try { await window.osySkin.flat(figure, person.skin, person.slim); } catch { continue; }
+      if (canvas.osyKey !== key) return;
+      const x = Math.round(canvas.width * person.at - 8);
+      c.drawImage(figure, x, Math.min(land.groundAt(x + 4), land.groundAt(x + 12)) - 32);
+    }
+  }
+  window.osyPixels = { icon, html, postcard };
+})();

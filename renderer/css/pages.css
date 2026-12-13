@@ -1,0 +1,145 @@
+/* ---------- страница под землёй ---------- */
+.page { position: relative; overflow-y: auto; padding: 50px 34px 40px; background: linear-gradient(color-mix(in srgb, var(--base), transparent 14%) 0 0), var(--wallpaper-image) center / cover fixed, var(--base); }
+.crust { position: absolute; left: 0; top: 0; width: 100%; height: 96px; image-rendering: pixelated; pointer-events: none; }
+.page > header { position: relative; display: flex; align-items: center; gap: 14px; margin-bottom: 22px; min-height: 40px; }
+.dnd { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 14px; cursor: pointer; }
+.page > header .count { padding-top: 10px; }
+.inline-field { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--text); }
+.inline-field select { width: 290px; box-shadow: 0 2px 0 var(--lo); }
+
+/* ---------- моды ---------- */
+.mods-layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; align-items: start; }
+/* поиск остаётся под рукой, пока листаешь */
+#mods.packs .mods-layout { grid-template-columns: minmax(0, 1fr); }
+#mods.packs .mods-installed { display: none; }
+.mods-tools { position: sticky; top: -50px; z-index: 3; margin: 0 -8px; padding: 8px 8px 4px; background: var(--base); }
+.mods-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) 190px; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px 0 6px -9px; }
+.chip { padding: 3px 9px; border-radius: 2px; color: var(--muted); font-size: 13.5px; }
+.chip:hover { color: var(--text); }
+.chip.on { background: var(--raise2); color: var(--text); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .2); }
+#results { display: grid; gap: 6px; }
+.mod { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 14px 11px 11px; background: var(--panel); border-radius: var(--r); box-shadow: inset 0 1px 0 var(--hi), 0 2px 0 var(--lo); }
+.mod:hover { background: var(--raise); }
+.mod .slot { width: 56px; height: 56px; }
+.mod .slot img { image-rendering: auto; }
+.mod b { font-weight: 600; font-size: 15px; }
+.mod p { color: var(--muted); font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mod small { color: var(--muted); }
+.author-badge { color: var(--acc-ink); font-size: 12.5px; font-weight: 400; margin-left: 6px; }
+#modsMore { margin-top: 14px; }
+.mods-installed { position: sticky; top: -38px; max-height: calc(100vh - var(--bar-h) - 24px); }
+.mods-installed-head { display: flex; gap: 8px; align-items: baseline; }
+.mods-installed-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#modsUpdateAll { grid-column: 1 / -1; }
+#installed { overflow-y: auto; min-height: 0; margin-right: -10px; padding-right: 10px; }
+.installed-mod { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.installed-mod > div:first-child { flex: 1; min-width: 0; }
+.installed-mod b { font-weight: 500; font-size: 13.5px; overflow-wrap: anywhere; line-height: 1.35; display: block; }
+.installed-mod.disabled b { color: var(--muted); text-decoration: line-through; }
+.installed-mod span { font-size: 12.5px; }
+.installed-tools { display: flex; align-items: center; gap: 4px; flex: none; }
+.installed-tools .primary { min-height: 28px; padding: 1px 9px; font-size: 13px; }
+.bare { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 2px; color: var(--muted); }
+.bare:hover { background: var(--raise2); color: var(--text); }
+.bare.danger:hover { color: var(--danger); }
+.bare svg { width: 16px; height: 16px; }
+.drop-hint { position: absolute; inset: 12px; z-index: 5; display: grid; place-items: center; font: 600 24px var(--head); background: color-mix(in srgb, var(--base), transparent 8%); border: 3px dashed var(--acc); pointer-events: none; }
+
+/* ---------- друзья ---------- */
+.friends-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
+#flist { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 9px; }
+.friends-side { display: grid; gap: 11px; }
+.friend-entry { --friend: var(--raise2); position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); min-height: 126px; background: var(--panel); border-radius: var(--r); overflow: hidden; box-shadow: inset 0 1px 0 var(--hi), 0 3px 0 var(--lo); }
+.friend-scene { width: 100%; height: 100%; image-rendering: pixelated; background: var(--deep); border-right: 4px solid var(--friend); }
+.friend-entry:not(.online) .friend-scene { filter: saturate(.25) brightness(.72); }
+.friend-body { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 13px 14px 12px 16px; min-width: 0; }
+.friend-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.friend-avatar { width: 44px; height: 44px; display: grid; place-items: center; font: 600 20px var(--head); background: var(--raise2); border-radius: 2px; overflow: hidden; flex: none; }
+.friend-avatar img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.friend-avatar[class*=frame-]:not(.frame-none) { padding: 4px; background: var(--f); box-shadow: inset 2px 2px 0 var(--fl), inset -2px -2px 0 var(--fd); }
+.friend-details { min-width: 0; }
+.friend-name-row { display: flex; align-items: baseline; gap: 10px; }
+.friend-name-row b { font: 600 18px/1.3 var(--head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pill.on { color: var(--acc-ink); }
+.friend-meta { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chat-badge { display: inline-block; background: var(--acc); color: var(--on-acc); font: 600 12px/18px var(--head); min-width: 18px; padding: 0 4px; margin-left: 7px; text-align: center; border-radius: 2px; }
+.friends-empty { display: grid; gap: 10px; justify-items: start; padding: 22px; background: var(--panel); border-radius: var(--r); box-shadow: 0 3px 0 var(--lo); grid-column: 1 / -1; overflow: hidden; }
+.friends-empty h3 { font-size: 20px; }
+.friends-empty p { color: var(--muted); max-width: 52ch; }
+.friends-empty .postcard { width: calc(100% + 44px); margin: -22px -22px 6px; height: 150px; }
+/* табличка с кодом */
+.code-big { width: 100%; padding: 12px 8px; background: var(--well); border-radius: var(--r); box-shadow: inset 0 2px 0 rgb(0 0 0 / .16); }
+.code-big:hover:enabled { background: var(--raise2); }
+.code-big code { font-size: 20px; white-space: nowrap; user-select: none; }
+
+/* ---------- настройки ---------- */
+.settings-layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 24px; align-items: start; }
+.settings-nav { display: grid; gap: 3px; position: sticky; top: 0; }
+.settings-nav button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 9px 12px; border-radius: var(--r); color: var(--muted); }
+.settings-nav .px { opacity: .8; }
+.settings-nav button:hover { color: var(--text); background: var(--panel); }
+.settings-nav button.on { background: var(--raise2); color: var(--text); box-shadow: 0 3px 0 var(--lo); }
+.settings-nav button.on .px { opacity: 1; }
+.settings-panes > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; justify-items: stretch; max-width: 860px; }
+.settings-panes > div > button { justify-self: start; }
+.theme-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.theme-swatch { text-align: left; font-size: 13.5px; color: var(--muted); display: grid; gap: 6px; }
+/* маленький лаунчер из этого камня */
+.theme-swatch i {
+  display: block; height: 62px; border-radius: 2px; box-shadow: 0 3px 0 rgb(0 0 0 / .28);
+  background:
+    linear-gradient(var(--acc) 0 9px, rgb(0 0 0 / .35) 9px) right 8px bottom 8px / 34px 12px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--sw), #fff 22%) 0 0) 8px 18px / 24% 6px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--sw), #fff 12%) 0 0) 8px 28px / 24% 6px no-repeat,
+    linear-gradient(rgb(0 0 0 / .18) 0 0) 0 0 / 100% 10px no-repeat,
+    linear-gradient(#5c9bdc 0 12px, #5f8a52 12px 17px, #6b5133 17px) right 0 top 10px / calc(70% - 8px) 22px no-repeat,
+    var(--sw, #2b2d31);
+}
+.theme-swatch.on, .theme-swatch:hover { color: var(--text); }
+.theme-swatch.on i { outline: 2px solid var(--text); outline-offset: 2px; }
+[data-preset=deepslate] { --sw: #2b2d31; } [data-preset=lapis] { --sw: #1f2d4d; } [data-preset=darkoak] { --sw: #33271c; } [data-preset=prismarine] { --sw: #1f3b3a; }
+[data-preset=amethyst] { --sw: #34284a; } [data-preset=calcite] { --sw: #dfe0de; } [data-preset=sandstone] { --sw: #e0d3ab; } [data-preset=birch] { --sw: #d8d6c4; }
+/* память — уровень над шкалой опыта */
+.xp { display: grid; justify-items: center; gap: 0; }
+.xp output { font: 700 26px/1 var(--head); color: var(--acc-ink); text-shadow: 0 2px 0 var(--lo); }
+.xp input[type=range] { height: 34px; }
+.avatar-preview { width: 44px; height: 44px; object-fit: cover; border-radius: 2px; }
+.me-card { padding: 0; gap: 0; overflow: hidden; }
+#meScene { display: block; width: 100%; height: 132px; image-rendering: pixelated; background: var(--deep); }
+.me-row { display: flex; align-items: center; gap: 8px; padding: 12px 18px; }
+.me-row > div { flex: 1; min-width: 0; }
+.me-row b { font: 600 20px/1.2 var(--head); overflow-wrap: anywhere; }
+
+@media (min-width: 1500px) {
+  .settings-panes > div { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1500px; align-items: start; }
+}
+@media (max-width: 1040px) {
+  .mods-layout, .friends-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
+  .mods-bar { grid-template-columns: auto minmax(0, 1fr) 150px; }
+  #flist { grid-template-columns: minmax(0, 1fr); }
+  .friend-entry { grid-template-columns: 104px minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .page { padding-inline: 24px; }
+  .mods-layout, .friends-layout { grid-template-columns: minmax(0, 1fr) 256px; gap: 14px; }
+  .mods-bar { grid-template-columns: auto minmax(0, 1fr); }
+  .mods-bar #q { grid-column: 1 / -1; grid-row: 2; }
+  .mods-installed-actions { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 14px; }
+  .code-big code { font-size: 16px; }
+  .friends-side .join { flex-direction: column; }
+  .settings-layout { grid-template-columns: 178px minmax(0, 1fr); gap: 16px; }
+  .settings-nav button { padding: 8px; gap: 9px; line-height: 1.25; }
+  .set > select, .set > input:not([type]) { width: 190px; }
+  .inline-field select { width: 230px; }
+}
+@media (max-height: 620px) {
+  .page { padding-top: 44px; }
+  .mods-tools { top: -44px; }
+  .crust { height: 48px; }
+  .page > header { margin-bottom: 14px; }
+  h1 { font-size: 28px; }
+}

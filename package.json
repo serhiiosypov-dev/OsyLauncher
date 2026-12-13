@@ -1,0 +1,81 @@
+{
+  "name": "osylauncher",
+  "productName": "OsyLauncher",
+  "version": "1.17.0",
+  "description": "Минималистичный лаунчер Minecraft",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/run.js",
+    "predist": "install-electron",
+    "dist": "electron-builder --win",
+    "art": "electron build/tools/art"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "extract-zip": "^2.0.1",
+    "minecraft-launcher-core": "^3.18.2",
+    "msmc": "^5.0.5",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@noble/curves": "1.9.7",
+    "electron": "^45.7.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.osy.launcher",
+    "productName": "OsyLauncher",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "main/**/*",
+      "preload.js",
+      "renderer/**/*",
+      "build/icon.png",
+      "build/osy-skins.jar",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "PRIVACY.md",
+        "to": "PRIVACY.md"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OsyLauncher",
+      "runAfterFinish": true,
+      "installerLanguages": [
+        "ru_RU",
+        "en_US",
+        "de_DE",
+        "es_ES",
+        "fr_FR",
+        "pl_PL"
+      ],
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
+      "artifactName": "OsyLauncher-Setup-${version}.${ext}"
+    },
+    "npmRebuild": false
+  },
+  "author": "Osy"
+}

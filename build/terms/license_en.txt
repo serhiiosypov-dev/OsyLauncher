@@ -1,0 +1,54 @@
+MIT License
+
+Copyright (c) 2026 Serhii Osypov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Privacy policy
+
+Controller and contact
+
+Publisher/contact: Serhii Osypov, email: serhiiosypov01@gmail.com. OsyLauncher is a free, non-commercial project.
+
+Data and services
+
+OsyLauncher has no backend, advertising, analytics, or telemetry. Depending on the features you use, the app contacts:
+
+- Microsoft / Xbox / Minecraft Services for sign-in, token refresh, profile and skin data. The launcher does not receive your Microsoft password. The token is stored on your computer encrypted with the operating system's protection facility. If system encryption is unavailable, the token is not persisted and you will need to sign in again.
+- Minecraft/Mojang, Eclipse Adoptium, Fabric, Quilt, Forge, and NeoForged for metadata and downloads of the game, Java, loaders, and game files. These providers receive network requests and ordinary technical data such as your IP address and HTTP headers.
+- Modrinth for mod, resource pack, shader and modpack searches using your query and game-version/loader filters, and for their metadata and files. Modpack authors may keep some files on GitHub or GitLab, in which case the launcher downloads them from there. When you install a modpack or open a world to friends, the launcher sends SHA-1 hashes of mod files to Modrinth to identify their versions.
+- Public Nostr relays (nos.lol, relay.primal.net, nostr.mom, offchain.pub) carry friend requests, statuses, chat, your profile card, character tosses on the home screen, and connection data for joining a friend's world. The content is encrypted on your computer and only your friend can read it. Relays see your IP address, both public keys, and the time and size of records, and may keep the encrypted records. They are run by third parties, so deletion is not guaranteed.
+- STUN servers (Google, Cloudflare) and a TURN relay (Metered) to connect you to a friend's world. They see participants' IP addresses; the TURN relay also carries encrypted game traffic when a direct connection fails.
+- Friends you connect with receive your profile card (name, status, bio, links, avatar, skin, and playtime unless hidden) and, when a world connection is made, the build details (Minecraft version, loader, mod list) and your IP address.
+- Game servers in your list: the launcher asks them how many players are online. A server sees your IP address and, once you join, your player name.
+
+Third-party providers process network data under their own privacy policies. The launcher does not control their retention, infrastructure, or possible transfers outside the EEA. Review each provider’s terms before use.
+
+What is stored on your computer
+
+Settings, your profile, friend key and friends list, messages, builds, worlds, skins, and the Microsoft token are stored on this computer in the .osylauncher folder (usually %APPDATA%\.osylauncher; some Windows paths containing non-ASCII characters use %ProgramData%\.osylauncher) and in %APPDATA%\osylauncher. Game logs may contain game and loader versions, paths, and diagnostic output. Review them before sharing. Common token patterns are masked in logs, but this may not catch every secret.
+
+To show the place where you left the game on the home screen, the launcher reads the latest saved world of the selected build. The world and the picture are not sent anywhere, and friends do not see them. In the "Dig and build" game, what you dig and build in that world is written to its files on this computer; before writing, a copy of the affected files is saved in the build's world-backups folder.
+
+Uninstalling through the uninstaller window also deletes worlds, builds, settings, and logs unless you clear the “Delete worlds and all data” box. Updating and silent uninstalling leave your data in place.
+
+Changes
+
+This notice may be updated with a new app release. Privacy contact: serhiiosypov01@gmail.com.

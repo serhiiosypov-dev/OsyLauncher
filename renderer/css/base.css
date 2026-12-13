@@ -1,0 +1,79 @@
+/* OsyLauncher. Интерфейс — камень под миром сборки.
+   Три цвета приходят из app.js (applyTheme): --base, --text, --acc, плюс --on-acc и --crust.
+   Остальные оттенки выводятся из них, поэтому любая палитра остаётся цельной. */
+
+:root {
+  --base: #2b2d31;
+  --text: #eceae4;
+  --acc: #86b84f;
+  --on-acc: #14160f;
+  --deep: color-mix(in srgb, var(--base), #000 24%);
+  --well: color-mix(in srgb, var(--base), #000 15%);
+  --panel: color-mix(in srgb, var(--base), #fff 5%);
+  --raise: color-mix(in srgb, var(--base), #fff 9%);
+  --raise2: color-mix(in srgb, var(--base), #fff 16%);
+  --line: color-mix(in srgb, var(--base), var(--text) 14%);
+  --muted: color-mix(in srgb, var(--text), var(--base) 34%);
+  --hi: rgb(255 255 255 / .05);
+  --lo: rgb(0 0 0 / .26);
+  --danger: #f08672;
+  --acc-ink: var(--acc);
+  --head: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --r: 3px;
+  --bar-h: 46px;
+  --crust: none;
+  --wallpaper-image: none;
+}
+.light-theme {
+  --deep: color-mix(in srgb, var(--base), #000 10%);
+  --well: color-mix(in srgb, var(--base), #000 5%);
+  --panel: color-mix(in srgb, var(--base), #fff 42%);
+  --raise: color-mix(in srgb, var(--base), #fff 62%);
+  --raise2: color-mix(in srgb, var(--base), #fff 92%);
+  --muted: color-mix(in srgb, var(--text), var(--base) 28%);
+  --hi: rgb(255 255 255 / .5);
+  --lo: rgb(0 0 0 / .15);
+  --danger: #a8301c;
+  --acc-ink: color-mix(in srgb, var(--acc), #000 52%);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-rows: var(--bar-h) minmax(0, 1fr);
+  height: 100vh; overflow: hidden;
+  background: var(--base); color: var(--text);
+  font: 14px/1.5 var(--body);
+  user-select: none;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .play, nav, .brand { font-family: var(--head); font-weight: 600; text-wrap: balance; }
+h1 { font-size: 34px; line-height: 1.1; letter-spacing: -.01em; }
+h2 { font-size: 18px; line-height: 1.3; }
+h3 { font-size: 15px; }
+hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+code { font-family: var(--head); font-size: 16px; letter-spacing: .06em; user-select: text; }
+output { font-family: var(--head); font-size: 15px; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.danger { color: var(--danger); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row.end { justify-content: flex-end; margin-top: 6px; }
+.push { margin-left: auto; }
+.push-right { margin-right: auto; }
+.count { font-family: var(--head); color: var(--muted); font-size: 15px; }
+svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+/* значок-предмет 12×12 */
+.px { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+.photo { image-rendering: auto !important; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--raise2); border: 2px solid transparent; background-clip: padding-box; border-radius: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

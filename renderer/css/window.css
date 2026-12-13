@@ -1,0 +1,68 @@
+/* ---------- верхняя панель ---------- */
+.windowbar { display: flex; align-items: stretch; background: var(--deep); -webkit-app-region: drag; position: relative; z-index: 40; }
+.windowbar button, .windowbar input { -webkit-app-region: no-drag; }
+.brand { display: flex; align-items: center; gap: 9px; padding: 4px 18px 0 14px; font-size: 17px; }
+.brand img { width: 24px; height: 24px; image-rendering: pixelated; }
+nav { display: flex; align-items: flex-end; gap: 2px; font-size: 15px; }
+nav button { display: flex; align-items: center; gap: 8px; font-weight: 500; padding: 0 16px 0 11px; height: 40px; border-radius: 4px 4px 0 0; color: var(--muted); position: relative; }
+nav button .px { opacity: .75; }
+nav button:hover { color: var(--text); background: color-mix(in srgb, var(--base), var(--deep) 60%); }
+nav button:hover .px, nav button.on .px { opacity: 1; }
+.dnd-mark { width: 12px; height: 12px; display: none; }
+.dnd-on .dnd-mark { display: block; }
+/* выбранная вкладка — продолжение страницы */
+nav button.on { background: var(--base); color: var(--text); }
+.nav-dot { position: absolute; top: 8px; right: 6px; width: 7px; height: 7px; background: var(--acc); }
+.who-wrap { margin-left: auto; display: flex; align-items: center; position: relative; min-width: 0; }
+.who { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--r); max-width: 230px; min-width: 0; }
+.who:hover, .who[aria-expanded=true] { background: var(--raise); }
+.who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.who-avatar { width: 24px; height: 24px; border-radius: 2px; object-fit: cover; image-rendering: pixelated; }
+.chevron { width: 9px; height: 6px; flex: none; }
+.window-controls { display: flex; margin-left: 8px; }
+.window-control { width: 46px; display: grid; place-items: center; color: var(--muted); }
+.window-control svg { width: 10px; height: 10px; stroke-width: 1; }
+.window-control:hover { background: var(--raise); color: var(--text); }
+.window-control.close:hover { background: #c83c2d; color: #fff; }
+
+.account-menu { position: absolute; top: calc(100% + 4px); right: 0; width: 290px; padding: 0 0 6px; overflow: hidden; }
+.account-menu > label { padding: 8px 14px 4px; }
+.account-menu .join { padding: 0 14px 8px; }
+.account-menu .menu-item { width: calc(100% - 12px); margin: 0 6px; }
+.menu-who { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--raise2); }
+.menu-who b { display: block; font: 600 17px/1.25 var(--head); overflow-wrap: anywhere; }
+.menu-who p { color: var(--muted); font-size: 12.5px; }
+.menu-who .face { width: 40px; height: 40px; border-radius: 2px; image-rendering: pixelated; flex: none; object-fit: cover; }
+.account-row { display: flex; align-items: center; margin: 0 6px; }
+.account-row:first-child { margin-top: 6px; }
+.account-menu .account-row .menu-item { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; margin: 0; padding: 5px 8px; }
+.account-row .face { width: 28px; height: 28px; border-radius: 2px; image-rendering: pixelated; flex: none; }
+.account-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-row small { display: block; color: var(--muted); font-size: 12px; }
+.account-drop { width: 30px; height: 30px; flex: none; display: grid; place-items: center; color: var(--muted); border-radius: var(--r); }
+.account-drop:hover { background: var(--raise2); color: var(--text); }
+.account-drop svg { width: 9px; height: 9px; }
+.account-menu hr { margin: 2px 0 6px; }
+
+/* ---------- нижняя строка: появляется, когда есть что сказать ---------- */
+footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--deep); min-height: 34px; padding: 4px 18px; display: flex; align-items: center; gap: 16px; font-size: 13px; transform: translateY(calc(100% + 10px)); visibility: hidden; transition: transform .16s steps(6), visibility 0s .16s; }
+footer:is(.on, :has(> #bar:not([hidden])), :has(> .download-strip:not([hidden]))) { transform: none; visibility: visible; transition: transform .16s steps(6); }
+#status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ход загрузки — шкала опыта */
+#bar { position: absolute; left: 0; right: 0; top: -10px; height: 10px; background: color-mix(in srgb, var(--deep), #000 30%); overflow: hidden; }
+#bar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 18 - 2px), rgb(0 0 0 / .42) calc(100% / 18 - 2px) calc(100% / 18)); }
+#fill { display: block; height: 100%; width: 0; background: linear-gradient(rgb(255 255 255 / .26) 0 3px, transparent 3px), var(--acc); }
+#bar.busy #fill { width: 24% !important; animation: busy 1.4s steps(24) infinite; }
+@keyframes busy { from { transform: translateX(-100%); } to { transform: translateX(420%); } }
+.download-strip { display: flex; align-items: center; gap: 12px; white-space: nowrap; min-width: 0; }
+#downloadText { overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.download-strip .ghost { min-height: 24px; padding: 0 9px; border-bottom-width: 2px; font-size: 12.5px; }
+
+.startup-splash { position: fixed; inset: 0; z-index: 100; background: var(--base); display: grid; place-items: center; transition: opacity .25s; }
+.startup-splash img { width: 96px; image-rendering: pixelated; }
+.startup-splash.leaving { opacity: 0; pointer-events: none; }
+
+@media (max-width: 940px) {
+  .brand span, nav .px { display: none; }
+  nav button { padding: 0 13px; }
+}

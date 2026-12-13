@@ -1,0 +1,69 @@
+# Политика конфиденциальности / Privacy Policy
+
+**Дата редакции: 11 декабря 2026 г.** Эта политика описывает текущую версию OsyLauncher. Приложение активно разрабатывается, поэтому документ может обновляться вместе с программой.
+
+## Русский
+
+### Кто отвечает за обработку
+
+Издатель и контакт: **Serhii Osypov**, email: **serhiiosypov01@gmail.com**. OsyLauncher — бесплатный некоммерческий проект.
+
+### Что делает приложение с данными
+
+У OsyLauncher нет собственного сервера, рекламы, аналитики или телеметрии. Приложение может обращаться к следующим независимым сервисам:
+
+- **Microsoft / Xbox / Minecraft Services** — вход и обновление авторизации, получение профиля и скина; пароль Microsoft лаунчер не получает. Токен хранится на компьютере в зашифрованном виде средствами защиты ОС. Если системное шифрование недоступно, токен не сохраняется и при следующем входе потребуется авторизация.
+- **Minecraft/Mojang, Eclipse Adoptium, Fabric, Quilt, Forge и NeoForged** — получение метаданных и загрузка игры, Java, загрузчиков и игровых файлов. Эти сервисы получают сетевой запрос и обычные технические данные, например IP-адрес и HTTP-заголовки.
+- **Modrinth** — поиск модов, ресурспаков, шейдеров и готовых сборок по введённому запросу и фильтрам версии игры и загрузчика, получение их данных и файлов. Авторы готовых сборок могут хранить часть файлов на GitHub и GitLab: тогда лаунчер скачивает их оттуда. Когда вы ставите готовую сборку или открываете мир друзьям, лаунчер отправляет в Modrinth контрольные суммы (SHA-1) файлов модов, чтобы узнать их версии.
+- **Публичные реле Nostr** (nos.lol, relay.primal.net, nostr.mom, offchain.pub) — передают заявки в друзья, статусы, чат, карточку профиля, броски персонажей на главной и данные для соединения с миром друга. Содержимое зашифровано на вашем компьютере и доступно только собеседнику. Реле видят IP-адрес, открытые ключи обоих собеседников, время и размер записей и могут хранить зашифрованные записи. Реле принадлежат третьим лицам; удаление записей с них не гарантируется.
+- **Серверы STUN (Google, Cloudflare) и реле TURN (Metered)** — нужны, чтобы соединиться с миром друга. Они видят IP-адреса участников; реле TURN дополнительно передаёт зашифрованный игровой трафик, если напрямую соединиться не удалось.
+- **Друг, с которым вы соединились** — получает карточку профиля (имя, статус, описание, ссылки, аватар, скин, часы в игре, если вы их не скрыли), а при входе в мир — данные сборки (версия Minecraft, загрузчик, список модов) и ваш IP-адрес.
+- **Игровые серверы из вашего списка** — лаунчер спрашивает у них, сколько игроков в сети. Сервер видит ваш IP-адрес, а при входе в игру и игровой ник.
+
+Сторонние поставщики обрабатывают сетевые данные по своим правилам конфиденциальности. Лаунчер не контролирует их сроки хранения, инфраструктуру или возможную передачу данных за пределы ЕЭЗ. Перед использованием сервисов ознакомьтесь с условиями соответствующего поставщика.
+
+### Что хранится на компьютере
+
+Настройки, профиль, ключ и список друзей, переписка, сборки, миры, скины и токен Microsoft хранятся на этом компьютере в папке `.osylauncher` (обычно `%APPDATA%\.osylauncher`; при некоторых путях Windows с символами вне ASCII используется `%ProgramData%\.osylauncher`) и в `%APPDATA%\osylauncher`. Журналы игры могут содержать версию игры, загрузчик, пути и диагностический вывод; проверьте их перед отправкой кому-либо. Некоторые распространённые форматы токенов в журналах маскируются, но это не гарантирует удаления всех секретов.
+
+Чтобы показать на главном экране место, где вы вышли из игры, лаунчер читает последний сохранённый мир выбранной сборки. Мир и картинка никуда не отправляются, друзья их не видят. В игре «Копать и строить» выкопанное и построенное в этом мире записывается в его файлы на этом компьютере; перед записью копия затронутых файлов сохраняется в папке сборки `world-backups`.
+
+При удалении через окно удаления стираются и миры, сборки, настройки и журналы, если не снять галочку «Удалить миры и все данные». Обновление и тихое удаление данные не затрагивают.
+
+### Изменения и контакты
+
+Изменения будут опубликованы вместе с новой версией документа. По вопросам конфиденциальности: **serhiiosypov01@gmail.com**.
+
+---
+
+## English
+
+### Controller and contact
+
+Publisher/contact: **Serhii Osypov**, email: **serhiiosypov01@gmail.com**. OsyLauncher is a free, non-commercial project.
+
+### Data and services
+
+OsyLauncher has no backend, advertising, analytics, or telemetry. Depending on the features you use, the app contacts:
+
+- **Microsoft / Xbox / Minecraft Services** for sign-in, token refresh, profile and skin data. The launcher does not receive your Microsoft password. The token is stored on your computer encrypted with the operating system's protection facility. If system encryption is unavailable, the token is not persisted and you will need to sign in again.
+- **Minecraft/Mojang, Eclipse Adoptium, Fabric, Quilt, Forge, and NeoForged** for metadata and downloads of the game, Java, loaders, and game files. These providers receive network requests and ordinary technical data such as your IP address and HTTP headers.
+- **Modrinth** for mod, resource pack, shader and modpack searches using your query and game-version/loader filters, and for their metadata and files. Modpack authors may keep some files on GitHub or GitLab, in which case the launcher downloads them from there. When you install a modpack or open a world to friends, the launcher sends SHA-1 hashes of mod files to Modrinth to identify their versions.
+- **Public Nostr relays** (nos.lol, relay.primal.net, nostr.mom, offchain.pub) carry friend requests, statuses, chat, your profile card, character tosses on the home screen, and connection data for joining a friend's world. The content is encrypted on your computer and only your friend can read it. Relays see your IP address, both public keys, and the time and size of records, and may keep the encrypted records. They are run by third parties, so deletion is not guaranteed.
+- **STUN servers (Google, Cloudflare) and a TURN relay (Metered)** to connect you to a friend's world. They see participants' IP addresses; the TURN relay also carries encrypted game traffic when a direct connection fails.
+- **Friends you connect with** receive your profile card (name, status, bio, links, avatar, skin, and playtime unless hidden) and, when a world connection is made, the build details (Minecraft version, loader, mod list) and your IP address.
+- **Game servers in your list**: the launcher asks them how many players are online. A server sees your IP address and, once you join, your player name.
+
+Third-party providers process network data under their own privacy policies. The launcher does not control their retention, infrastructure, or possible transfers outside the EEA. Review each provider’s terms before use.
+
+### What is stored on your computer
+
+Settings, your profile, friend key and friends list, messages, builds, worlds, skins, and the Microsoft token are stored on this computer in the `.osylauncher` folder (usually `%APPDATA%\.osylauncher`; some Windows paths containing non-ASCII characters use `%ProgramData%\.osylauncher`) and in `%APPDATA%\osylauncher`. Game logs may contain game and loader versions, paths, and diagnostic output. Review them before sharing. Common token patterns are masked in logs, but this may not catch every secret.
+
+To show the place where you left the game on the home screen, the launcher reads the latest saved world of the selected build. The world and the picture are not sent anywhere, and friends do not see them.
+
+Uninstalling through the uninstaller window also deletes worlds, builds, settings, and logs unless you clear the “Delete worlds and all data” box. Updating and silent uninstalling leave your data in place.
+
+### Changes
+
+This notice may be updated with a new app release. Privacy contact: **serhiiosypov01@gmail.com**.

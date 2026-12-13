@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tests/out/
+backup-*/
+screenshots-*/
+OsyLauncher-Tauri-Rust-Installer/
+tauri-rust/src-tauri/target/
+tauri-rust/dist/
+*.log
