@@ -7,18 +7,21 @@ async function openCrashAssistant(code, hint) {
     $('#crashDlg').showModal();
   } catch {}
 }
+// Приветствие для тех, кто только что скачал лаунчер: пять коротких шагов.
 const onboardingSteps = [
-  ['Добро пожаловать в OsyLauncher','Создайте игровую сборку или импортируйте её архив. Версия Minecraft и загрузчик задаются для каждой сборки отдельно.'],
-  ['Войдите и запускайте','Войдите через Microsoft или используйте офлайн-профиль. Если Java понадобится, лаунчер сам подготовит её в своей папке.'],
-  ['Настройте под себя','В настройках можно выбрать материал, цвета, язык и размер интерфейса. Память и размер окна игры можно задать для каждой сборки отдельно.'],
-  ['Играйте вместе','Добавьте друга по его коду. Когда он откроет свой мир, зайдите одной кнопкой: сборку и моды лаунчер поставит сам.'],
+  ['Привет! Это OsyLauncher', 'Лаунчер для Minecraft, в котором удобно играть с друзьями, ставить моды и обустраивать свой двор прямо на главной. Пара шагов — и можно играть.', [['compass', 'Любая версия'], ['chest', 'Моды'], ['heads', 'Друзья']]],
+  ['Сборки и вход', 'Создайте сборку или импортируйте архив: версия Minecraft и загрузчик у каждой свои. Войдите через Microsoft или офлайн. Java лаунчер подготовит сам.', [['table', 'Своя сборка'], ['folder', 'Импорт архива'], ['nametag', 'Вход']]],
+  ['Ваш двор на главной', 'Пейзаж на вкладке «Игра» живой. Человечек засыпает, если долго ничего не делать. Во дворе гуляют звери, под ёлкой каждый день ждёт подарок, а ночью приходят мобы.', [['snowman', 'Снеговики'], ['tree', 'Ёлка'], ['sheep', 'Звери'], ['creeper', 'Мобы'], ['rocket', 'Салют']]],
+  ['Играйте вместе', 'Добавьте друга по его коду. Друзья в сети приходят к вам во двор: им можно помахать или кинуть снежок. В мир друга можно зайти одной кнопкой.', [['heads', 'Гости'], ['snowball', 'Снежки'], ['map', 'Мир друга']]],
+  ['Настройте под себя', 'Цвета, обои, язык и размер интерфейса меняются в настройках. Там же можно выключить снег, зверей, мобов и заставку. Кнопка «?» во дворе подскажет, что можно делать.', [['painting', 'Оформление'], ['help', 'Подсказка'], ['lever', 'Настройки']]],
 ];
 let onboardingIndex = 0;
 function renderOnboarding() {
   const step = onboardingSteps[onboardingIndex];
-  $('#onboardingStep').textContent = window.osyT('Шаг {{current}} из 4', { current: onboardingIndex + 1 });
+  $('#onboardingStep').textContent = window.osyT('Шаг {{current}} из {{total}}', { current: onboardingIndex + 1, total: onboardingSteps.length });
   $('#onboardingHeading').textContent = window.osyT(step[0]);
   $('#onboardingCopy').textContent = window.osyT(step[1]);
+  $('#onboardingIcons').innerHTML = step[2].map(([icon, label]) => `<span>${window.osyPixels.html(icon)}${esc(window.osyT(label))}</span>`).join('');
   $('#onboardingDots').innerHTML = onboardingSteps.map((_, index) => '<i class="' + (index === onboardingIndex ? 'on' : '') + '"></i>').join('');
   $('#onboardingBack').disabled = onboardingIndex === 0;
   $('#onboardingNext').textContent = window.osyT(onboardingIndex === onboardingSteps.length - 1 ? 'Начать играть' : 'Далее');
@@ -31,10 +34,12 @@ function startOnboarding() {
 }
 // На каждом шаге фигурка стоит в новом месте.
 function drawOnboarding() {
-  window.osyPixels.postcard($('#onboardingScene'), { id: 'osy-intro', biome: ['plains', 'cherry', 'desert', 'taiga'][onboardingIndex], people: [{ ...window.osyPlayer.look(), at: onboardingIndex === 3 ? .42 : .5 }, ...(onboardingIndex === 3 ? [{ skin: window.osySkin.starter('Мята'), at: .58 }] : [])] });
+  const together = onboardingIndex === 3;
+  window.osyPixels.postcard($('#onboardingScene'), { id: 'osy-intro', biome: ['plains', 'cherry', 'snow', 'taiga', 'desert'][onboardingIndex], people: [{ ...window.osyPlayer.look(), at: together ? .42 : .5 }, ...(together ? [{ skin: window.osySkin.starter('Мята'), at: .58 }] : [])] });
 }
 async function finishOnboarding() {
   state.onboardingComplete = true;
+  localStorage.setItem('osy-yard-news', '1');
   $('#onboardingDlg').close();
   try { await call('onboarding:complete'); } catch {}
   // Автоматически открываем меню аккаунта при первом запуске, если не вошли

@@ -87,6 +87,7 @@
     ctx.fillStyle = night ? '#bfc9dc' : phase === 'day' ? '#ffe894' : '#ffbf69';
     if (night) { ctx.fillRect(x + 2, y + 2, 3, 3); ctx.fillRect(x + 7, y + 6, 3, 4); ctx.fillRect(x + 3, y + 8, 2, 2); }
     else ctx.fillRect(x + 4, y + 4, size - 8, size - 8);
+    return { x, y, size };
   }
 
   function paintLand(width, height, baseLine, biomeKey, skySet, seed, baseColor, coverOnly, shape = {}) {
@@ -345,7 +346,7 @@
   function createScene(canvas, host, panel, ready) {
     const ctx = canvas.getContext('2d');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let current = null, layers = null, drift = 0, hurt = 0, world = null, px = PX, unit = B;
+    let current = null, layers = null, drift = 0, hurt = 0, world = null, px = PX, unit = B, sun = null;
 
     function rebuild() {
       const rect = host.getBoundingClientRect();
@@ -359,9 +360,10 @@
       const baseLine = height - Math.round(panel.offsetHeight / px);
       const horizon = baseLine * .72;
       let skyCanvas = null;
+      sun = null;
       if (!current.cover) {
         skyCanvas = paintSky(width, height, horizon, biome.sky || sky.bands, seed, phase === 'night' && !biome.sky || biome === BIOMES.end);
-        if (!biome.sky) paintSun(skyCanvas.getContext('2d'), width, horizon, hour, phase);
+        if (!biome.sky) sun = paintSun(skyCanvas.getContext('2d'), width, horizon, hour, phase);
       }
       const clouds = [];
       if (!current.cover && !biome.sky) for (let i = 0; i < Math.max(3, width / 70); i++) {
@@ -401,6 +403,10 @@
       span: () => layers?.land.span?.().map(x => x * px) || null,
       // В настоящем мире человечек ростом в два блока.
       scale: () => world ? px : 0,
+      // Сетка пейзажа: сколько точек экрана в пикселе рисунка и пикселей рисунка в блоке.
+      grid: () => ({ px, unit }),
+      // Солнце или луна (в точках экрана), время суток и биом — для двора на главной.
+      sky: () => layers ? { sun: sun && { x: sun.x * px, y: sun.y * px, size: sun.size * px }, phase: layers.phase, biome: world ? (world.dim === 'the_nether' ? 'nether' : world.dim === 'the_end' ? 'end' : 'plains') : current?.biome, cover: !!current?.cover, world: !!world } : null,
       // Блок под точкой, если его можно разбить; smash возвращает осколки.
       block(x, y) { const b = layers?.land.blockAt(x / px, y / px); return b ? sized(b) : null; },
       smash(b) { const out = layers ? layers.land.breakBlock(b).map(sized) : []; if (out.length) { hurt = Date.now(); draw(); } return out; },

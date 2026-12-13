@@ -4,16 +4,38 @@ const api = window.osy;
 const state = { profiles: [], versions: [], sel: localStorage.getItem('sel'), lastProfileId: null, onboardingComplete: true, onboardingShown: false };
 let startupTimer;
 
+// Заставка: пейзаж, значок, название и совет. Её можно выключить в настройках.
+const splashWanted = (() => { try { return JSON.parse(localStorage.getItem('osy-prefs'))?.splash !== false; } catch { return true; } })();
+const SPLASH_TIPS = [
+  'Нажмите на небо на главной — взлетит салют.',
+  'Скатайте три снежных кома и поставьте друг на друга — получится снеговик.',
+  'Под ёлкой на главной каждый день ждёт подарок.',
+  'Ночью во двор приходят мобы. Прогоните их снежками.',
+  'Нажмите на солнце или луну, чтобы сменить погоду.',
+  'Друзья в сети приходят к вам в гости на главную.',
+  'Два быстрых клика по человечку — и он станцует.',
+  'Ночью ловите падающие звёзды — за десять дадут значок.',
+  'Зайти в мир друга можно одной кнопкой: сборку лаунчер поставит сам.',
+  'Овечку во дворе можно подстричь, а курицу — покормить.',
+];
+(() => {
+  const splash = $('#startupSplash'); if (!splash) return;
+  if (!splashWanted) { splash.querySelector('.splash-mid').hidden = true; return; }
+  $('#splashTip').textContent = window.osyT(SPLASH_TIPS[Math.floor(Math.random() * SPLASH_TIPS.length)]);
+  try { if (window.osyScene.view($('#splashLand'), { id: 'osy-splash', biome: ['plains', 'cherry', 'taiga', 'snow'][new Date().getDate() % 4], scale: 3 })) $('#splashLand').classList.add('on'); } catch {}
+})();
 function finishStartup() {
   if (startupTimer) return;
   const splash = $('#startupSplash');
   if (!splash) return;
   document.documentElement.classList.add('launcher-visible');
   const motionReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Красивой заставке даём доиграть, но не держим дольше пары секунд.
+  const wait = !splashWanted ? 0 : Math.max(motionReduced ? 400 : 300, 1900 - performance.now());
   startupTimer = setTimeout(() => {
     splash.classList.add('leaving');
-    setTimeout(() => splash.remove(), 260);
-  }, motionReduced ? 0 : 300);
+    setTimeout(() => splash.remove(), 360);
+  }, wait);
 }
 // The main process calls this when the window is first shown.
 window.osyStartSplash = finishStartup;

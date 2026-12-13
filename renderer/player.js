@@ -18,6 +18,9 @@
     ['miner', 'pickaxe', 'Шахтёр', 'Добыть 10 000 блоков'],
     ['diamond', 'diamond', 'Алмазный', 'Добыть 64 алмаза'],
     ['traveler', 'boots', 'Путешественник', 'Пройти 100 км'],
+    ['stars', 'star', 'Звездочёт', 'Поймать 10 падающих звёзд'],
+    ['snowman', 'snowman', 'Снеговик', 'Слепить снеговика во дворе'],
+    ['guard', 'creeper', 'Защитник двора', 'Прогнать 10 мобов'],
   ];
   const FRAMES_ACH = ['task', 'goal', 'challenge'];
   const STATS = [['b', 'pickaxe', 'Блоков добыто'], ['k', 'sword', 'Мобов побеждено'], ['m', 'boots', 'Пройдено'], ['d', 'diamond', 'Алмазов добыто'], ['f', 'fish', 'Рыбы поймано'], ['x', 'skull', 'Смертей']];
@@ -67,7 +70,7 @@
     return { n: sum.done, of: sum.of, s: (window.osyAchShowcase?.(limit) || []).map(a => ({ t: a.title, d: a.desc, f: a.frame, i: a.icon || '', p: !!a.pinned })) };
   }
   function myBadges() {
-    const s = summary()?.stats || {}, hours = state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0);
+    const s = summary()?.stats || {}, yard = window.osyYardStats?.() || {}, hours = state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0);
     // Серия из семи дней подряд где угодно в истории игры.
     let run = 0, best = 0, prev = 0;
     for (const day of Object.keys(state.playLog || {}).filter(k => state.playLog[k] >= 60).sort()) {
@@ -78,6 +81,7 @@
       first: state.profiles.some(p => p.launches > 0 || p.playSeconds > 0), builds: state.profiles.length >= 3, week: best >= 7, marathon: hours >= 360000,
       friends: socialItems.filter(f => f.kind === 'friend').length >= 5, sniper: snowHits() >= 25, hunter: (summary()?.done || 0) >= 50,
       miner: s.blocks >= 10000, diamond: s.diamonds >= 64, traveler: s.meters >= 100000,
+      stars: yard.stars >= 10, snowman: !!yard.snowman, guard: yard.mobs >= 10,
     };
     // Полученная награда остаётся, даже если сборку или мир потом удалили.
     let kept = []; try { kept = JSON.parse(localStorage.getItem('osy-badges')) || []; } catch {}
@@ -116,6 +120,7 @@
       ach: data.showAch ? (a => a && { n: a.n, s: a.s.map(x => ({ ...x, i: x.i.length <= 4000 ? x.i : '', p: x.p ? 1 : 0 })) })(myAch()) : null,
       stats: data.showStats ? myStats() : null,
       badges: myBadges(),
+      yard: window.osyYardSummary?.() || null,
     };
   }
   // Всё, что пришло от другого игрока, проверяем заново: доверять его лаунчеру нельзя.
@@ -130,7 +135,14 @@
       ach: raw.ach && typeof raw.ach === 'object' ? { n: num(raw.ach.n, 1e5), s: (Array.isArray(raw.ach.s) ? raw.ach.s : []).slice(0, 6).map(a => ({ t: text(a?.t, 80), d: text(a?.d, 200), f: FRAMES_ACH.includes(a?.f) ? a.f : 'task', i: /^data:image\/png;base64,[A-Za-z0-9+/=]{1,4000}$/.test(a?.i || '') ? a.i : '', p: a?.p === 1 })).filter(a => a.t) } : null,
       stats: raw.stats && typeof raw.stats === 'object' ? Object.fromEntries(STATS.map(([k]) => [k, num(raw.stats[k], 1e12)])) : null,
       badges: (Array.isArray(raw.badges) ? raw.badges : []).filter(id => BADGES.some(b => b[0] === id)).slice(0, BADGES.length),
+      yard: cleanYard(raw.yard),
     };
+  }
+  // Двор друга: только числа в разумных пределах, рисует его yard.js.
+  function cleanYard(y) {
+    if (!y || typeof y !== 'object') return null;
+    const rows = (list, max, size) => (Array.isArray(list) ? list : []).slice(0, max).filter(a => Array.isArray(a) && a.length >= 2 && a.length <= size && a.every(n => Number.isFinite(n) && Math.abs(n) < 1e4)).map(a => a.map(Math.round));
+    return { b: rows(y.b, 60, 3), s: rows(y.s, 4, 4), t: rows(y.t, 30, 3), l: y.l ? 1 : 0, tr: y.tr ? 1 : 0 };
   }
   window.osyProfileCard = card; window.osyCleanCard = cleanCard;
   let publishTimer, published = '';
@@ -140,7 +152,7 @@
   }
 
   // ---------- страница профиля ----------
-  let view = null, draft = null, bannerScene = null;
+  let view = null, draft = null, bannerScene = null, bannerYard = null;
   const friendNow = () => view && (socialItems.find(f => f.id === view.id) || view);
   const frameBox = (image, letter, frame) => `<div class="avatar-frame frame-${frame}">${image ? `<img src="${esc(image)}" alt="">` : `<span>${esc(letter)}</span>`}</div>`;
   const initial = name => (String(name).trim().charAt(0) || '?').toUpperCase();
@@ -182,6 +194,9 @@
     const biome = data.banner.startsWith('biome:') && window.osyScene.BIOMES[data.banner.slice(6)] ? data.banner.slice(6) : 'plains';
     bannerScene.show({ id: `profile-${name}`, biome, base: theme.bgColor, cover: image ? 'image' : '', flat: true });
     window.osySkin.flat(q('#bannerSkin'), skin, slim).catch(() => {});
+    // Двор: блоки, снеговики и ёлка, как у человека на главной.
+    bannerYard ||= window.osyYard?.create(q('#banner'), bannerScene, { live: false, before: q('#bannerSkin') });
+    if (bannerYard) { bannerYard.show(me ? window.osyYardSummary?.() : data.yard); setTimeout(bannerYard.paint, 80); }
     // часы
     const hours = me ? state.profiles.reduce((sum, p) => sum + (p.playSeconds || 0), 0) : data.hours, week = me ? myWeek() : data.week;
     const top = me ? builds().slice(0, 5).map(p => ({ n: p.name, s: p.playSeconds, b: window.osyScene.biomeOf(p) })) : data.top || [];
@@ -305,7 +320,7 @@
   let crowd = null;
   function folk() {
     const host = q('#sceneFolk'); if (!host || !state.s) return;
-    crowd ||= window.osyFolk.create(host, scene, { onMenu: folkMenu, onToss: sendToss });
+    crowd ||= window.osyFolk.create(host, scene, { onMenu: folkMenu, onToss: sendToss, onHit: sendSnowHit });
     const friends = socialItems.filter(f => f.kind === 'friend' && f.online).slice(0, 5), name = state.account?.name || '';
     crowd.set([{ id: '', name, label: name || window.osyT('Ваш профиль'), skin: mySkin(), slim: state.skinVariant === 'slim', me: true }, ...friends.map(f => ({ id: f.id, label: f.worldAvailable ? window.osyT('{{name}}: мир открыт', { name: f.nick }) : f.nick, skin: f.card?.skin || window.osySkin.starter(f.card?.mc || f.nick), slim: !!f.card?.slim, join: f.worldAvailable }))]);
     shareSkins();
@@ -329,6 +344,24 @@
     for (const f of friends) { tossed.push(now); window.osySocial.signal(f.id, 'toss', { w: id ? 'you' : 'me', ...msg }); }
     return true;
   }
+  // Снежок попал в человечка друга — у друга его собственный человечек тоже отлетит.
+  const signalled = [];
+  function friendSignal(id, type, data) {
+    const friend = socialItems.find(f => f.id === id && f.kind === 'friend' && f.online), now = Date.now();
+    while (signalled.length && now - signalled[0] > 10000) signalled.shift();
+    if (!friend || !window.osySocial?.connected || signalled.length >= 6) return false;
+    signalled.push(now); window.osySocial.signal(id, type, data); return true;
+  }
+  function sendSnowHit(id, vx, vy, r) { if (id) friendSignal(id, 'snowhit', { vx: Math.round(vx * 10) / 10, vy: Math.round(vy * 10) / 10, r: Math.round(r * 10) / 10 }); }
+  const heardFrom = {};
+  window.addEventListener('osy-social', event => {
+    const { type, id, data } = event.detail || {};
+    if ((type !== 'wave' && type !== 'snowhit') || !crowd) return;
+    const now = Date.now(), recent = heardFrom[id] = (heardFrom[id] || []).filter(at => now - at < 10000), friend = socialItems.find(f => f.id === id && f.kind === 'friend');
+    if (!friend || recent.push(now) > 8) return;
+    if (type === 'wave') { crowd.wave(id, window.osyT('{{name}} машет вам', { name: friend.nick })); crowd.wave(''); }
+    else crowd.struck('', data, window.osyT('{{name}} попал в вас снежком', { name: friend.nick }));
+  });
   const gotToss = {};
   window.addEventListener('osy-social', event => {
     const { type, id, data } = event.detail || {};
@@ -352,7 +385,7 @@
   function folkMenu(id, x, y) {
     const friend = socialItems.find(f => f.id === id);
     menuFor = id;
-    menu.innerHTML = `<button class="menu-item" role="menuitem" data-folk="profile">${window.osyT('Посмотреть профиль')}</button>` + (friend?.worldAvailable ? `<button class="menu-item" role="menuitem" data-folk="join">${window.osyT('Зайти в мир')}</button>` : '');
+    menu.innerHTML = `<button class="menu-item" role="menuitem" data-folk="profile">${window.osyT('Посмотреть профиль')}</button>` + (friend?.online ? `<button class="menu-item" role="menuitem" data-folk="wave">${window.osyT('Помахать')}</button>` : '') + (!id ? `<button class="menu-item" role="menuitem" data-folk="dance">${window.osyT('Потанцевать')}</button>` : '') + (friend?.worldAvailable ? `<button class="menu-item" role="menuitem" data-folk="join">${window.osyT('Зайти в мир')}</button>` : '');
     menu.hidden = false;
     const box = menu.getBoundingClientRect();
     menu.style.left = `${Math.max(8, Math.min(x, innerWidth - box.width - 8))}px`; menu.style.top = `${Math.max(8, Math.min(y, innerHeight - box.height - 8))}px`;
@@ -362,6 +395,8 @@
     const action = e.target.closest('[data-folk]')?.dataset.folk; if (!action) return;
     menu.hidden = true;
     const friend = socialItems.find(f => f.id === menuFor);
+    if (action === 'wave') { crowd?.wave(''); if (friend && !friendSignal(friend.id, 'wave', {})) toast(window.osyT('Друг сейчас не в сети')); return; }
+    if (action === 'dance') return crowd?.dance('');
     if (action === 'join') { if (friend) joinFriend(friend.id); } else if (friend || !menuFor) open(friend || null);
   };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#folkMenu')) menu.hidden = true; });
@@ -444,5 +479,5 @@
 
   // Сообщает app.js, что состояние лаунчера обновилось.
   function update() { folk(); servers(); pingServers(); render(); wardrobe(); prepareCard().catch(() => {}); publish(); }
-  window.osyPlayer = { publish, look: () => ({ skin: mySkin(), slim: state.skinVariant === 'slim' }), own, open, render, folk, place, update, wardrobe, model, stage, closeEditor, friend: () => view, reset: () => { view = null; } };
+  window.osyPlayer = { publish, crowd: () => crowd, look: () => ({ skin: mySkin(), slim: state.skinVariant === 'slim' }), own, open, render, folk, place, update, wardrobe, model, stage, closeEditor, friend: () => view, reset: () => { view = null; } };
 })();

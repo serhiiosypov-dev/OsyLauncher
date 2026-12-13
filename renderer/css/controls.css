@@ -130,6 +130,13 @@ dialog > .row.end:last-child { position: sticky; bottom: -20px; margin: 0 -24px 
 .onboarding-dots { display: flex; gap: 4px; }
 .onboarding-dots i { width: 26px; height: 8px; background: var(--deep); }
 .onboarding-dots i.on { background: var(--acc); }
+.onboarding-icons { display: flex; flex-wrap: wrap; gap: 8px; }
+.onboarding-icons:empty { display: none; }
+.onboarding-icons span { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px 5px 6px; background: var(--deep); font-size: 13px; }
+.onboarding-icons .px { width: 20px; height: 20px; }
+#onboardingDlg { width: min(540px, 92vw); }
+#onboardingDlg .postcard { height: 170px; }
+#onboardingHeading { animation: fade-in .3s ease-out; }
 .biome-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .biome { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 8px; border-radius: var(--r); color: var(--muted); font-size: 13px; text-align: center; }
 .biome:hover { background: var(--raise); color: var(--text); }

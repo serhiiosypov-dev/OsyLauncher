@@ -1,6 +1,15 @@
 {
   "news": [
     {
+      "id": "v1.22.0",
+      "date": "2026-12-13",
+      "title": { "ru": "Что нового в 1.22", "en": "What's new in 1.22" },
+      "text": {
+        "ru": "Главная ожила и стала вашим двором. Человечек засыпает, если долго ничего не делать, и танцует от двух кликов. Гуляют курица, овечка и кот, стоит ёлка с игрушками и подарком каждый день. Можно лепить снеговиков и ставить блоки. Ночью приходят зомби и криперы. Нажмите на небо — будет салют, а на солнце — сменится погода. Друзья приходят в гости и видят ваш двор в профиле. А ещё — новая заставка и приветствие. Подсказка: кнопка «?» во дворе.",
+        "en": "The home screen came alive and became your yard. Your figure falls asleep when idle and dances on a double click. A chicken, a sheep and a cat walk around, and a tree has ornaments and a daily gift. Build snowmen and place blocks. Zombies and creepers come at night. Click the sky for fireworks and the sun to change the weather. Friends come to visit and see your yard in your profile. Plus a new splash screen and welcome. Tip: the “?” button in the yard."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },    {
       "id": "v1.21.0",
       "date": "2026-12-13",
       "title": { "ru": "Что нового в 1.21", "en": "What's new in 1.21" },

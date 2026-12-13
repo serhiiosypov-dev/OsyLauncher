@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
-  <div class="startup-splash" id="startupSplash" aria-hidden="true"><img src="../build/icon.png" alt=""></div>
+  <div class="startup-splash" id="startupSplash" aria-hidden="true"><canvas id="splashLand"></canvas><div class="splash-mid"><img class="splash-icon" src="../build/icon.png" alt=""><p class="splash-title"><span>O</span><span>s</span><span>y</span><span>L</span><span>a</span><span>u</span><span>n</span><span>c</span><span>h</span><span>e</span><span>r</span></p><div class="splash-bar"><i></i></div><p class="splash-tip" id="splashTip"></p></div></div>
 
   <div class="windowbar">
     <div class="brand"><img src="../build/icon.png" alt=""><span>Osy</span></div>
@@ -300,6 +300,13 @@
               <label class="set"><span>Снег<small>Ложится на кнопки. Курсором его можно смахнуть или медленно поймать в снежок. Зажмите левую кнопку мыши на пустом месте, чтобы слепить снежок, и отпустите на взмахе, чтобы бросить его в человечка.</small></span><input type="checkbox" data-pref="snow"></label>
               <label class="set"><span>Гирлянда<small>Огоньки под верхней панелью.</small></span><input type="checkbox" data-pref="garland"></label>
             </div>
+            <div class="panel">
+              <h2>Двор на главной</h2>
+              <label class="set"><span>Животные<small>Курица, овечка и кот гуляют по пейзажу.</small></span><input type="checkbox" data-pref="animals"></label>
+              <label class="set"><span>Мобы ночью<small>Зомби и криперы приходят в темноте. Их можно прогнать снежками или кликами.</small></span><input type="checkbox" data-pref="mobs"></label>
+              <label class="set"><span>Заставка при запуске<small>Показывать картинку с названием, пока лаунчер открывается.</small></span><input type="checkbox" data-pref="splash"></label>
+              <div class="set"><span>Что можно делать во дворе<small>Короткая подсказка обо всём, что есть на главной.</small></span><button id="yardHelpOpen" class="ghost">Открыть подсказку</button></div>
+            </div>
             <button id="themeReset" class="ghost">Сбросить оформление</button>
           </div>
           <div data-pane="game" hidden>
@@ -495,11 +502,30 @@
 
   <dialog id="onboardingDlg">
     <canvas class="postcard" id="onboardingScene" aria-hidden="true"></canvas>
-    <p class="muted small" id="onboardingStep">Шаг 1 из 4</p>
+    <p class="muted small" id="onboardingStep">Шаг 1 из 5</p>
     <h2 id="onboardingHeading">Добро пожаловать в OsyLauncher</h2>
     <p id="onboardingCopy"></p>
+    <div id="onboardingIcons" class="onboarding-icons"></div>
     <div id="onboardingDots" class="onboarding-dots"></div>
     <div class="row end"><button id="onboardingSkip" class="ghost push-right">Пропустить</button><button id="onboardingBack" class="ghost">Назад</button><button id="onboardingNext" class="primary">Далее</button></div>
+  </dialog>
+
+  <dialog id="yardHelp" class="wide-dialog yard-help">
+    <h2>Что можно делать на главной</h2>
+    <p class="muted">Пейзаж на вкладке «Игра» — это ваш двор. В нём живут звери, растёт ёлка, а ночью приходят мобы. Всё, что вы построите, сохраняется, и друзья видят двор в вашем профиле.</p>
+    <div class="yard-help-grid">
+      <section><img class="px" data-px="heads" alt=""><div><h3>Человечек</h3><p>Нажмите на него — подпрыгнет и помашет. Два быстрых клика — танец. Если долго ничего не делать, он сядет, а потом уснёт. Человечка можно взять и бросить.</p></div></section>
+      <section><img class="px" data-px="snowball" alt=""><div><h3>Снежки</h3><p>Зажмите левую кнопку мыши на пустом месте, подождите, пока слепится снежок, и отпустите на взмахе. Попадёте в друга — его человечек упадёт и у друга тоже.</p></div></section>
+      <section><img class="px" data-px="snowman" alt=""><div><h3>Снеговик</h3><p>Выберите «Снег» на панели вверху слева и катите ком по земле — он растёт. Рукой поставьте три кома друг на друга, от большого к маленькому, и получится снеговик.</p></div></section>
+      <section><img class="px" data-px="tree" alt=""><div><h3>Ёлка</h3><p>Нажмите на звезду — загорится гирлянда. Инструментом «Игрушки» вешайте украшения. Каждый день под ёлкой ждёт подарок с новой игрушкой.</p></div></section>
+      <section><img class="px" data-px="sheep" alt=""><div><h3>Звери</h3><p>Курицу можно покормить — иногда она снесёт яйцо, а из яйца вылупится цыплёнок. Овечку можно подстричь. Кот мурлычет, а ночью приходит спать к вашему человечку.</p></div></section>
+      <section><img class="px" data-px="creeper" alt=""><div><h3>Мобы</h3><p>Ночью и в грозу приходят зомби и криперы. Прогоните их снежками или кликами. Крипер шипит и взрывается, если подойдёт близко. Днём мобы сгорают сами.</p></div></section>
+      <section><img class="px" data-px="rocket" alt=""><div><h3>Небо</h3><p>Нажмите на небо — взлетит салют. Ночью ловите падающие звёзды. Нажмите на солнце или луну, чтобы сменить погоду: ясно, дождь или гроза. В новогоднюю полночь салют начнётся сам.</p></div></section>
+      <section><img class="px" data-px="bricks" alt=""><div><h3>Блоки</h3><p>Инструментом «Блоки» ставьте доски, кирпичи, стекло, фонари и другое — до восьми в высоту. Нажмите на блок или правой кнопкой мыши, чтобы убрать. Esc возвращает руку.</p></div></section>
+      <section><img class="px" data-px="star" alt=""><div><h3>Друзья</h3><p>Друзья в сети приходят к вам в гости. Нажмите на человечка друга, чтобы помахать ему. Ваш двор с блоками, снеговиками и ёлкой друзья видят в профиле.</p></div></section>
+      <section><img class="px" data-px="lever" alt=""><div><h3>Настройки</h3><p>Зверей, мобов, снег и заставку можно выключить в «Настройки → Внешний вид». За звёзды, снеговика и прогнанных мобов дают значки в профиле.</p></div></section>
+    </div>
+    <div class="row end"><button id="yardHelpTry" class="ghost">Перейти во двор</button><button id="yardHelpClose" class="primary">Понятно</button></div>
   </dialog>
 
   <dialog id="joinDlg">
@@ -523,6 +549,7 @@
   <script src="pixels.js"></script>
   <script src="player.js"></script>
   <script src="winter.js"></script>
+  <script src="yard.js"></script>
   <script src="app/theme.js"></script>
   <script src="app/common.js"></script>
   <script src="app/launch.js"></script>
@@ -535,5 +562,6 @@
   <script src="app/bell.js"></script>
   <script src="app/update.js"></script>
   <script src="app/achievements.js"></script>
+  <script src="app/yard.js"></script>
 </body>
 </html>

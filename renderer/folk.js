@@ -17,9 +17,14 @@
   const ease = t => t * t * (3 - 2 * t);
   const back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
   const blend = (a, b, t) => a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * t, y: p.y + (b[i].y - p.y) * t }));
+  const t = (text, vars) => window.osyT ? window.osyT(text, vars) : text;
+  // Когда человек долго не трогает мышь и клавиатуру, человечки садятся, а потом засыпают.
+  const SIT_AFTER = 20, SLEEP_AFTER = 45;
+  let active = performance.now();
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { active = performance.now(); }, { passive: true, capture: true });
 
   // world — пейзаж: groundAt(x), block(x, y), smash(block) в пикселях экрана.
-  function create(host, world, { onMenu, onToss }) {
+  function create(host, world, { onMenu, onToss, onHit }) {
     const canvas = document.createElement('canvas');
     canvas.className = 'folk-canvas'; canvas.setAttribute('aria-hidden', 'true');
     host.prepend(canvas);
@@ -33,13 +38,38 @@
     const at = e => { const box = host.getBoundingClientRect(); return { x: (e.clientX - box.left) / S, y: (e.clientY - box.top) / S }; };
 
     // ---------- позы ----------
+    // Стоящий человечек: подпрыгивает от тычка, машет, танцует, идёт в гости, сидит и спит.
     function standing(f, now) {
-      const g = ground(f.x);
-      let hop = 0, arms = 0, shake = 0;
-      const t = (now - f.poked) / 420;
-      if (t >= 0 && t < 1) { hop = t < .6 ? Math.sin(t / .6 * Math.PI) * 5 : 0; arms = Math.sin(t * Math.PI) * 1.5; shake = Math.sin(t * 34) * (1 - t) * 1.6; }
-      const x = f.x + shake, y = g - hop, hand = side => ({ x: x + side * (6 + Math.sin(arms) * 12), y: y - 24 + Math.cos(arms) * 12 });
-      return [{ x, y: y - 32 }, { x, y: y - 24 }, { x, y: y - 12 }, hand(-1), hand(1), { x: x - 2, y }, { x: x + 2, y }];
+      const g = ground(f.x), dir = f.dir || 1;
+      let hop = 0, arms = 0, shake = 0, sway = 0, posed = false;
+      const p = (now - f.poked) / 420;
+      if (p >= 0 && p < 1) { hop = p < .6 ? Math.sin(p / .6 * Math.PI) * 5 : 0; arms = Math.sin(p * Math.PI) * 1.5; shake = Math.sin(p * 34) * (1 - p) * 1.6; }
+      const d = (now - (f.dance || -1e9)) / 3200;
+      if (d >= 0 && d < 1) { hop = Math.abs(Math.sin(d * Math.PI * 8)) * 4; sway = Math.sin(d * Math.PI * 4) * 2.5; posed = true; }
+      const x = f.x + shake + sway, y = g - hop, hand = side => ({ x: x + side * (6 + Math.sin(arms) * 12), y: y - 24 + Math.cos(arms) * 12 });
+      let pts = [{ x, y: y - 32 }, { x, y: y - 24 }, { x, y: y - 12 }, hand(-1), hand(1), { x: x - 2, y }, { x: x + 2, y }];
+      if (d >= 0 && d < 1) {
+        const beat = Math.sin(d * Math.PI * 8);
+        pts[HAND_L] = { x: x - 7, y: y - 26 - beat * 7 }; pts[HAND_R] = { x: x + 7, y: y - 26 + beat * 7 };
+      }
+      // Помахать рукой: ближняя к зрителю рука поднята и качается.
+      const w = (now - (f.waved || -1e9)) / 1600;
+      if (w >= 0 && w < 1) { pts[dir > 0 ? HAND_R : HAND_L] = { x: x + dir * (6 + Math.sin(w * Math.PI * 7) * 3), y: y - 35 }; posed = true; }
+      // Идёт: ноги шагают, тело чуть качается.
+      if (f.walk) {
+        const step = Math.sin((now - f.walk.t0) / 1000 * 9);
+        pts[FOOT_L] = { x: x - 1 + step * 3.5, y }; pts[FOOT_R] = { x: x + 1 - step * 3.5, y };
+        pts[HAND_L] = { x: x - 5 - step * 3, y: y - 13 }; pts[HAND_R] = { x: x + 5 + step * 3, y: y - 13 };
+        pts[HEAD].y += Math.abs(step) * .8; pts[NECK].y += Math.abs(step) * .8; posed = true;
+      }
+      // Сидит на земле, ноги вперёд; во сне голова клонится.
+      if (f.rest > .01) {
+        const k = ease(Math.min(1, f.rest)), nod = ease(Math.min(1, f.sleep || 0));
+        const sit = [{ x: x - dir + dir * 3.5 * nod, y: g - 23 + nod * .8 }, { x: x - dir, y: g - 15 }, { x, y: g - 3 }, { x: x + dir * 5 - 2, y: g - 7 }, { x: x + dir * 7, y: g - 6 }, { x: x + dir * 10 - 1, y: g }, { x: x + dir * 10 + 1, y: g }];
+        pts = blend(pts, sit, k); posed = true;
+      }
+      f.posed = posed;
+      return pts;
     }
     function crouching(x, dir) {
       const g = ground(x);
@@ -228,13 +258,28 @@
       if (!f.image) return;
       const [top, neck, hips] = pts, length = Math.hypot(neck.x - hips.x, neck.y - hips.y) || 1;
       const ux = (neck.x - hips.x) / length, uy = (neck.y - hips.y) / length, rx = -uy, ry = ux;
-      const whole = f.state === 'stand', q = v => whole ? Math.round(v) : v;
+      const whole = f.state === 'stand' && !f.posed, q = v => whole ? Math.round(v) : v;
       const arm = f.slim ? 3 : 4, reach = f.slim ? 5.5 : 6, hx = q(hips.x), hy = q(hips.y), nx = hx + ux * 12, ny = hy + uy * 12;
       [-1, 1].forEach((side, i) => { const foot = pts[FOOT_L + i], ax = hx + rx * 2 * side, ay = hy + ry * 2 * side; limb(f, SRC.leg[i], 4, ax, ay, whole ? ax : foot.x, whole ? ay + 12 : foot.y); });
       ctx.save(); ctx.translate(hx, hy); const lean = Math.atan2(uy, ux) + Math.PI / 2; if (Math.abs(lean) > .02) ctx.rotate(lean);
       ctx.drawImage(f.image, 20, 20, 8, 12, -4, -12, 8, 12); ctx.drawImage(f.image, 20, 36, 8, 12, -4, -12, 8, 12); ctx.restore();
       [-1, 1].forEach((side, i) => { const hand = pts[HAND_L + i]; limb(f, SRC.arm[i], arm, nx + rx * reach * side, ny + ry * reach * side, hand.x - (whole ? Math.sign(side) * (6 - reach) : 0), hand.y); });
       head(f, nx, ny, Math.atan2(top.y - neck.y, top.x - neck.x) + Math.PI / 2);
+      if (f.state === 'stand' && f.sleep > .6) snore(top, f.dir || 1, performance.now());
+    }
+    // «Z-z-z» над головой спящего: три буквы поднимаются и тают.
+    function snore(top, dir, now) {
+      for (let k = 0; k < 3; k++) {
+        const phase = ((now / 1600) + k / 3) % 1, size = 2 + Math.round(phase * 2);
+        const x = Math.round(top.x + dir * (4 + phase * 7)), y = Math.round(top.y - 9 - phase * 12);
+        ctx.globalAlpha = Math.min(1, (1 - phase) * 1.6) * .95;
+        for (const [color, off] of [['rgba(20,24,40,.55)', 1], ['#ffffff', 0]]) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x + off, y + off, size + 1, 1); ctx.fillRect(x + off, y + size + off, size + 1, 1);
+          for (let i = 1; i < size; i++) ctx.fillRect(x + size - i + off, y + i + off, 1, 1);
+        }
+      }
+      ctx.globalAlpha = 1;
     }
     function hold(f, pts) {
       const xs = pts.map(p => p.x), ys = pts.map(p => p.y), stand = f.state === 'stand';
@@ -243,7 +288,7 @@
       s.width = `${(x1 - x0) * S}px`; s.height = `${(y1 - y0) * S}px`; s.transform = `translate(${Math.round(x0 * S)}px, ${Math.round(y0 * S)}px)`;
     }
     function watchCursor(f, pts, now) {
-      const wants = cursor.seen && (now < f.watch || f.hover || f.state === 'drag');
+      const wants = cursor.seen && f.sleep < .3 && (now < f.watch || f.hover || f.state === 'drag');
       const dx = wants ? (cursor.x - pts[HEAD].x) / 26 : 0, dy = wants ? (cursor.y - pts[HEAD].y) / 40 : 0;
       const tx = clamp(dx, -1, 1), ty = clamp(dy, -1, 1);
       f.look.x += (tx - f.look.x) * .22; f.look.y += (ty - f.look.y) * .22;
@@ -257,20 +302,42 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.imageSmoothingEnabled = false;
       let busy = false;
       const list = [...folk.values()].sort((a, b) => (a.state === 'drag') - (b.state === 'drag'));
+      const idle = (now - active) / 1000;
       for (const f of list) {
         if (f.remote) replay(f, now, passed);
+        // Сесть, уснуть, проснуться — плавно.
+        const lazy = idle - f.lazy, sitGoal = f.state === 'stand' && !f.walk && lazy > SIT_AFTER ? 1 : 0, sleepGoal = sitGoal && lazy > SLEEP_AFTER ? 1 : 0;
+        if (f.rest !== sitGoal || f.sleep !== sleepGoal) {
+          f.rest = sitGoal ? Math.min(1, f.rest + passed * 1.6) : Math.max(0, f.rest - passed * 3.2);
+          f.sleep = sleepGoal ? Math.min(1, f.sleep + passed * .8) : Math.max(0, f.sleep - passed * 4);
+          busy = true;
+        }
+        if (f.sleep > 0) busy = true;
+        // В гости и домой человечек приходит пешком.
+        if (f.leaving && !f.walk && f.state === 'stand') { const to = f.x < W / 2 ? -14 : W + 14; f.dir = Math.sign(to - f.x); f.walk = { from: f.x, to, t0: now, dur: Math.abs(to - f.x) / 34 * 1000, done: () => { f.node.remove(); folk.delete(f.id); } }; }
+        if (f.walk && f.state === 'stand') {
+          const k = Math.min(1, (now - f.walk.t0) / f.walk.dur);
+          f.x = f.walk.from + (f.walk.to - f.walk.from) * k; f.sky = null; busy = true;
+          if (k >= 1) { const done = f.walk.done; f.walk = null; done?.(); if (!folk.has(f.id)) continue; }
+        }
         // Из-под ног выбили землю — человечек падает.
         if (f.state !== 'stand') f.sky = null;
         else { const g = ground(f.x); if (f.sky !== null && g - f.sky > 2) loosen(f, now); else f.sky = g; }
         if (steps) advance(f, now, steps);
         const pts = pose(f, now);
-        if (watchCursor(f, pts, now) || f.state !== 'stand' || now - f.poked < 420) busy = true;
+        if (watchCursor(f, pts, now) || f.state !== 'stand' || now - f.poked < 420 || now - (f.waved || -1e9) < 1600 || now - (f.dance || -1e9) < 3200) busy = true;
         paint(f, pts); hold(f, pts);
       }
       if (bits.length) { scatter(passed); drawBits(); busy = true; }
       if (busy) wake(); else last = 0;
     }
     function wake() { frame ||= requestAnimationFrame(draw); }
+    // Раз в секунду проверяем, не пора ли кому-то присесть или проснуться.
+    setInterval(() => {
+      if (document.hidden || !host.offsetParent) return;
+      const idle = (performance.now() - active) / 1000;
+      for (const f of folk.values()) { const goal = f.state === 'stand' && idle - f.lazy > SIT_AFTER ? 1 : 0; if (goal !== f.rest || (goal && f.sleep < 1 && idle - f.lazy > SLEEP_AFTER)) { wake(); break; } }
+    }, 1000);
     function measure() {
       const w = host.clientWidth, h = host.clientHeight; if (w < 40 || h < 40) return false;
       const scale = world.scale?.() || (innerHeight <= 620 ? 2 : 3), cw = Math.ceil(w / scale), ch = Math.ceil(h / scale);
@@ -286,7 +353,13 @@
 
     // ---------- мышь ----------
     window.addEventListener('pointermove', e => { Object.assign(cursor, at(e), { seen: true }); for (const f of folk.values()) if (f.hover || f.state === 'drag' || performance.now() < f.watch) { wake(); break; } });
-    function poke(f) { f.poked = performance.now(); f.watch = f.poked + 9000; window.osySound?.play('pick'); wake(); }
+    // Тычок — подпрыгнуть и помахать; два быстрых тычка — потанцевать.
+    function poke(f) {
+      const now = performance.now();
+      if (now - f.poked < 400 && now - (f.dance || -1e9) > 3200) { f.dance = now; f.waved = -1e9; window.osySound?.play('joined'); }
+      else { f.poked = now; f.waved = now + 300; window.osySound?.play('pick'); }
+      f.watch = now + 9000; wake();
+    }
     function bind(f) {
       const node = f.node; let down = null, mine = false;
       node.onpointerenter = () => { f.hover = true; wake(); };
@@ -362,10 +435,23 @@
         f.state = 'fall'; f.since = now; f.calm = 0; f.watch = now + 6000;
         sound('thud', clamp(power * .6, .3, 1));
         wake();
+        onHit?.(f.id, vx, vy, r);
         return true;
       }
       return false;
     }
+    // Толчок человечку целиком: vx, vy — в точках сцены за шаг физики.
+    function shove(f, kx, ky, now = performance.now()) {
+      if (!f?.image || f.state === 'drag') return false;
+      if (f.state !== 'fall') loosen(f, now);
+      if (f.remote) { f.remote = null; caption(f, ''); }
+      f.walk = null;
+      for (const p of f.points) { p.px = p.x - clamp(kx * (.8 + Math.random() * .4), -MAX_SPEED, MAX_SPEED); p.py = p.y - clamp(ky * (.8 + Math.random() * .4), -MAX_SPEED, MAX_SPEED); }
+      f.state = 'fall'; f.since = now; f.calm = 0; f.watch = now + 6000;
+      wake();
+      return true;
+    }
+    const noteFor = (f, note, ms = 3500) => { caption(f, note); setTimeout(() => { if (f.note === note) caption(f, ''); }, ms); };
 
     // Куда может лечь снег: макушка и плечи стоящих человечков, в пикселях экрана.
     // null — пейзаж сейчас не виден (другая вкладка), снег на человечках тогда просто ждёт.
@@ -386,26 +472,74 @@
       return list;
     }
 
+    let settled = false;
+    const box = () => host.getBoundingClientRect();
     return {
       hit,
       tops,
+      // Где стоят человечки — в точках экрана; для двора на главной.
+      positions() {
+        const b = box(); if (!b.width || !W) return [];
+        return [...folk.values()].filter(f => f.image).map(f => {
+          const hips = f.state === 'stand' ? { x: f.x, y: ground(f.x) - 12 } : f.points[HIPS];
+          return { id: f.id, me: f.node.classList.contains('me'), x: b.left + hips.x * S, y: b.top + hips.y * S, feet: b.top + (f.state === 'stand' ? ground(f.x) : hips.y + 12) * S, standing: f.state === 'stand', sleeping: f.sleep > .6 };
+        });
+      },
+      // Толкнуть человечка: vx, vy — в точках экрана.
+      push(id, vx, vy) { return shove(folk.get(id), vx / S, vy / S); },
+      // Взрыв: всех рядом отбрасывает от центра.
+      blast(x, y, radius) {
+        const b = box(), cx = (x - b.left) / S, cy = (y - b.top) / S, reach = radius / S;
+        for (const f of folk.values()) {
+          const hx = f.state === 'stand' ? f.x : f.points[HIPS].x, hy = f.state === 'stand' ? ground(f.x) - 12 : f.points[HIPS].y, d = Math.hypot(hx - cx, hy - cy);
+          if (d > reach) continue;
+          const k = (1 - d / reach) * 7 + 2.5;
+          shove(f, Math.sign(hx - cx || 1) * k, -k * .9);
+        }
+      },
+      // Друг помахал или попал снежком — показываем у себя.
+      dance(id) { const f = folk.get(id); if (!f || f.state !== 'stand') return; f.dance = performance.now(); window.osySound?.play('joined'); wake(); },
+      wave(id, note) { const f = folk.get(id); if (!f || f.state !== 'stand') return; f.waved = performance.now(); f.watch = f.waved + 4000; if (note) noteFor(f, note); window.osySound?.play('wave'); wake(); },
+      struck(id, msg, note) {
+        const f = folk.get(id); if (!f) return;
+        const num = (v, max) => clamp(Number(v) || 0, -max, max), power = clamp(num(msg?.r, 12) / 6, .6, 1.7);
+        if (shove(f, num(msg?.vx, 60) / S / 2 * 1.6 * power, num(msg?.vy, 60) / S / 2 * power - 1.6 * power)) { sound('thud', .6); if (note) noteFor(f, note); }
+      },
       // people: [{ id, name, label, skin, slim, me, join }]
       set(people) {
         measure();
-        const alive = new Set(people.map(p => p.id));
-        for (const [id, f] of folk) if (!alive.has(id)) { f.node.remove(); folk.delete(id); }
+        const alive = new Set(people.map(p => p.id)), now = performance.now();
+        for (const [id, f] of folk) {
+          if (alive.has(id)) { if (f.leaving) { f.leaving = false; f.walk = null; } continue; }
+          if (f.leaving) continue;
+          // Друг ушёл из сети — человечек уходит за край.
+          if (settled && f.image && f.state === 'stand' && W) {
+            const to = f.x < W / 2 ? -14 : W + 14;
+            f.leaving = true; f.dir = Math.sign(to - f.x); f.rest = f.sleep = 0;
+            f.walk = { from: f.x, to, t0: now, dur: Math.abs(to - f.x) / 34 * 1000, done: () => { f.node.remove(); folk.delete(id); } };
+          } else { f.node.remove(); folk.delete(id); }
+        }
         people.forEach((p, i) => {
           let f = folk.get(p.id);
           if (!f) {
             const side = i % 2 ? -1 : 1, node = document.createElement('button');
             node.className = 'folk'; node.append(document.createElement('span')); host.appendChild(node);
-            f = { id: p.id, node, x: Math.round((W || 300) * .52 + side * Math.ceil(i / 2) * Math.min(42, (W || 300) * .15)), state: 'stand', poked: -1e9, watch: 0, look: { x: 0, y: 0 }, thud: 0, hit: 0, hover: false, sky: null, remote: null, note: '' };
+            f = { id: p.id, node, x: Math.round((W || 300) * .52 + side * Math.ceil(i / 2) * Math.min(42, (W || 300) * .15)), state: 'stand', poked: -1e9, watch: 0, look: { x: 0, y: 0 }, thud: 0, hit: 0, hover: false, sky: null, remote: null, note: '', dir: p.me ? 1 : -side, lazy: p.me ? 0 : 1 + Math.random() * 8, rest: 0, sleep: 0 };
             folk.set(p.id, f); bind(f);
+            // Друг зашёл в сеть — человечек приходит из-за края сцены.
+            if (settled && !p.me && W) {
+              const to = f.x, from = to < W / 2 ? -14 : W + 14;
+              f.x = from; f.dir = Math.sign(to - from);
+              f.walk = { from, to, t0: now, dur: Math.abs(to - from) / 34 * 1000 };
+              setTimeout(() => noteFor(f, t('{{name}} пришёл в гости', { name: p.label })), 50);
+            }
           }
           f.slim = p.slim; f.node.classList.toggle('me', !!p.me); f.node.classList.toggle('joinable', !!p.join);
           f.label = p.label; caption(f, f.note); f.node.setAttribute('aria-label', p.label);
           if (f.skin !== p.skin) { f.skin = p.skin; window.osySkin.load(p.skin).then(img => { if (f.skin === p.skin) { f.image = img; wake(); } }).catch(() => {}); }
         });
+        // Первые человечки просто стоят на месте; потом пришедшие друзья приходят пешком.
+        if (W) setTimeout(() => { settled = true; }, 1500);
         wake();
       },
       // Пейзаж сменился: встаём на новую землю, а в тесном месте — поближе друг к другу.
@@ -415,7 +549,7 @@
         let i = 0;
         for (const f of folk.values()) {
           f.sky = null;
-          if (!span || f.state !== 'stand') continue;
+          if (!span || f.state !== 'stand' || f.walk) continue;
           const step = Math.min(16, (span[1] - span[0]) / Math.max(1, folk.size - 1));
           if (f.x < span[0] || f.x > span[1]) f.x = Math.round(clamp(W * .52 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * step, span[0], span[1]));
           i++;

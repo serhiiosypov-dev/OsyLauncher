@@ -1,6 +1,6 @@
 // Общее для всех экранов: настройки звука, уведомления, окно с вопросом, связь с main.
 const PREF_KEY = 'osy-prefs';
-const prefs = { kit: 'wood', autoShare: true, sound: true, notify: true, notifyFriends: true, volume: 60, snow: true, garland: true, hoverSound: true, ...(() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })() };
+const prefs = { kit: 'wood', autoShare: true, sound: true, notify: true, notifyFriends: true, volume: 60, snow: true, garland: true, hoverSound: true, animals: true, mobs: true, splash: true, ...(() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })() };
 const savePrefs = () => localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
 const sfx = new Proxy({}, { get: (_, name) => arg => window.osySound.play(name, arg) });
 const syncSound = () => window.osySound.set({ on: prefs.sound, volume: prefs.volume, kit: prefs.kit, hover: prefs.hoverSound });

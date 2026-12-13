@@ -122,6 +122,21 @@
     pack: t => puff(t, .06, .09, vary(900, .25), .9, 'lowpass'),
     throw: t => sweep(t, .22, .12, 500, 2600, 1),
     splat: (t, force = 1) => { puff(t, .14, .22 * force, vary(700, .2), .7, 'lowpass'); puff(t + .01, .09, .12 * force, vary(2200, .25), .9); osc('sine', vary(150, .1), t, .09, .12 * force, { to: 70 }); },
+    // двор на главной: звери, мобы, небо
+    cluck: t => { for (let i = 0; i < 3; i++) { const f = vary(900, .12); osc('square', f, t + i * .085, .05, .035, { to: f * 1.5 }); } },
+    baa: t => { const f = vary(330, .1); osc('sawtooth', f, t, .42, .05, { attack: .03, to: f * .86 }); osc('sine', f * 2, t, .4, .03, { attack: .03 }); for (let i = 0; i < 6; i++) osc('sine', f * 3, t + i * .06, .04, .015); },
+    meow: t => { const f = vary(620, .1); osc('triangle', f, t, .16, .07, { attack: .02, to: f * 1.45 }); osc('triangle', f * 1.45, t + .16, .22, .06, { to: f * .9 }); },
+    purr: t => { for (let i = 0; i < 9; i++) puff(t + i * .045, .04, .05, 180, .7, 'lowpass'); },
+    groan: t => { osc('sawtooth', vary(110, .1), t, .7, .05, { attack: .12, to: 80 }); puff(t, .6, .03, 300, .6, 'lowpass'); },
+    hiss: t => { const s = ctx.createBufferSource(); s.buffer = noise; const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3800; s.connect(f).connect(voice(t, 1.4, .12, .5, 0)); s.start(t, 0, 1.45); },
+    boom: t => { osc('sine', 90, t, .9, .5, { to: 32 }); puff(t, .8, .45, 260, .5, 'lowpass'); puff(t + .02, .35, .2, 1200, .6); },
+    rocket: t => sweep(t, .55, .06, 700, 3600, 2),
+    pop: t => { puff(t, .3, .2, 500, .5, 'lowpass'); osc('sine', 70, t, .3, .2, { to: 40 }); for (let i = 0; i < 7; i++) puff(t + .15 + Math.random() * .4, .02, .05, vary(5200, .2), 3); },
+    thunder: t => { puff(t, 2.2, .35, 140, .4, 'lowpass'); puff(t + .08, .5, .25, 700, .5); osc('sine', 48, t, 1.6, .2, { attack: .1, to: 30 }); },
+    star: t => { tune(t, [7, 9, 12], .06, .5); puff(t, .3, .02, 7000, 4); },
+    gift: t => { puff(t, .18, .1, 1800, .8); tune(t + .1, [0, 4, 7, 9, 12], .07, .8); },
+    poof: t => { puff(t, .25, .14, 900, .5); puff(t + .05, .2, .08, 2600, .6); },
+    wave: t => tune(t, [4, 2], .08, .35),
   };
   let lastAt = 0, lastHover = 0;
   function play(name, arg) {

@@ -177,7 +177,7 @@
       return emit('world-ask', { id: peerId, ask: type });
     }
     if (type === 'toss') return emit('toss', { id: peerId, data });
-    if (type === 'ach') return emit('ach', { id: peerId, data });
+    if (type === 'ach' || type === 'wave' || type === 'snowhit') return emit(type, { id: peerId, data });
     if (type !== 'rtc' || !data || !/^[\w-]{8,40}$/.test(String(data.sid))) return;
     try {
       if (data.t === 'offer') return await onOffer(client, peerId, data.sid, data.d);

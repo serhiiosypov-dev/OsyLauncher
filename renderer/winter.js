@@ -18,6 +18,8 @@
   resize();
 
   const on = { snow: false, garland: false };
+  // Дождь или ясная погода во дворе на главной: новый снег не падает, а лежащий остаётся.
+  let hushed = false;
   const rand = (a, b) => a + Math.random() * (b - a);
 
   // ---------- цвета под тему ----------
@@ -254,7 +256,7 @@
       for (let s = 0; s < parts && !gone; s++) {
         const prevY = b.y;
         b.vy += .32 * dt / parts; b.x += b.vx * dt / parts; b.y += b.vy * dt / parts;
-        if (window.osyFolkHit?.(b.x, b.y, b.vx, b.vy, b.r)) { splash(b.x, b.y, b.vx, b.vy, b.r); sound('splat', 1); gone = true; break; }
+        if (window.osyYardHit?.(b.x, b.y, b.vx, b.vy, b.r) || window.osyFolkHit?.(b.x, b.y, b.vx, b.vy, b.r)) { splash(b.x, b.y, b.vx, b.vy, b.r); sound('splat', 1); gone = true; break; }
         if (b.vy > 0) for (const p of allSurf) {
           if (b.x < p.x0 || b.x > p.x1) continue;
           const sy = p.top - heightAt(p, b.x);
@@ -368,10 +370,10 @@
     else last = 0;
   }
   function stepSnow(t, dt) {
-    const want = on.snow ? goal() : 0;
+    const want = on.snow && !hushed ? goal() : 0;
     let base = 0;
     for (const f of flakes) if (!f.extra) base++;
-    while (on.snow && base < want) { const f = spawn(rand(-20, W + 20), rand(-H, -6)); f.extra = false; base++; }
+    while (on.snow && !hushed && base < want) { const f = spawn(rand(-20, W + 20), rand(-H, -6)); f.extra = false; base++; }
     if (on.snow) brush();
     const wind = Math.sin(t / 4300) * .25 + Math.sin(t / 1700) * .08;
     const slow = gathering || (mouse.in && mouse.speed < 7), br = ballR();
@@ -470,5 +472,5 @@
   // Масштаб интерфейса меняет высоту верхней панели: перестраиваем гирлянду.
   new ResizeObserver(() => { wireW = 0; }).observe(document.querySelector('.windowbar') || document.body);
   const stats = () => ({ flakes: flakes.length, surfaces: surfaces.length, snowy: surfaces.filter(p => p.h.some(v => v > .5)).length, bodies: bodies.length, snowyBodies: bodies.filter(p => p.h.some(v => v > .5)).length, caught: Math.floor(caught), balls: balls.length, gathering, running: !!raf });
-  window.osyWinter = { set, stats };
+  window.osyWinter = { set, stats, hush(v) { hushed = !!v; } };
 })();

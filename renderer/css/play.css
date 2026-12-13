@@ -108,3 +108,32 @@ main > section { height: 100%; }
 .game-dead p { margin-bottom: 18px; }
 .game-cursor { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
 .game-cursor .game-slot { background: none; box-shadow: none; }
+
+/* двор на главной */
+.yard-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
+.world.gaming .yard-canvas, .world.gaming .yard-tools, .world.gaming .yard-picker, .world.gaming .yard-say { visibility: hidden; }
+.world[data-yard-tool="snow"], .world[data-yard-tool="blocks"], .world[data-yard-tool="toys"] { cursor: crosshair; }
+.world[data-yard-tool="snow"] .folk, .world[data-yard-tool="blocks"] .folk, .world[data-yard-tool="toys"] .folk { pointer-events: none; }
+.yard-tools { position: absolute; left: 14px; top: 14px; z-index: 2; display: flex; gap: 2px; padding: 3px; background: rgb(0 0 0 / .42); }
+.yard-tools button { width: 34px; height: 34px; padding: 6px; display: grid; place-items: center; border-radius: 0; }
+.yard-tools button:hover { background: rgb(255 255 255 / .14); }
+.yard-tools button.on { box-shadow: inset 0 0 0 2px #fff; background: rgb(255 255 255 / .12); }
+.yard-tools .px { width: 22px; height: 22px; }
+.yard-tools [data-yard-help] { margin-left: 4px; }
+.yard-picker { position: absolute; left: 14px; top: 58px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; max-width: min(460px, calc(100% - 28px)); padding: 3px; background: rgb(0 0 0 / .42); }
+.yard-picker[hidden] { display: none; }
+.yard-picker button { width: 30px; height: 30px; padding: 4px; border-radius: 0; }
+.yard-picker button:hover { background: rgb(255 255 255 / .14); }
+.yard-picker button.on { box-shadow: inset 0 0 0 2px #fff; }
+.yard-picker img { width: 22px; height: 22px; image-rendering: pixelated; display: block; }
+.yard-picker span { color: #fff; font-size: 12px; padding: 0 8px; opacity: .85; }
+.yard-say { position: absolute; z-index: 2; max-width: 280px; padding: 6px 9px; font: 600 13px/1.3 var(--head); color: #fff; background: rgb(0 0 0 / .6); pointer-events: none; animation: yard-say-in .22s var(--spring, ease-out); transition: opacity .4s, transform .4s; }
+.yard-say.leaving { opacity: 0; transform: translateY(-8px); }
+@keyframes yard-say-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+.yard-help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.yard-help-grid section { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; }
+.yard-help-grid .px { width: 32px; height: 32px; }
+.yard-help-grid h3 { font-size: 15px; margin-bottom: 3px; }
+.yard-help-grid p { color: var(--muted); font-size: 13px; line-height: 1.45; }
+@media (max-width: 700px) { .yard-help-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .yard-say { animation: none; transition: none; } }
