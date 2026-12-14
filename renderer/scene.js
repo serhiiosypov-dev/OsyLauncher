@@ -4,6 +4,7 @@
 (() => {
   const PX = 3;      // CSS-пикселей в одном пикселе рисунка
   const B = 8;       // пикселей рисунка в стороне блока
+  const FAR_PAD = 10; // запас дальних слоёв по краям, чтобы сдвигать их за мышкой
 
   const BIOMES = {
     plains:   { name: 'Равнина',       accent: '#86b84f', top: '#79ad45', soil: '#86603f', rock: '#7b7d80', far: '#5f8a52', plant: 'oak',    leaf: '#4c7d31', wood: '#6b5133' },
@@ -56,6 +57,18 @@
         if (!data[i + 3]) { this.set(x, y, c, Math.round(255 * t)); return; }
         for (let k = 0; k < 3; k++) data[i + k] += (c[k] - data[i + k]) * t;
       },
+      // Поставить точку, только если там пусто: верх блока не закрывает цветок или факел.
+      under(x, y, c, alpha = 255) {
+        if (x < 0 || y < 0 || x >= width || y >= height) return;
+        if (!data[(y * width + x) * 4 + 3]) this.set(x, y, c, alpha);
+      },
+      // Сделать точку темнее или светлее: тени и свет по граням блоков.
+      mul(x, y, f) {
+        if (x < 0 || y < 0 || x >= width || y >= height) return;
+        const i = (y * width + x) * 4;
+        if (!data[i + 3]) return;
+        for (let k = 0; k < 3; k++) data[i + k] = Math.max(0, Math.min(255, data[i + k] * f));
+      },
       done() { ctx.putImageData(image, 0, 0); return canvas; },
     };
   }
@@ -102,14 +115,38 @@
     const surface = shape.surface ?? Math.max(5, Math.min(baseRow - 5, Math.round(baseRow * .66))), relief = shape.relief ?? 7;
     const heightAt = col => Math.round(surface + (ridge(col * .13, seed) - .5) * relief);
 
+    // Откуда светит: утром солнце слева, вечером справа. Освещённые склоны и грани светлее.
+    const sun = shape.sunLeft === false ? -1 : 1;
+    const far = [];
     if (!coverOnly) {
-      // дальние хребты
-      [[.62, 13, .055, 8.5], [.34, 29, .085, 6]].forEach(([haze, salt, freq, rise], layer) => {
-        const color = mix(shade(toRgb(biome.far)), horizonColor, haze);
-        for (let x = 0; x < width; x++) {
-          const step = Math.floor(x / 4), top = Math.round((surface - rise * .5 + (ridge(step * freq, seed + salt) - .5) * rise * 1.7 + layer) * 2) * (B / 2);
-          for (let y = Math.max(0, top); y < baseLine; y++) back.set(x, y, color);
+      // Дальние хребты — три слоя, каждый на своём полотне с запасом по краям: они чуть сдвигаются за мышкой.
+      // Чем дальше слой, тем он бледнее; у подножия — дымка, на гребне — светлая кромка.
+      const pad = FAR_PAD, wide = width + pad * 2;
+      [[.8, 47, .035, 12, -2.5, .3], [.62, 13, .055, 8.5, 0, .6], [.34, 29, .085, 6, 1, 1]].forEach(([haze, salt, freq, rise, lift, depth], layer) => {
+        const fp = painter(wide, height), color = mix(shade(toRgb(biome.far)), horizonColor, haze), rim = mix(color, [255, 255, 255], .12);
+        const topAt = x => Math.round((surface - rise * .5 + (ridge(Math.floor((x - pad) / 4) * freq, seed + salt) - .5) * rise * 1.7 + lift) * 2) * (B / 2);
+        for (let x = 0; x < wide; x++) {
+          const top = Math.max(0, topAt(x)), slope = topAt(x + 6) - topAt(x - 6), face = slope ? (slope * sun < 0 ? .05 : -.05) : 0;
+          for (let y = top; y < baseLine; y++) {
+            const low = Math.min(1, (y - top) / Math.max(8, baseLine - top));
+            let c = mix(color.map(v => v * (1 + face)), horizonColor, low * haze * .45);
+            if (y < top + 1) c = rim;
+            fp.set(x, y, c);
+          }
         }
+        // На среднем слое — силуэты деревьев.
+        if (layer === 1 && biome.plant !== 'none' && biome.plant !== 'cactus' && biome.plant !== 'chorus') {
+          const dark = color.map(v => v * .9);
+          for (let x = 3; x < wide - 3; x += 7) {
+            if (hash2(x, 71, seed) < .45) continue;
+            const top = topAt(x), h = 3 + Math.floor(hash2(x, 72, seed) * 3);
+            for (let dy = 0; dy < h; dy++) {
+              const half = biome.plant === 'spruce' ? Math.floor(dy / 2) : dy ? 2 + (dy > 1 && hash2(x, dy, seed) > .5 ? 1 : 0) : 1;
+              for (let dx = -half; dx <= half; dx++) fp.set(x + dx, top - h + dy + 2, dark);
+            }
+          }
+        }
+        far.push({ canvas: fp.done(), depth, pad });
       });
     }
 
@@ -141,16 +178,36 @@
           color = shade(grain(color, ax, ay, seed));
           // грань блока читается тонкой тенью снизу, а не обводкой
           if (y === B - 1 && depth > 0 && !bands) color = color.map(v => v * .9);
+          // Объём: чем глубже под поверхностью, тем темнее; бок ступеньки светлый к солнцу и тёмный от него.
+          // Передняя грань верхнего блока темнее его верха — так читается, что верх смотрит в небо.
+          let lit = (1 - Math.min(.3, (ay - groundRow * B) / B * .045)) * (depth === 0 && y >= 2 ? .9 : 1);
+          if (x < 2 && heightAt(col - 1) > row) lit *= sun > 0 ? (x ? 1.05 : 1.12) : (x ? .9 : .8);
+          if (x > B - 3 && heightAt(col + 1) > row) lit *= sun < 0 ? (x < B - 1 ? 1.05 : 1.12) : (x < B - 1 ? .9 : .8);
+          if (lit !== 1) color = color.map(v => Math.min(255, v * lit));
           p.set(ax, ay, color);
           if (depth && !coverOnly) back.set(ax, ay, color.map(v => v * .4));
         }
+      }
+    }
+    // Верхняя грань: камера чуть сверху, поэтому над каждым столбцом видна полоска верха блока.
+    // Фигурки стоят на её переднем краю — на прежней высоте земли.
+    if (!coverOnly) for (let col = 0; col < cols; col++) {
+      const row = tops[col]; if (biome.water && row > sea) continue;
+      const c = bands ? bands[(row + Math.floor(hash2(0, row, seed) * 2)) % bands.length] : top;
+      for (let x = 0; x < B; x++) {
+        const ax = col * B + x, y0 = row * B, edge = (x === 0 && heightAt(col - 1) > row) || (x === B - 1 && heightAt(col + 1) > row);
+        const face = k => shade(grain(c.map(v => Math.min(255, v * k)), ax, y0 - k * 9, seed + 8, .1));
+        p.set(ax, y0 - 1, edge ? face(1.08) : face(1.2));
+        p.set(ax, y0 - 2, face(1.04));
+        p.set(ax, y0 - 3, face(.88));
+        if (!bands && biomeKey !== 'desert' && biomeKey !== 'ocean' && hash2(ax, 77, seed) > .8) p.set(ax, y0 - 4, face(.8));
       }
     }
     // Высота поверхности под точкой x — туда встают фигурки игроков.
     const finish = () => {
       const image = p.done(), art = image.getContext('2d'), whole = document.createElement('canvas'), grass = tops.slice(), lost = [];
       whole.width = width; whole.height = height; whole.getContext('2d').drawImage(image, 0, 0);
-      image.back = back.done();
+      image.back = back.done(); image.far = far;
       image.groundAt = x => { const col = Math.floor(x / B); return (coverOnly ? baseRow - 2 : Math.min(tops[col] ?? heightAt(col), biome.water ? sea : 1e6)) * B; };
 
       // ---------- разрушение ----------
@@ -203,13 +260,26 @@
     };
     if (coverOnly) return finish();
 
+    // crown — середина и верх кроны в точках: листва светлее сверху и со стороны солнца, ствол — с одного бока.
+    let crown = null;
     const block = (col, row, c, salt, hole = 0) => {
-      const color = toRgb(c);
-      cells.set(id(col, row), { col, row, kind: c === biome.wood ? 'wood' : 'leaf' });
+      const color = toRgb(c), wood = c === biome.wood;
+      cells.set(id(col, row), { col, row, kind: wood ? 'wood' : 'leaf' });
       for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) {
         const ax = col * B + x, ay = row * B + y;
         if (hole && hash2(ax >> 1, ay >> 1, seed + salt) < hole) continue;
-        p.set(ax, ay, shade(grain(color, ax, ay, seed + salt, .26)));
+        let lit = 1;
+        if (wood) lit = (sun > 0 ? x < 2 : x > B - 3) ? 1.1 : (sun > 0 ? x > B - 3 : x < 2) ? .8 : 1;
+        else if (crown) lit = Math.max(.72, Math.min(1.22, 1 + (crown.x - ax) / crown.w * sun * .2 - ((ay - crown.y) / crown.h - .45) * .32));
+        p.set(ax, ay, shade(grain(color, ax, ay, seed + salt, .26)).map(v => Math.min(255, v * lit)));
+      }
+    };
+    // Тень дерева на земле: тёмное пятно у ствола, сдвинутое от солнца.
+    const shadow = (col, ground, reach) => {
+      const cx = col * B + B / 2 - sun * B * .6, gy = ground * B;
+      for (let x = Math.round(cx - reach * B); x <= Math.round(cx + reach * B); x++) {
+        const k = 1 - Math.abs(x - cx) / (reach * B + 1);
+        for (let y = gy - 2; y < gy + 2; y++) p.mul(x, y, 1 - .26 * k * (y < gy ? .8 : 1));
       }
     };
     let last = -9;
@@ -221,17 +291,23 @@
         last = col;
         const tall = (biome.plant === 'oak' || biome.plant === 'cherry' ? 4 : 3) + Math.floor(hash2(col, 98, seed) * 2);
         if (biome.plant === 'oak' || biome.plant === 'cherry') {
+          shadow(col, ground, 2.2);
           for (let i = 1; i <= tall; i++) block(col, ground - i, biome.wood, 20);
+          crown = { x: col * B + B / 2, y: (ground - tall - 2) * B, w: 2.5 * B, h: 4 * B };
           for (let dy = 0; dy < 4; dy++) { const reach = dy < 2 ? 1 : 2; for (let dx = -reach; dx <= reach; dx++) if (dy || Math.abs(dx) < 1 || hash2(col + dx, 41, seed) > .45) block(col + dx, ground - tall - 2 + dy, biome.leaf, 30, dy === 3 ? .16 : Math.abs(dx) === reach ? .1 : 0); }
         } else if (biome.plant === 'spruce') {
+          shadow(col, ground, 1.5);
           block(col, ground - 1, biome.wood, 20);
+          crown = { x: col * B + B / 2, y: (ground - 2 - tall) * B, w: 1.5 * B, h: (tall + 1) * B };
           for (let i = 0; i < tall + 1; i++) { const reach = i === tall ? 0 : (tall - i) % 2 ? 1 : 0; for (let dx = -reach; dx <= reach; dx++) block(col + dx, ground - 2 - i, biome.leaf, 30, dx ? .18 : 0); }
           if (biome.cap) for (let x = 1; x < B - 1; x++) { p.set(col * B + x, (ground - 2 - tall) * B, shade(toRgb(biome.cap))); p.set(col * B + x, (ground - 2 - tall) * B + 1, shade(toRgb(biome.cap))); }
         } else if (biome.plant === 'cactus') {
           for (let i = 1; i < tall - 1; i++) cells.set(id(col, ground - i), { col, row: ground - i, kind: 'leaf' });
           for (let i = 1; i < tall - 1; i++) for (let y = 0; y < B; y++) for (let x = 1; x < B - 1; x++) p.set(col * B + x, (ground - i) * B + y, shade(grain(toRgb(biome.leaf).map(v => v * (x % 2 ? 1 : .84)), x, y, seed)));
         } else if (biome.plant === 'fungus') {
+          shadow(col, ground, 1.6);
           for (let i = 1; i <= tall; i++) block(col, ground - i, biome.wood, 20);
+          crown = { x: col * B + B / 2, y: (ground - tall - 2) * B, w: 1.5 * B, h: 3 * B };
           for (let dx = -1; dx <= 1; dx++) block(col + dx, ground - tall - 1, biome.leaf, 30);
           block(col, ground - tall - 2, biome.leaf, 31); block(col + 1, ground - tall, '#f0b563', 32);
         } else if (biome.plant === 'chorus') {
@@ -239,6 +315,7 @@
           for (let i = 1; i <= tall; i++) for (let y = 0; y < B; y++) for (let x = 2; x < B - 2; x++) p.set(col * B + x, (ground - i) * B + y, shade(grain(toRgb(biome.wood), x, y, seed)));
           block(col, ground - tall - 1, biome.leaf, 30);
         }
+        crown = null;
       } else if (['plains', 'cherry', 'taiga'].includes(biomeKey) && hash2(col, 55, seed) > .5) {
         const x0 = col * B + 2 + Math.floor(hash2(col, 56, seed) * 4), y0 = ground * B - 1, flower = ['#e8d34f', '#d8594c', '#e9e6dc', biome.leaf][Math.floor(hash2(col, 57, seed) * 4)];
         p.set(x0, y0, shade(toRgb(biome.leaf))); p.set(x0, y0 - 1, shade(toRgb(biome.leaf))); p.set(x0, y0 - 2, shade(toRgb(flower))); p.set(x0 + 1, y0 - 2, shade(toRgb(flower)));
@@ -249,7 +326,7 @@
 
   // Мир игрока в разрезе: передняя плоскость — там, где он стоит, за ней всё темнее и дальше.
   const W = 16; // точек в блоке
-  function paintWorld(width, height, baseLine, view, skySet, biomeSky, baseColor) {
+  function paintWorld(width, height, baseLine, view, skySet, biomeSky, baseColor, sunLeft = true) {
     const front = painter(width, height), back = painter(width, height), base = toRgb(baseColor), seed = hashText(view.world);
     const { cols, rows, layers } = view, sunny = biomeSky ? .8 : skySet.light, tint = toRgb(skySet.tint), amount = biomeSky ? 0 : skySet.tintAmount;
     const bands = (biomeSky || skySet.bands).map(toRgb), haze = bands.at(-1);
@@ -264,16 +341,29 @@
     };
     const mul = [1, 1, 1, 0], color = [0, 0, 0];
     // edge — с каких сторон у камня пустота: в темноте край обведён, чтобы ход читался.
+    // Объём: открытый бок блока светлее со стороны солнца и темнее с другой. Под землёй, где неба нет, разницы почти нет.
+    const sun = sunLeft ? 1 : -1;
     function stamp(p, col, row, tile, light, far, edge = -1) {
       lamp(light, mul);
-      const gloom = edge < 0 ? 0 : 1 - Math.min(1, (light >> 4) / 9);
+      const gloom = edge < 0 ? 0 : 1 - Math.min(1, (light >> 4) / 9), sky = (light >> 4) / 15;
       const fog = far ? Math.min(.38, far / view.deep * .4) * (light >> 4) / 15 : 0, dim = far ? Math.max(.6, .86 - far * .012) : 1 - gloom * .4, from = (tile - 1) * 1024;
-      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-        const i = from + (y * W + x) * 4, a = view.tiles[i + 3];
-        if (!a) continue;
+      const side = edge > 0 ? x => (edge & 4 && x < 3 ? (sun > 0 ? 1 + (3 - x) * .045 : 1 - (3 - x) * .07) : 1) * (edge & 8 && x > W - 4 ? (sun < 0 ? 1 + (x - W + 4) * .045 : 1 - (x - W + 4) * .07) : 1) : null;
+      const paint = (x, y, extra) => {
+        const i = from + (y * W + x) * 4;
         const rim = gloom && edge && (edge & 1 && y === 0 || edge & 2 && y === W - 1 || edge & 4 && x === 0 || edge & 8 && x === W - 1) ? 1 - gloom * .6 : 1;
-        for (let k = 0; k < 3; k++) { let v = view.tiles[i + k] * mul[k] * dim * rim; v += (tint[k] * .8 - v) * mul[3] * .6; color[k] = v + (haze[k] - v) * fog; }
+        const lit = side ? 1 + (side(x) - 1) * sky : 1;
+        for (let k = 0; k < 3; k++) { let v = view.tiles[i + k] * mul[k] * dim * rim * lit * extra; v += (tint[k] * .8 - v) * mul[3] * .6; color[k] = Math.min(255, v + (haze[k] - v) * fog); }
+        return view.tiles[i + 3];
+      };
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+        if (!view.tiles[from + (y * W + x) * 4 + 3]) continue;
+        const a = paint(x, y, 1);
         if (a > 250) p.set(col * W + x, row * W + y, color); else p.blend(col * W + x, row * W + y, color, a / 255);
+      }
+      // Над открытым сверху блоком — полоска его верхней грани: камера чуть сверху. Ниже по полоске светлее.
+      if (edge > 0 && edge & 1) for (let x = 0; x < W; x++) {
+        if (view.tiles[from + x * 4 + 3] < 250) continue;
+        [[1, 1.2], [2, 1.06], [3, .94], [4, .82]].forEach(([dy, k]) => { paint(x, Math.min(W - 1, dy - 1), 1 + (k - 1) * Math.max(.35, sky)); p.under(col * W + x, row * W - dy, color.slice()); });
       }
     }
     const fillCell = (p, col, row, c) => { for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) p.set(col * W + x, row * W + y, c); };
@@ -326,8 +416,8 @@
       const i = at(col, row); if (i < 0 || !hard(col, row, 0)) return [];
       const sprite = document.createElement('canvas'); sprite.width = sprite.height = B;
       const c = sprite.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(image, col * W, row * W, W, W, 0, 0, B, B);
-      // Цветок или факел на блоке пропадает вместе с ним.
-      const j = at(col, row - 1), up = j >= 0 && view.front[j] && !view.solid[j] ? 1 : 0;
+      // Цветок или факел на блоке и полоска его верха пропадают вместе с ним.
+      const j = at(col, row - 1), up = j >= 0 && !view.solid[j] ? 1 : 0;
       art.clearRect(col * W, (row - up) * W, W, W * (1 + up));
       broken.add(col + ',' + row); lost.push([col, row, up]); walk();
       return [{ col, row, kind: KIND[view.solid[i]], sprite }];
@@ -370,7 +460,7 @@
         const y = Math.round((.06 + hash2(i, 4, seed) * .42) * horizon), x = hash2(i, 5, seed) * (width + 80), long = 2 + Math.floor(hash2(i, 6, seed) * 3);
         clouds.push({ x, y, parts: [[0, 4, long * B + 8, 5], [B, 0, long * B - 6, 5]] });
       }
-      layers = { sky: skyCanvas, land: world ? paintWorld(width, height, baseLine, world, sky, biome.sky, current.base) : paintLand(width, height, baseLine, current.biome, sky, seed, current.base, !!current.cover, current.flat ? { surface: Math.max(4, Math.floor(baseLine / B) - 2), relief: 2 } : {}), clouds, cloudColor: sky.cloud, phase };
+      layers = { sky: skyCanvas, land: world ? paintWorld(width, height, baseLine, world, sky, biome.sky, current.base, !sun || sun.x < width / 2) : paintLand(width, height, baseLine, current.biome, sky, seed, current.base, !!current.cover, { sunLeft: !sun || sun.x < width / 2, ...(current.flat ? { surface: Math.max(4, Math.floor(baseLine / B) - 2), relief: 2 } : {}) }), clouds, cloudColor: sky.cloud, phase };
       draw();
       ready?.();
     }
@@ -385,9 +475,27 @@
         for (const [dx, dy, w, h] of cloud.parts) ctx.fillRect(x + dx, cloud.y + dy, w, h);
       }
       ctx.globalAlpha = 1;
-      ctx.drawImage(layers.land.back, 0, 0);
+      // Дальние хребты: чем ближе слой, тем сильнее он сдвигается за мышкой — пейзаж кажется объёмным.
+      for (const layer of layers.land.far || []) ctx.drawImage(layer.canvas, Math.round(-layer.pad - lean * layer.pad * layer.depth), 0);
+      // В «Моём мире» за мышкой чуть сдвигается задний план: стены и блоки за передней плоскостью.
+      ctx.drawImage(layers.land.back, layers.land.far ? 0 : Math.round(-lean * 3), 0);
       ctx.drawImage(layers.land, 0, 0);
     }
+    // Сдвиг за мышкой: плавно догоняет курсор, без лишних кадров, когда мышка стоит.
+    let lean = 0, leanTo = 0, leaning = 0;
+    const settle = () => {
+      leaning = 0;
+      if (!(layers?.land.far?.length || world) || document.hidden || !host.offsetParent) return;
+      lean += (leanTo - lean) * .12;
+      if (Math.abs(leanTo - lean) < .004) lean = leanTo;
+      draw();
+      if (lean !== leanTo) leaning = requestAnimationFrame(settle);
+    };
+    addEventListener('pointermove', e => {
+      if (calm.matches) return;
+      leanTo = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, innerWidth) - .5) * 2));
+      if (!leaning) leaning = requestAnimationFrame(settle);
+    }, { passive: true });
     let pending = 0;
     const schedule = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(rebuild); };
     new ResizeObserver(schedule).observe(host);
@@ -424,10 +532,12 @@
     canvas.width = width; canvas.height = height;
     const hour = clock(), phase = phaseAt(hour), biome = BIOMES[key] || BIOMES.plains, seed = hashText(id), horizon = height * .9;
     const sky = paintSky(width, height, horizon, biome.sky || SKIES[phase].bands, seed, phase === 'night' && !biome.sky || key === 'end');
-    if (!biome.sky) paintSun(sky.getContext('2d'), width, horizon, hour, phase);
-    const land = paintLand(width, height, height + B * 4, BIOMES[key] ? key : 'plains', SKIES[phase], seed, '#000000', false, { surface: Math.floor(height / B) - 1, relief: 2.4 });
+    const sun = biome.sky ? null : paintSun(sky.getContext('2d'), width, horizon, hour, phase);
+    const land = paintLand(width, height, height + B * 4, BIOMES[key] ? key : 'plains', SKIES[phase], seed, '#000000', false, { surface: Math.floor(height / B) - 1, relief: 2.4, sunLeft: !sun || sun.x < width / 2 });
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(sky, 0, 0); ctx.drawImage(land.back, 0, 0); ctx.drawImage(land, 0, 0);
+    ctx.drawImage(sky, 0, 0);
+    for (const layer of land.far) ctx.drawImage(layer.canvas, -layer.pad, 0);
+    ctx.drawImage(land.back, 0, 0); ctx.drawImage(land, 0, 0);
     return land;
   }
   // Кромка земли над страницей: дёрн, под ним грунт, а ниже камень рассыпается в цвет интерфейса.

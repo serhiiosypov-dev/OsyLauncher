@@ -22,9 +22,37 @@
   const SIT_AFTER = 20, SLEEP_AFTER = 45;
   let active = performance.now();
   for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { active = performance.now(); }, { passive: true, capture: true });
+  const rand = (a, b) => a + Math.random() * (b - a);
+  // Чем ваш человечек занят, когда лаунчер открылся: каждый запуск — следующее занятие по кругу.
+  const HOBBIES = ['fire', 'fish', 'tree', 'think'];
+  // В настройках можно выбрать одно занятие или «Просто гуляет» (none).
+  const HOBBY = (() => { try { const pick = JSON.parse(localStorage.getItem('osy-prefs') || '{}').hobby; if (pick === 'none') return null; if (HOBBIES.includes(pick)) return pick; const n = Number(localStorage.getItem('osy-folk-hobby')) || 0; localStorage.setItem('osy-folk-hobby', String(n + 1)); return HOBBIES[n % HOBBIES.length]; } catch { return 'fire'; } })();
+  // Картинки в облачке мыслей, 7×6 точек.
+  const IDEA_INK = { a: '#1f8f86', b: '#6fe0d6', r: '#e0384a', f: '#5d9fd6', w: '#ffffff', h: '#b23a2e', c: '#e8d9b0', d: '#6b4a2a', g: '#7fd3d0', y: '#ffd84a', q: '#4c6fd8', k: '#3a3a3a', e: '#3fa34d', o: '#e98a3a' };
+  const IDEAS = {
+    diamond: ['..aaa..', '.abbba.', 'abbbbba', '.abbba.', '..aba..', '...a...'],
+    heart: ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
+    fish: ['.......', '.ffff.f', 'ffwffff', 'fffffff', '.ffff.f', '.......'],
+    house: ['...h...', '..hhh..', '.hhhhh.', '.ccdcc.', '.ccdcc.', '.ccdcc.'],
+    pickaxe: ['.ggggg.', 'g..d..g', '...d...', '...d...', '...d...', '...d...'],
+    star: ['...y...', '..yyy..', 'yyyyyyy', '.yyyyy.', '.yy.yy.', 'y.....y'],
+    question: ['..qqq..', '.q...q.', '....q..', '...q...', '.......', '...q...'],
+    note: ['...kkk.', '...k.k.', '...k.k.', '.kkk.k.', 'kkkk.kk', '.kk....'],
+    gift: ['..r.r..', 'rrrrrrr', 'eeereee', 'eeereee', 'eeereee', '.......'],
+    cake: ['...y...', '...r...', '.ccccc.', 'ooooooo', 'ccccccc', 'ooooooo'],
+  };
+  const THOUGHTS = ['diamond', 'heart', 'fish', 'house', 'pickaxe', 'question', 'note', 'cake', 'star'];
+  const TREE_THOUGHTS = ['star', 'gift', 'heart'];
+  // Прорубь: вода, лава в Незере, пустота в Крае. catch — цвет улова.
+  const POOLS = {
+    water: { deep: '#2b4f8a', top: '#3f74c9', shine: '#8fb6ee', rim: '#dfeaf2', catch: '#e98a3a', fin: '#c96a24' },
+    lava: { deep: '#9a2c10', top: '#e2581c', shine: '#ffc94a', bubble: 1, slow: 900, catch: '#f2c94c', fin: '#b8862a' },
+    void: { deep: '#0b0812', top: '#241a36', shine: '#b795df', bubble: 1, slow: 700, catch: '#2fa38f', fin: '#1d6b5e' },
+  };
+  const CLOUD = ['...xxxxxxx...', '.xxxxxxxxxxx.', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', '.xxxxxxxxxxx.', '...xxxxxxx...'];
 
   // world — пейзаж: groundAt(x), block(x, y), smash(block) в пикселях экрана.
-  function create(host, world, { onMenu, onToss, onHit }) {
+  function create(host, world, { onMenu, onToss, onHit, spot }) {
     const canvas = document.createElement('canvas');
     canvas.className = 'folk-canvas'; canvas.setAttribute('aria-hidden', 'true');
     host.prepend(canvas);
@@ -62,8 +90,13 @@
         pts[HAND_L] = { x: x - 5 - step * 3, y: y - 13 }; pts[HAND_R] = { x: x + 5 + step * 3, y: y - 13 };
         pts[HEAD].y += Math.abs(step) * .8; pts[NECK].y += Math.abs(step) * .8; posed = true;
       }
+      // Занятие: сидит у костра, рыбачит, смотрит на ёлку, думает, осматривается.
+      const a = f.act;
+      if (a && !f.walk) { const target = acting(f, a, x, g, dir, now); if (target) { pts = blend(pts, target, ease(clamp((now - a.t0) / 500, 0, 1))); posed = true; } }
+      else f.gaze = null;
+      if (f.out && now - f.out.t0 < 450) { pts = blend(f.out.pts, pts, ease((now - f.out.t0) / 450)); posed = true; }
       // Сидит на земле, ноги вперёд; во сне голова клонится.
-      if (f.rest > .01) {
+      if (f.rest > .01 && !a?.sits) {
         const k = ease(Math.min(1, f.rest)), nod = ease(Math.min(1, f.sleep || 0));
         const sit = [{ x: x - dir + dir * 3.5 * nod, y: g - 23 + nod * .8 }, { x: x - dir, y: g - 15 }, { x, y: g - 3 }, { x: x + dir * 5 - 2, y: g - 7 }, { x: x + dir * 7, y: g - 6 }, { x: x + dir * 10 - 1, y: g }, { x: x + dir * 10 + 1, y: g }];
         pts = blend(pts, sit, k); posed = true;
@@ -74,6 +107,219 @@
     function crouching(x, dir) {
       const g = ground(x);
       return [{ x: x + dir * 6, y: g - 22 }, { x: x + dir * 3, y: g - 15 }, { x: x - dir * 2, y: g - 6 }, { x: x + dir * 3 - 4, y: g - 2 }, { x: x + dir * 7, y: g - 2 }, { x: x - 3, y: g }, { x: x + 3, y: g }];
+    }
+    // Поза занятия. Точки те же семь, что у стоящего; f.gaze — куда повёрнута голова.
+    function acting(f, a, x, g, dir, now) {
+      const nod = ease(Math.min(1, f.sleep || 0)), T = (now - a.t0) / 1000;
+      const near = dir > 0 ? HAND_R : HAND_L, far = dir > 0 ? HAND_L : HAND_R;
+      const sit = (h1, h2) => [{ x: x - dir + dir * 3.5 * nod, y: g - 23 + nod * .8 }, { x: x - dir, y: g - 15 }, { x, y: g - 3 }, h1 || { x: x + dir * 5 - 2, y: g - 7 }, h2 || { x: x + dir * 7, y: g - 6 }, { x: x + dir * 10 - 1, y: g }, { x: x + dir * 10 + 1, y: g }];
+      const stand = () => [{ x, y: g - 32 }, { x, y: g - 24 }, { x, y: g - 12 }, { x: x - 6, y: g - 12 }, { x: x + 6, y: g - 12 }, { x: x - 2, y: g }, { x: x + 2, y: g }];
+      if (a.kind === 'fire') {
+        // Греет руки у огня, потом снова кладёт их на колени.
+        f.gaze = nod > .3 ? 0 : dir * .5;
+        const warm = nod < .2 && T % 8 < 2.6;
+        return sit(warm ? { x: x + dir * 9, y: g - 13 } : null, warm ? { x: x + dir * 10, y: g - 11 } : null);
+      }
+      if (a.kind === 'fish') {
+        f.gaze = nod > .3 ? 0 : dir * .6;
+        const jerk = a.jerk && now - a.jerk < 600 ? 1 - (now - a.jerk) / 600 : 0;
+        return sit({ x: x + dir * 6, y: g - 12 - jerk * 5 }, { x: x + dir * 7.5, y: g - 11 - jerk * 5 });
+      }
+      const p = stand();
+      if (a.kind === 'tree') {
+        // Руки за спиной, иногда показывает на макушку ёлки.
+        f.gaze = dir;
+        const c = T % 7, point = c > 4.6 && c < 6.2;
+        p[far] = { x: x - dir * 2, y: g - 13 }; p[near] = point ? { x: x + dir * 9, y: g - 33 } : { x: x - dir, y: g - 12 };
+      } else if (a.kind === 'think') {
+        // Рука у подбородка, голова чуть набок, нога иногда притопывает.
+        f.gaze = dir * (.45 + Math.sin(T * .7) * .3);
+        p[HEAD] = { x: x + dir * 1.4, y: g - 32 };
+        p[near] = { x: x + dir * 3, y: g - 23 }; p[far] = { x: x + dir * 2, y: g - 16 };
+        if (T % 3 < .25) p[dir > 0 ? FOOT_R : FOOT_L] = { x: x + dir * 3, y: g - 1.5 };
+      } else if (a.kind === 'look') {
+        // Осматривается: крутит головой, прикладывает ладонь ко лбу.
+        f.gaze = Math.sin(T * 1.5);
+        const shade = T > 1 && T < 3.2;
+        p[near] = shade ? { x: x + dir * 3, y: g - 30 } : p[near];
+      } else if (a.kind === 'stretch') {
+        const k = Math.sin(clamp(T / 2.4, 0, 1) * Math.PI);
+        p[HAND_L] = { x: x - 6 + k * 3, y: g - 12 - k * 26 }; p[HAND_R] = { x: x + 6 - k * 3, y: g - 12 - k * 26 };
+        p[HEAD] = { x, y: g - 32 - k };
+        f.gaze = 0;
+      }
+      return p;
+    }
+
+    // ---------- жизнь ----------
+    // Человечек сам гуляет, осматривается, думает и потягивается. Ваш при запуске ещё и
+    // занимается своим делом: сидит у костра, рыбачит, разглядывает ёлку или думает.
+    function begin(f, kind, now, ms, extra = {}) {
+      f.act = { kind, t0: now, until: now + ms, sits: kind === 'fire' || kind === 'fish', seed: Math.floor(Math.random() * 99), ...extra };
+      f.out = null; wake();
+    }
+    function stop(f, now, why) {
+      const a = f.act; if (!a) return;
+      f.out = f.state === 'stand' ? { pts: standing(f, now), t0: now } : null;
+      f.act = null; f.gaze = null;
+      const L = f.life;
+      if (L) { L.next = now + (why === 'reset' ? 600 : rand(2500, 6000)); if (a.hobby) L.back = why === 'poke' ? now + 30000 : 0; }
+      wake();
+    }
+    function go(f, to, now, then) {
+      if (Math.abs(to - f.x) < 1.5) return then?.();
+      f.dir = Math.sign(to - f.x); f.rest = 0;
+      f.walk = { from: f.x, to, t0: now, dur: Math.abs(to - f.x) / 22 * 1000, mine: true, done: then };
+      wake();
+    }
+    const bounds = () => { const span = world.span?.()?.map(v => v / S); return [Math.max(W * .06, (span?.[0] ?? 0) + 4), Math.min(W * .94, (span?.[1] ?? W) - 4)]; };
+    // Чем наполнена прорубь: зависит от пейзажа.
+    const pool = () => { const b = world.sky?.()?.biome; return { pool: b === 'nether' ? 'lava' : b === 'end' ? 'void' : 'water', bare: b === 'desert' || b === 'badlands' || b === 'ocean' }; };
+    // Ровное место для проруби, рядом с которым можно сесть.
+    // Где стоит ёлка (в точках человечков): прорубь и костёр её обходят.
+    const treeAt = () => { const s = spot?.('tree'); return s ? (s.x - box().left) / S : null; };
+    function pond(x0) {
+      const [lo, hi] = bounds(), tx = treeAt();
+      for (let d = 0; d <= 160; d += 4) for (const sx of d ? [x0 + d, x0 - d] : [x0]) {
+        if (sx < lo || sx > hi) continue;
+        for (const dir of sx > W / 2 ? [-1, 1] : [1, -1]) {
+          const cx = sx + dir * 24; if (cx - 10 < 2 || cx + 10 > W - 2) continue;
+          if (tx != null && (Math.abs(cx - tx) < 26 || Math.abs(sx - tx) < 14)) continue;
+          const gs = [-9, -4, 0, 4, 9].map(k => ground(cx + k));
+          if (Math.max(...gs) - Math.min(...gs) > .5 || [-3, 0, 3].some(k => Math.abs(ground(sx + k) - gs[2]) > 1.5)) continue;
+          return { kind: 'fish', sx, cx, dir, caught: 0, ...pool() };
+        }
+      }
+      return { kind: 'fish', sx: x0, cx: x0 + 24, dir: 1, caught: 0, ...pool() };
+    }
+    function hobby(f, now) {
+      const L = f.life, [lo, hi] = bounds();
+      if (L.hobby === 'tree') {
+        const s = spot?.('tree');
+        if (!s) return begin(f, 'think', now, 9000);
+        const tx = (s.x - box().left) / S, to = clamp(tx + (f.x < tx ? -17 : 17), lo, hi);
+        return go(f, to, now, () => { f.dir = Math.sign(tx - f.x) || 1; begin(f, 'tree', performance.now(), Infinity, { hobby: true }); });
+      }
+      if (L.hobby === 'think') return begin(f, 'think', now, Infinity, { hobby: true });
+      if (L.hobby === 'fire') {
+        if (f.site?.kind !== 'fire') {
+          const tx = treeAt(); let x0 = f.x;
+          if (tx != null && Math.abs(x0 - tx) < 40) x0 = clamp(tx + (x0 < tx || tx + 40 > hi ? -40 : 40), lo, hi);
+          const dir = x0 > W * .62 ? -1 : 1; f.site = { kind: 'fire', x: clamp(x0 + dir * 13, lo, hi), dir, crack: 0 };
+        }
+        const s = f.site;
+        return go(f, s.x - s.dir * 13, now, () => { f.dir = s.dir; begin(f, 'fire', performance.now(), Infinity, { hobby: true }); });
+      }
+      if (f.site?.kind !== 'fish') f.site = pond(f.x);
+      const s = f.site;
+      return go(f, s.sx, now, () => { f.dir = s.dir; begin(f, 'fish', performance.now(), Infinity, { hobby: true }); });
+    }
+    function live(f, now, idle) {
+      const L = f.life; if (!L || !W || !f.image) return;
+      if (f.state !== 'stand' || f.leaving || f.remote) { if (f.act) stop(f, now, 'poke'); if (f.walk?.mine) f.walk = null; return; }
+      if (f.walk) return;
+      if (now - f.poked < 2500 || now - (f.dance || -1e9) < 3200 || now - (f.waved || -1e9) < 1600) return;
+      if (f.act) {
+        if (f.rest > .05 && !f.act.sits) stop(f, now, 'rest');
+        else if (now > f.act.until) stop(f, now);
+        return;
+      }
+      if (now < L.next || idle > SIT_AFTER || f.rest > .01) return;
+      if (L.hobby && now > L.back) return hobby(f, now);
+      const r = Math.random(), [lo, hi] = bounds();
+      if (r < .36) {
+        const to = clamp(f.x + (Math.random() < .5 ? -1 : 1) * rand(18, 70), lo, hi);
+        go(f, to, now, () => { if (Math.random() < .5) begin(f, 'look', performance.now(), rand(3200, 5200)); else f.life.next = performance.now() + rand(1500, 4000); });
+      } else if (r < .58) begin(f, 'look', now, rand(3500, 6000));
+      else if (r < .82) begin(f, 'think', now, rand(5200, 9800));
+      else if (r < .92) begin(f, 'stretch', now, 2400);
+      else L.next = now + rand(2500, 6000);
+    }
+
+    // ---------- костёр, прорубь, удочка и мысли ----------
+    function drawSite(f, now, night) {
+      const s = f.site;
+      if (s.kind === 'fire') {
+        const cx = Math.round(s.x), gy = Math.round(ground(cx));
+        const glow = ctx.createRadialGradient(cx, gy - 4, 1, cx, gy - 4, 26);
+        glow.addColorStop(0, `rgba(255,170,70,${night ? .34 : .14})`); glow.addColorStop(1, 'rgba(255,170,70,0)');
+        ctx.fillStyle = glow; ctx.fillRect(cx - 26, gy - 30, 52, 34);
+        // Дым и искры: без хранения, по времени.
+        for (let k = 0; k < 3; k++) { const ph = (now / 2600 + k / 3) % 1; ctx.fillStyle = `rgba(190,192,200,${(.32 * (1 - ph)).toFixed(3)})`; ctx.fillRect(Math.round(cx + Math.sin(ph * 6 + k) * 2 + ph * 4), Math.round(gy - 11 - ph * 22), 2, 2); }
+        ctx.fillStyle = '#6f7378'; ctx.fillRect(cx - 6, gy - 1, 2, 1); ctx.fillRect(cx + 4, gy - 1, 2, 1); ctx.fillStyle = '#585c61'; ctx.fillRect(cx - 4, gy - 1, 1, 1); ctx.fillRect(cx + 3, gy - 1, 1, 1);
+        ctx.fillStyle = '#5b3d22'; ctx.fillRect(cx - 4, gy - 2, 8, 1); ctx.fillStyle = '#7a5530'; ctx.fillRect(cx - 3, gy - 3, 6, 1);
+        for (let i = -2; i <= 2; i++) {
+          const h = Math.max(1, Math.round(3 + (2 - Math.abs(i)) * 1.6 + Math.sin(now / 80 + i * 2.1) * 1.3 + Math.sin(now / 53 + i) * .9));
+          ctx.fillStyle = '#ff5a2a'; ctx.fillRect(cx + i, gy - 3 - h, 1, h);
+          if (Math.abs(i) <= 1) { ctx.fillStyle = '#ffb13b'; ctx.fillRect(cx + i, gy - 3 - Math.round(h * .6), 1, Math.round(h * .6)); }
+          if (!i) { ctx.fillStyle = '#fff2a8'; ctx.fillRect(cx, gy - 5, 1, 2); }
+        }
+        for (let k = 0; k < 4; k++) { const ph = (now / 1100 + k * .27) % 1, run = Math.floor(now / 1100 + k * .27); ctx.fillStyle = `rgba(255,207,106,${(1 - ph).toFixed(3)})`; ctx.fillRect(Math.round(cx + Math.sin(k * 12.3 + run * 7) * 3 + Math.sin(ph * 5) * 1.5), Math.round(gy - 7 - ph * 15), 1, 1); }
+        if (now > s.crack) { s.crack = now + rand(6000, 11000); if (s.crack && host.offsetParent) sound('crackle'); }
+        return;
+      }
+      // Прорубь и ведро для улова. В Незере — лава, в Крае — тёмная пустота, в пустыне и на побережье — вода без льда.
+      const cx = Math.round(s.cx), gy = Math.round(ground(cx)), a = f.act?.kind === 'fish' && !f.walk ? f.act : null;
+      const P = POOLS[s.pool] || POOLS.water, wave = Math.floor(now / (P.slow || 420)) % 12;
+      ctx.fillStyle = P.deep; ctx.fillRect(cx - 9, gy, 18, 4);
+      ctx.fillStyle = P.top; ctx.fillRect(cx - 8, gy + 1, 16, 3);
+      ctx.fillStyle = P.shine; ctx.fillRect(cx - 7 + wave, gy + 1, 2, 1);
+      if (P.bubble && Math.floor(now / 900) % 3 === 0) ctx.fillRect(cx + 5 - wave % 9, gy, 1, 1);
+      if (P.rim && !s.bare) { ctx.fillStyle = P.rim; ctx.fillRect(cx - 10, gy - 1, 2, 1); ctx.fillRect(cx + 8, gy - 1, 2, 1); }
+      const bx = Math.round(s.sx - s.dir * 8), bg = Math.round(ground(bx));
+      ctx.fillStyle = '#8d939a'; ctx.fillRect(bx - 2, bg - 4, 5, 4); ctx.fillStyle = '#6c7178'; ctx.fillRect(bx - 2, bg - 4, 5, 1); ctx.fillRect(bx + 2, bg - 3, 1, 3);
+      if (s.caught) { ctx.fillStyle = P.catch; ctx.fillRect(bx, bg - 6, 1, 2); ctx.fillRect(bx - 1, bg - 7, 3, 1); }
+      if (!a) return;
+      // Поклёвка: поплавок дёргается, иногда рыба вылетает в ведро.
+      a.bite ||= now + rand(5000, 10000);
+      if (now > a.bite + 1300) { if (Math.random() < .65) { a.fish = { t0: now, x: cx + s.dir, y: gy, tx: bx, ty: bg - 5 }; a.jerk = now; sound(s.pool === 'lava' ? 'crackle' : 'splash'); } a.bite = now + rand(8000, 16000); }
+      const biting = now > a.bite && now < a.bite + 1300, dip = biting ? (Math.sin(now / 60) > 0 ? 2 : 0) : 0;
+      a.float = { x: cx + s.dir, y: gy + 1 + dip };
+      if (biting) { ctx.fillStyle = '#cfe2fb'; ctx.fillRect(a.float.x - 3, gy + 1, 1, 1); ctx.fillRect(a.float.x + 3, gy + 1, 1, 1); }
+      if (a.fish) {
+        const k = (now - a.fish.t0) / 900;
+        if (k >= 1) { s.caught++; a.fish = null; sound('pick'); }
+        else {
+          const fx = a.fish.x + (a.fish.tx - a.fish.x) * k, fy = a.fish.y + (a.fish.ty - a.fish.y) * k - Math.sin(k * Math.PI) * 20, flap = Math.floor(now / 70) % 2;
+          const P = POOLS[s.pool] || POOLS.water; ctx.fillStyle = P.catch; ctx.fillRect(Math.round(fx) - 1, Math.round(fy), 3, 2); ctx.fillStyle = P.fin; ctx.fillRect(Math.round(fx) + (s.dir > 0 ? -2 : 2), Math.round(fy) - flap, 1, 2);
+          a.float = { x: Math.round(fx), y: Math.round(fy) };
+        }
+      }
+    }
+    function drawRod(f, pts, now) {
+      const a = f.act, dir = f.dir || 1, h1 = pts[HAND_L], h2 = pts[HAND_R], hx = (h1.x + h2.x) / 2, hy = (h1.y + h2.y) / 2;
+      const jerk = a.jerk && now - a.jerk < 600 ? 1 - (now - a.jerk) / 600 : 0, tip = { x: hx + dir * 13, y: hy - 12 - jerk * 4 };
+      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+      if (!a.float) return;
+      ctx.strokeStyle = 'rgba(235,235,240,.75)'; ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + a.float.x) / 2, Math.max(tip.y, a.float.y) - 2, a.float.x, a.float.y - 1); ctx.stroke();
+      if (!a.fish) { ctx.fillStyle = '#ffffff'; ctx.fillRect(a.float.x, a.float.y - 2, 1, 1); ctx.fillStyle = '#d8403a'; ctx.fillRect(a.float.x, a.float.y - 1, 1, 1); }
+    }
+    // Облачко мыслей: сначала точки, потом картинка — о чём человечек думает.
+    function thought(f, pts, now) {
+      const a = f.act, T = (now - a.t0) / 1000, tree = a.kind === 'tree';
+      const cycle = tree ? 9 : 5.2, c = T % cycle, shown = tree ? c > 3 && c < 7.4 : c < 4.8;
+      if (!shown || f.sleep > .3) return;
+      const k = tree ? c - 3 : c, list = tree ? TREE_THOUGHTS : THOUGHTS, idea = IDEAS[list[(a.seed + Math.floor(T / cycle)) % list.length]];
+      const top = pts[HEAD], dir = f.dir || 1;
+      const bx = clamp(Math.round(top.x + dir * 6 + (dir < 0 ? -13 : 0)), 1, W - 14), by = Math.max(1, Math.round(top.y - 15));
+      ctx.fillStyle = '#ffffff';
+      if (k > .1) ctx.fillRect(Math.round(top.x + dir * 3), Math.round(top.y - 2), 1, 1);
+      if (k > .3) ctx.fillRect(Math.round(top.x + dir * 4.5), Math.round(top.y - 5), 2, 2);
+      if (k < .5) return;
+      CLOUD.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'x') { ctx.fillStyle = 'rgba(30,34,48,.35)'; ctx.fillRect(bx + x + 1, by + y + 1, 1, 1); } }));
+      ctx.fillStyle = '#ffffff';
+      CLOUD.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'x') ctx.fillRect(bx + x, by + y, 1, 1); }));
+      if (k < (tree ? 1.2 : 2.2)) { ctx.fillStyle = '#3a3f4c'; for (let i = 0; i < 3; i++) if (k > .7 + i * .35) ctx.fillRect(bx + 3 + i * 3, by + 4, 2, 1); return; }
+      idea.forEach((row, y) => [...row].forEach((ch, x) => { if (IDEA_INK[ch]) { ctx.fillStyle = IDEA_INK[ch]; ctx.fillRect(bx + 3 + x, by + 1 + y + (k % 1 < .5 ? 0 : 0), 1, 1); } }));
+    }
+
+    // Тень человечка на земле: под ногами, бледнеет, когда он в прыжке или летит.
+    function footShadow(f, pts) {
+      const xs = pts.map(p => p.x), lo = Math.max(...pts.map(p => p.y)), cx = (Math.min(...xs) + Math.max(...xs)) / 2, g = ground(cx), up = Math.max(0, g - lo);
+      const k = Math.max(0, 1 - up / 24) * .3; if (k < .02) return;
+      const w = Math.max(8, Math.min(16, Math.max(...xs) - Math.min(...xs) + 4)) * (1 - Math.min(.4, up / 40)), left = Math.round(cx - w / 2), gy = Math.round(g);
+      ctx.fillStyle = `rgba(8,10,18,${k.toFixed(3)})`; ctx.fillRect(left, gy - 1, Math.round(w), 1);
+      ctx.fillStyle = `rgba(8,10,18,${(k * .7).toFixed(3)})`; ctx.fillRect(left + 1, gy - 2, Math.round(w) - 2, 1);
     }
     function pose(f, now) {
       if (f.state === 'stand') return standing(f, now);
@@ -234,7 +480,7 @@
       if (r.q.length) return;
       if (r.end) letGo(f, r.end[0], r.end[1], now); else if (now - r.touched > 8000) letGo(f, 0, 0, now);
     }
-    function caption(f, note) { f.note = note; f.node.classList.toggle('noted', !!note); f.node.firstChild.textContent = note || f.label; }
+    function caption(f, note) { f.note = note; f.node.classList.toggle('noted', !!note); f.node.firstChild.textContent = note || f.label; f.tagW = 0; }
 
     // ---------- рисунок ----------
     const SRC = { leg: [[4, 20, 4, 36], [20, 52, 4, 52]], arm: [[44, 20, 44, 36], [36, 52, 52, 52]] };
@@ -286,23 +532,35 @@
       const x0 = stand ? f.x - 8 : Math.min(...xs) - 5, x1 = stand ? f.x + 8 : Math.max(...xs) + 5, y0 = Math.min(...ys) - (stand ? 0 : 3), y1 = Math.max(...ys) + (stand ? 0 : 3);
       const s = f.node.style;
       s.width = `${(x1 - x0) * S}px`; s.height = `${(y1 - y0) * S}px`; s.transform = `translate(${Math.round(x0 * S)}px, ${Math.round(y0 * S)}px)`;
+      // Подпись над человечком у края пейзажа сдвигается внутрь, чтобы не обрезалась.
+      f.tagW ||= f.node.firstChild?.offsetWidth || 0;
+      const mid = (x0 + x1) / 2 * S, half = f.tagW / 2, edge = W * S;
+      const shift = mid - half < 6 ? 6 - (mid - half) : mid + half > edge - 6 ? edge - 6 - (mid + half) : 0;
+      if (shift !== f.tagShift) { f.tagShift = shift; s.setProperty('--tag', `${Math.round(shift)}px`); }
     }
     function watchCursor(f, pts, now) {
       const wants = cursor.seen && f.sleep < .3 && (now < f.watch || f.hover || f.state === 'drag');
-      const dx = wants ? (cursor.x - pts[HEAD].x) / 26 : 0, dy = wants ? (cursor.y - pts[HEAD].y) / 40 : 0;
+      const dx = wants ? (cursor.x - pts[HEAD].x) / 26 : f.sleep > .3 ? 0 : f.gaze || 0, dy = wants ? (cursor.y - pts[HEAD].y) / 40 : 0;
       const tx = clamp(dx, -1, 1), ty = clamp(dy, -1, 1);
       f.look.x += (tx - f.look.x) * .22; f.look.y += (ty - f.look.y) * .22;
       return now < f.watch || Math.abs(tx - f.look.x) + Math.abs(ty - f.look.y) > .02;
     }
+    let calm = false, painted = 0;
     function draw(now) {
       frame = 0;
+      // Когда только тлеет костёр и ходят человечки, хватает 30 кадров в секунду.
+      // Окно не в фокусе — 10 кадров в секунду.
+      if (calm && now - painted < (document.hasFocus() ? 33 : 100)) { wake(); return; }
+      painted = now;
       if (!measure()) { last = 0; return; }
       const passed = last ? Math.min(.05, (now - last) / 1000) : STEP; last = now;
       spare += passed; const steps = Math.floor(spare / STEP); spare -= steps * STEP;
       ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.imageSmoothingEnabled = false;
       let busy = false;
       const list = [...folk.values()].sort((a, b) => (a.state === 'drag') - (b.state === 'drag'));
-      const idle = (now - active) / 1000;
+      const idle = (now - active) / 1000, s = world.sky?.(), night = s?.phase === 'night' || s?.phase === 'dusk';
+      let lively = false;
+      for (const f of list) if (f.site) { drawSite(f, now, night); lively = true; }
       for (const f of list) {
         if (f.remote) replay(f, now, passed);
         // Сесть, уснуть, проснуться — плавно.
@@ -313,6 +571,8 @@
           busy = true;
         }
         if (f.sleep > 0) busy = true;
+        live(f, now, idle);
+        if (f.act || f.walk) lively = true;
         // В гости и домой человечек приходит пешком.
         if (f.leaving && !f.walk && f.state === 'stand') { const to = f.x < W / 2 ? -14 : W + 14; f.dir = Math.sign(to - f.x); f.walk = { from: f.x, to, t0: now, dur: Math.abs(to - f.x) / 34 * 1000, done: () => { f.node.remove(); folk.delete(f.id); } }; }
         if (f.walk && f.state === 'stand') {
@@ -326,17 +586,19 @@
         if (steps) advance(f, now, steps);
         const pts = pose(f, now);
         if (watchCursor(f, pts, now) || f.state !== 'stand' || now - f.poked < 420 || now - (f.waved || -1e9) < 1600 || now - (f.dance || -1e9) < 3200) busy = true;
-        paint(f, pts); hold(f, pts);
+        footShadow(f, pts); paint(f, pts); hold(f, pts);
+        if (f.act && !f.walk && f.state === 'stand') { if (f.act.kind === 'fish') drawRod(f, pts, now); if (f.act.kind === 'think' || f.act.kind === 'tree') thought(f, pts, now); }
       }
       if (bits.length) { scatter(passed); drawBits(); busy = true; }
-      if (busy) wake(); else last = 0;
+      calm = !busy && lively;
+      if (busy || lively) wake(); else last = 0;
     }
     function wake() { frame ||= requestAnimationFrame(draw); }
     // Раз в секунду проверяем, не пора ли кому-то присесть или проснуться.
     setInterval(() => {
       if (document.hidden || !host.offsetParent) return;
       const idle = (performance.now() - active) / 1000;
-      for (const f of folk.values()) { const goal = f.state === 'stand' && idle - f.lazy > SIT_AFTER ? 1 : 0; if (goal !== f.rest || (goal && f.sleep < 1 && idle - f.lazy > SLEEP_AFTER)) { wake(); break; } }
+      for (const f of folk.values()) { if (f.life && f.image && !frame) { wake(); break; } const goal = f.state === 'stand' && idle - f.lazy > SIT_AFTER ? 1 : 0; if (goal !== f.rest || (goal && f.sleep < 1 && idle - f.lazy > SLEEP_AFTER)) { wake(); break; } }
     }, 1000);
     function measure() {
       const w = host.clientWidth, h = host.clientHeight; if (w < 40 || h < 40) return false;
@@ -345,7 +607,7 @@
         const ratio = W ? (w / scale) / W : 1;
         W = w / scale; H = h / scale; S = scale;
         canvas.width = cw; canvas.height = ch; canvas.style.width = `${cw * scale}px`; canvas.style.height = `${ch * scale}px`;
-        for (const f of folk.values()) { f.x = clamp(f.x * ratio, 8, W - 8); f.state = 'stand'; f.sky = null; f.remote = null; }
+        for (const f of folk.values()) { f.x = clamp(f.x * ratio, 8, W - 8); f.state = 'stand'; f.sky = null; f.remote = null; f.walk = f.walk?.mine ? null : f.walk; f.site = null; if (f.act) stop(f, performance.now(), 'reset'); }
         bits.length = 0;
       }
       return true;
@@ -356,6 +618,8 @@
     // Тычок — подпрыгнуть и помахать; два быстрых тычка — потанцевать.
     function poke(f) {
       const now = performance.now();
+      if (f.act) stop(f, now, 'poke');
+      if (f.walk?.mine) f.walk = null;
       if (now - f.poked < 400 && now - (f.dance || -1e9) > 3200) { f.dance = now; f.waved = -1e9; window.osySound?.play('joined'); }
       else { f.poked = now; f.waved = now + 300; window.osySound?.play('pick'); }
       f.watch = now + 9000; wake();
@@ -482,7 +746,7 @@
         const b = box(); if (!b.width || !W) return [];
         return [...folk.values()].filter(f => f.image).map(f => {
           const hips = f.state === 'stand' ? { x: f.x, y: ground(f.x) - 12 } : f.points[HIPS];
-          return { id: f.id, me: f.node.classList.contains('me'), x: b.left + hips.x * S, y: b.top + hips.y * S, feet: b.top + (f.state === 'stand' ? ground(f.x) : hips.y + 12) * S, standing: f.state === 'stand', sleeping: f.sleep > .6 };
+          return { id: f.id, me: f.node.classList.contains('me'), x: b.left + hips.x * S, y: b.top + hips.y * S, feet: b.top + (f.state === 'stand' ? ground(f.x) : hips.y + 12) * S, standing: f.state === 'stand', sleeping: f.sleep > .6, dir: f.dir || 1, busy: !!f.act };
         });
       },
       // Толкнуть человечка: vx, vy — в точках экрана.
@@ -497,8 +761,13 @@
           shove(f, Math.sign(hx - cx || 1) * k, -k * .9);
         }
       },
+      // Занятие вашего человечка: kind — fire, fish, tree или think. Для проверок.
+      hobby(id, kind) { const f = folk.get(id); if (!f?.life) return; if (f.act) stop(f, performance.now(), 'reset'); f.walk = null; f.site = null; f.life.hobby = kind; f.life.back = 0; f.life.next = 0; wake(); },
+      // Для проверок: человечек и его прорубь на одной высоте.
+      flat: id => { const f = folk.get(id), s = f?.site; return !!s && (s.kind !== 'fish' || Math.abs(ground(f.x) - ground(s.cx)) <= 1.5); },
+      doing: id => { const f = folk.get(id); return f ? { act: f.act?.kind || null, walking: !!f.walk, site: f.site?.kind || null, pool: f.site?.pool || null, hobby: f.life?.hobby || null, x: Math.round(f.x), dir: f.dir } : null; },
       // Друг помахал или попал снежком — показываем у себя.
-      dance(id) { const f = folk.get(id); if (!f || f.state !== 'stand') return; f.dance = performance.now(); window.osySound?.play('joined'); wake(); },
+      dance(id) { const f = folk.get(id); if (!f || f.state !== 'stand') return; if (f.act) stop(f, performance.now(), 'poke'); f.walk = f.walk?.mine ? null : f.walk; f.dance = performance.now(); window.osySound?.play('joined'); wake(); },
       wave(id, note) { const f = folk.get(id); if (!f || f.state !== 'stand') return; f.waved = performance.now(); f.watch = f.waved + 4000; if (note) noteFor(f, note); window.osySound?.play('wave'); wake(); },
       struck(id, msg, note) {
         const f = folk.get(id); if (!f) return;
@@ -524,7 +793,7 @@
           if (!f) {
             const side = i % 2 ? -1 : 1, node = document.createElement('button');
             node.className = 'folk'; node.append(document.createElement('span')); host.appendChild(node);
-            f = { id: p.id, node, x: Math.round((W || 300) * .52 + side * Math.ceil(i / 2) * Math.min(42, (W || 300) * .15)), state: 'stand', poked: -1e9, watch: 0, look: { x: 0, y: 0 }, thud: 0, hit: 0, hover: false, sky: null, remote: null, note: '', dir: p.me ? 1 : -side, lazy: p.me ? 0 : 1 + Math.random() * 8, rest: 0, sleep: 0 };
+            f = { id: p.id, node, x: Math.round((W || 300) * .52 + side * Math.ceil(i / 2) * Math.min(42, (W || 300) * .15)), state: 'stand', poked: -1e9, watch: 0, look: { x: 0, y: 0 }, thud: 0, hit: 0, hover: false, sky: null, remote: null, note: '', dir: p.me ? 1 : -side, lazy: p.me ? 0 : 1 + Math.random() * 8, rest: 0, sleep: 0, act: null, site: null, gaze: null, out: null, life: { next: now + (p.me ? 700 : rand(3000, 9000)), hobby: p.me ? HOBBY : null, back: 0 } };
             folk.set(p.id, f); bind(f);
             // Друг зашёл в сеть — человечек приходит из-за края сцены.
             if (settled && !p.me && W) {
@@ -547,8 +816,11 @@
         measure();
         const span = world.span?.()?.map(x => x / S);
         let i = 0;
+        const now = performance.now();
         for (const f of folk.values()) {
-          f.sky = null;
+          f.sky = null; f.site = null;
+          if (f.walk?.mine) f.walk = null;
+          if (f.act) stop(f, now, 'reset');
           if (!span || f.state !== 'stand' || f.walk) continue;
           const step = Math.min(16, (span[1] - span[0]) / Math.max(1, folk.size - 1));
           if (f.x < span[0] || f.x > span[1]) f.x = Math.round(clamp(W * .52 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * step, span[0], span[1]));

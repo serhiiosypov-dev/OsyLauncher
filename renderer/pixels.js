@@ -13,6 +13,8 @@
       '......y.....', '...y..f..y..', '.....rrr....', '....rrwrr...', '....rwwwr...', '....rrwrr...', '....rrrrr...', '....rwrwr...', '.....sss....', '.....s.s....', '.....f.f....', '............'],
     star: [{ o: '#7a5a10', y: '#ffd84a', l: '#fff2a8' },
       '.....oo.....', '.....yy.....', '....oyyo....', 'oooyylyyyooo', '.oyyllyyyyo.', '..oyyyyyyo..', '...oyyyyo...', '..oyyooyyo..', '..oyo..oyo..', '.oo......oo.', '............', '............'],
+    dog: [{ f: '#b07a3e', l: '#d6a96c', d: '#7d5226', k: '#1d1d1d', r: '#d8403a' },
+      '............', '............', '.......dff..', '.......fkfll', 'f......ffflk', '.f....rfff..', '.fffffffff..', '.fllllllff..', '.d.d....d.d.', '.d.d....d.d.', '............', '............'],
     sheep: [{ o: '#3a3634', w: '#ecebe6', g: '#cfccc4', s: '#d9b9a3', e: '#2a2a2a', l: '#6a5f58' },
       '............', '............', '..gwwgwwg...', '.gwwwwwwwgww', '.wwgwwwgwwss', '.wwwwwgwwwse', '.gwwwgwwwwss', '..wwwwwwww..', '..ll.ll.ll..', '..ll.ll.ll..', '............', '............'],
     creeper: [{ g: '#5fae4a', d: '#3f7f33', l: '#8fd47a', k: '#1d1d1d' },
@@ -25,6 +27,30 @@
       '............', '.oooooooooo.', '.obbbbbbbbo.', '.obccccccbo.', '.obbbbbbbbo.', '.ooooyyoooo.', '.obbbyybbbo.', '.obccyyccbo.', '.obccccccbo.', '.obbbbbbbbo.', '.oooooooooo.', '............'],
     heads: [{ h: '#3d2a1d', s: '#c98f68', w: '#f4f2ee', e: '#34456b', m: '#8a5538', g: '#b07a3c', t: '#e6b892', k: '#3f7a3a' },
       '............', '.hhhhhh.....', '.hssssh.....', '.wessew.....', '.ssmmss.....', '.ssssgggggg.', '.....gggggg.', '.....gttttg.', '.....wkttkw.', '.....ttmmtt.', '.....tttttt.', '............'],
+    steve: [{ h: '#3d2a1d', s: '#c98f68', d: '#a8714f', w: '#f4f2ee', e: '#34456b', m: '#8a5538' },
+      '............', '..hhhhhhhh..', '..hhhhhhhh..', '..hssssssh..', '..ssssssss..', '..swessews..', '..ssssssss..', '..sssddsss..', '..ssmmmmss..', '..dddddddd..', '............', '............'],
+    brush: [{ h: '#8a5a2b', g: '#b8b8b8', p: '#4a8fe0' },
+      '..........hh', '.........hhh', '........hhh.', '.......hhh..', '......hhh...', '.....ggg....', '....ggg.....', '...ppp......', '..pppp......', '.pppp.......', '.ppp........', '............'],
+    bucket: [{ o: '#3a3c41', p: '#4a8fe0', s: '#9ea3ab', l: '#d4d8de' },
+      '............', '.oooooooooo.', '.oppppppppo.', '.osssssssso.', '..osssssso..', '..osllssso..', '..osllssso..', '..osssssso..', '...osssso...', '...oooooo...', '..........p.', '.........ppp'],
+    eraser: [{ o: '#3a3c41', p: '#f19bb0', b: '#5b8fd6', d: '#c46f86' },
+      '............', '............', '............', '............', '..oooooooo..', '.opppppbbbo.', '.opppppbbbo.', '.opppppbbbo.', '..oooooooo..', '.d..d.......', '............', '............'],
+    pipette: [{ k: '#3a3c41', g: '#9ea3ab', w: '#d4e6f2', p: '#4a8fe0' },
+      '.........kk.', '........kkkk', '.......gkkk.', '......wgg...', '.....www....', '....www.....', '...www......', '..pww.......', '.pp.........', '.p..........', '............', '............'],
+    undo: [{ a: '#e6e6e6' },
+      '............', '...a........', '..aa........', '.aaaaaaaa...', '.aaaaaaaaa..', '..aa....aaa.', '...a.....aa.', '.........aa.', '........aaa.', '....aaaaaa..', '....aaaaa...', '............'],
+    redo: [{ a: '#e6e6e6' },
+      '............', '........a...', '........aa..', '...aaaaaaaa.', '..aaaaaaaaa.', '.aaa....aa..', '.aa.....a...', '.aa.........', '.aaa........', '..aaaaaa....', '...aaaaa....', '............'],
+    turnleft: [{ a: '#e6e6e6' },
+      '............', '...a........', '..aa........', '.aaaaaaa....', '.aaaaaaaa...', '..aa...aaa..', '...a....aa..', '........aa..', '........aa..', '........aa..', '........aa..', '............'],
+    turnright: [{ a: '#e6e6e6' },
+      '............', '........a...', '........aa..', '....aaaaaaa.', '...aaaaaaaa.', '..aaa...aa..', '..aa....a...', '..aa........', '..aa........', '..aa........', '..aa........', '............'],
+    figure: [{ h: '#3d2a1d', s: '#c98f68', c: '#3fa7a0', l: '#3b4a9a', d: '#5a5e66' },
+      '....hhhh....', '....ssss....', '....ssss....', '..cccccccc..', '..cccccccc..', '..sccccccs..', '..sccccccs..', '....llll....', '....llll....', '....llll....', '....dddd....', '............'],
+    mirror: [{ a: '#e6e6e6', b: '#8a8d93', d: '#8a8d93' },
+      '......d.....', '............', '....a.d.b...', '...aa...bb..', '..aaa.d.bbb.', '.aaaa...bbbb', '.aaaa.d.bbbb', '..aaa...bbb.', '...aa.d.bb..', '....a...b...', '......d.....', '............'],
+    grid: [{ o: '#cfd2d6', l: '#5a5e66' },
+      '............', '.ooooooooooo', '.ollllollllo', '.ollllollllo', '.ollllollllo', '.ollllollllo', '.ooooooooooo', '.ollllollllo', '.ollllollllo', '.ollllollllo', '.ollllollllo', '.ooooooooooo'],
     tunic: [{ o: '#173d3a', a: '#3f8f88', b: '#2f6f6a', c: '#5fb4ab' },
       '............', '..oo....oo..', '.oacoooocao.', 'oaaccccccaao', 'oaaaaccaaaao', 'obbaaaaaabbo', '.oobaaaaboo.', '..obaaaabo..', '..obaaaabo..', '..obaaaabo..', '..obbbbbbo..', '..oooooooo..'],
     lever: [{ k: '#4d4f53', j: '#7b7d80', l: '#9fa1a4', s: '#6b4a2a', t: '#9a6f40', r: '#d8403a' },
@@ -97,6 +123,15 @@
     return made[name] = canvas.toDataURL();
   }
   const html = name => `<img class="px" src="${icon(name)}" alt="">`;
+  // Курсор из значка: вдвое крупнее, с тёмной обводкой; краска (буква p) — выбранного цвета.
+  function cursor(name, paint) {
+    const [ink, ...rows] = ART[name], canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+    canvas.width = canvas.height = 28;
+    const dots = []; rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ink[ch]) dots.push([x, y, ch === 'p' && paint ? paint : ink[ch]]); }));
+    c.fillStyle = 'rgb(0 0 0 / .75)'; for (const [x, y] of dots) c.fillRect(x * 2, y * 2, 6, 6);
+    for (const [x, y, color] of dots) { c.fillStyle = color; c.fillRect(x * 2 + 2, y * 2 + 2, 2, 2); }
+    return canvas.toDataURL();
+  }
   document.querySelectorAll('[data-px]').forEach(img => { img.src = icon(img.dataset.px); });
 
   // Картинка мира с фигурками: карточка друга, окно входа, свой аккаунт.
@@ -116,5 +151,5 @@
       c.drawImage(figure, x, Math.min(land.groundAt(x + 4), land.groundAt(x + 12)) - 32);
     }
   }
-  window.osyPixels = { icon, html, postcard };
+  window.osyPixels = { icon, html, cursor, postcard };
 })();

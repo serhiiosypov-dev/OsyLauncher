@@ -13,7 +13,11 @@
 #mods.packs .mods-layout { grid-template-columns: minmax(0, 1fr); }
 #mods.packs .mods-installed { display: none; }
 .mods-tools { position: sticky; top: -50px; z-index: 3; margin: 0 -8px; padding: 8px 8px 4px; background: var(--base); }
-.mods-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) 190px; gap: 8px; }
+/* Поиск растёт; если места мало, он переходит на свою строку, а не сжимается до «Пои». */
+.mods-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.mods-bar > * { flex: none; }
+.mods-bar #q { flex: 1 1 220px; min-width: 0; }
+.mods-bar select { width: 190px; }
 .chips { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px 0 6px -9px; }
 .chip { padding: 3px 9px; border-radius: 2px; color: var(--muted); font-size: 13.5px; }
 .chip:hover { color: var(--text); }
@@ -43,7 +47,8 @@
 .bare { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 2px; color: var(--muted); }
 .bare:hover { background: var(--raise2); color: var(--text); }
 .bare.danger:hover { color: var(--danger); }
-.bare svg { width: 16px; height: 16px; }
+.bare .px { width: 18px; height: 18px; opacity: .8; transition: opacity .12s, transform .16s var(--spring, ease); }
+.bare:hover .px { opacity: 1; transform: translateY(-1px) scale(1.1); }
 .drop-hint { position: absolute; inset: 12px; z-index: 5; display: grid; place-items: center; font: 600 24px var(--head); background: color-mix(in srgb, var(--base), transparent 8%); border: 3px dashed var(--acc); pointer-events: none; }
 
 /* ---------- друзья ---------- */
@@ -132,15 +137,12 @@
 }
 @media (max-width: 1040px) {
   .mods-layout, .friends-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
-  .mods-bar { grid-template-columns: auto minmax(0, 1fr) 150px; }
   #flist { grid-template-columns: minmax(0, 1fr); }
   .friend-entry { grid-template-columns: 104px minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .page { padding-inline: 24px; }
   .mods-layout, .friends-layout { grid-template-columns: minmax(0, 1fr) 256px; gap: 14px; }
-  .mods-bar { grid-template-columns: auto minmax(0, 1fr); }
-  .mods-bar #q { grid-column: 1 / -1; grid-row: 2; }
   .mods-installed-actions { grid-template-columns: minmax(0, 1fr); }
   .panel { padding: 14px; }
   .code-big code { font-size: 16px; }
@@ -157,3 +159,9 @@
   .page > header { margin-bottom: 14px; }
   h1 { font-size: 28px; }
 }
+
+/* Пустой экран: значок, что случилось и что сделать. */
+.empty-card { display: flex; gap: 18px; align-items: flex-start; padding: 22px 24px; margin-top: 6px; background: var(--raise); border-radius: var(--r); }
+.empty-card > .px { width: 48px; height: 48px; flex: none; }
+.empty-card h3 { font-size: 18px; margin-bottom: 6px; }
+.empty-card p { color: var(--muted); max-width: 52ch; margin-bottom: 14px; }

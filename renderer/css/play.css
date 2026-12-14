@@ -34,6 +34,7 @@ main > section { height: 100%; }
 .build-links .ghost { display: inline-flex; align-items: center; gap: 8px; }
 .build-links .ghost:has(.px) { padding-left: 9px; }
 .build-links .px { width: 18px; height: 18px; }
+.build-links .ghost.icon-only { padding: 0; width: 38px; justify-content: center; }
 
 /* игроки в пейзаже */
 #sceneFolk { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -41,7 +42,7 @@ main > section { height: 100%; }
 .folk.held { cursor: grabbing; z-index: 2; }
 .folk-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 #folkMenu { min-width: 200px; }
-.folk span { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); font: 600 13px/1 var(--head); padding: 4px 7px; background: rgb(0 0 0 / .52); color: #fff; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.folk span { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(calc(-50% + var(--tag, 0px))); font: 600 13px/1 var(--head); padding: 4px 7px; background: rgb(0 0 0 / .52); color: #fff; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
 .folk.me span { opacity: 0; }
 .folk:hover span, .folk:focus-visible span, .folk.noted span { opacity: 1; }
 .folk.joinable span { background: var(--acc); color: var(--on-acc); }
@@ -112,8 +113,11 @@ main > section { height: 100%; }
 /* двор на главной */
 .yard-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 .world.gaming .yard-canvas, .world.gaming .yard-tools, .world.gaming .yard-picker, .world.gaming .yard-say { visibility: hidden; }
-.world[data-yard-tool="snow"], .world[data-yard-tool="blocks"], .world[data-yard-tool="toys"] { cursor: crosshair; }
-.world[data-yard-tool="snow"] .folk, .world[data-yard-tool="blocks"] .folk, .world[data-yard-tool="toys"] .folk { pointer-events: none; }
+.world[data-yard-tool="toys"] { cursor: crosshair; }
+.world[data-yard-tool="toys"] .folk { pointer-events: none; }
+/* Гирлянда висит под верхней панелью: кнопки двора опускаются ниже лампочек. */
+body.garland-on .yard-tools, body.garland-on .game-enter { top: 34px; }
+body.garland-on .yard-picker { top: 78px; }
 .yard-tools { position: absolute; left: 14px; top: 14px; z-index: 2; display: flex; gap: 2px; padding: 3px; background: rgb(0 0 0 / .42); }
 .yard-tools button { width: 34px; height: 34px; padding: 6px; display: grid; place-items: center; border-radius: 0; }
 .yard-tools button:hover { background: rgb(255 255 255 / .14); }
@@ -137,3 +141,14 @@ main > section { height: 100%; }
 .yard-help-grid p { color: var(--muted); font-size: 13px; line-height: 1.45; }
 @media (max-width: 700px) { .yard-help-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .yard-say { animation: none; transition: none; } }
+/* Гирлянда висит над боковой панелью: заголовок «Сборки» чуть ниже лампочек. */
+body.garland-on .builds-head:not(.servers-head) { padding-top: 14px; }
+/* У сервера без своей картинки — пиксельный значок. */
+.server .slot .px { width: 100%; height: 100%; display: block; opacity: .7; }
+/* Тесно под сборкой: см. fitBuildLinks в state.js. */
+.build-links.tight [data-build-folder] { display: none; }
+.build-links.tighter .ghost:has(.px) { padding: 0; width: 38px; justify-content: center; }
+.build-links.tighter .ghost span { display: none; }
+/* «Открыть папку» в меню «Ещё» нужна, только когда её кнопки нет в строке. */
+.menu-item.only-tight { display: none; }
+body:has(.build-links.tight) .menu-item.only-tight { display: flex; }

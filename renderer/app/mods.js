@@ -56,7 +56,11 @@ async function searchMods(more = false) {
   more = more === true;
   if (!more) { $('#modsMore').hidden = true; shownHits = 0; }
   if (!p) { $('#results').innerHTML = `<p class="muted">${window.osyT('Сначала создайте сборку.')}</p>`; return; }
-  if (noMods(p)) { $('#results').innerHTML = `<p class="muted">${window.osyT('У Vanilla нет модов. Создайте сборку с Fabric, Forge, NeoForge или Quilt.')}</p>`; return; }
+  if (noMods(p)) {
+    $('#results').innerHTML = `<div class="empty-card">${window.osyPixels.html('chest')}<div><h3>${window.osyT('В этой сборке нет модов')}</h3><p>${window.osyT('У Vanilla нет модов. Создайте сборку с Fabric, Forge, NeoForge или Quilt.')}</p><button class="primary" data-empty-new>${window.osyT('Новая сборка')}</button></div></div>`;
+    $('#results [data-empty-new]').onclick = () => $('#new').click();
+    return;
+  }
   const isMod = contentType === 'mod' || packs, typed = $('#q').value.trim();
   const q = [typed, isMod && cat.q].filter(Boolean).join(' ');
   $('#modsMore').disabled = true;
@@ -143,8 +147,8 @@ async function listPacks(p, seq) {
   $('#modsUpdateNote').textContent = '';
   filterInstalled();
 }
-const BARE = { rm: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3', 'mod-history': 'M4 5v5h5M4.6 10a8 8 0 1 1-.5 5M12 8v4.5l3 2' };
-const bareButton = (key, value, label) => `<button class="bare${key === 'rm' ? ' danger' : ''}" data-${key}="${esc(value)}" title="${window.osyT(label)}" aria-label="${window.osyT(label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BARE[key]}"/></svg></button>`;
+const BARE = { rm: 'tnt', 'mod-history': 'clock' };
+const bareButton = (key, value, label) => `<button class="bare${key === 'rm' ? ' danger' : ''}" data-${key}="${esc(value)}" title="${window.osyT(label)}" aria-label="${window.osyT(label)}">${window.osyPixels.html(BARE[key])}</button>`;
 let listSeq = 0;
 async function listInstalled() {
   if (contentType === 'modpack') return;

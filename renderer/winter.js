@@ -354,7 +354,10 @@
   let raf = 0, last = 0;
   function frame(t) {
     raf = 0;
-    const dt = Math.min(3, last ? (t - last) / 16.67 : 1); last = t;
+    // Окно не в фокусе — снег и гирлянда рисуются 10 раз в секунду, шаг побольше.
+    const focused = document.hasFocus();
+    if (!focused && last && t - last < 100) { raf = requestAnimationFrame(frame); return; }
+    const dt = Math.min(focused ? 3 : 6, last ? (t - last) / 16.67 : 1); last = t;
     paint();
     mouse.vx = mouse.x - mouse.px; mouse.vy = mouse.y - mouse.py; mouse.px = mouse.x; mouse.py = mouse.y;
     mouse.speed = mouse.speed * .7 + Math.hypot(mouse.vx, mouse.vy) / dt * .3;
@@ -462,7 +465,7 @@
 
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   function set(next) {
-    on.snow = !!next.snow; on.garland = !!next.garland;
+    on.snow = !!next.snow; on.garland = !!next.garland; document.body.classList.toggle('garland-on', on.garland);
     cv.hidden = !on.snow && !on.garland && !flakes.length;
     if (!on.snow) { caught = 0; balls.length = 0; endGather(); }
     refreshSurfaces();

@@ -8,7 +8,7 @@ let startupTimer;
 const splashWanted = (() => { try { return JSON.parse(localStorage.getItem('osy-prefs'))?.splash !== false; } catch { return true; } })();
 const SPLASH_TIPS = [
   'Нажмите на небо на главной — взлетит салют.',
-  'Скатайте три снежных кома и поставьте друг на друга — получится снеговик.',
+  'При каждом запуске ваш человечек занят новым делом: костёр, рыбалка, ёлка или раздумья.',
   'Под ёлкой на главной каждый день ждёт подарок.',
   'Ночью во двор приходят мобы. Прогоните их снежками.',
   'Нажмите на солнце или луну, чтобы сменить погоду.',
@@ -16,7 +16,7 @@ const SPLASH_TIPS = [
   'Два быстрых клика по человечку — и он станцует.',
   'Ночью ловите падающие звёзды — за десять дадут значок.',
   'Зайти в мир друга можно одной кнопкой: сборку лаунчер поставит сам.',
-  'Овечку во дворе можно подстричь, а курицу — покормить.',
+  'Собака во дворе ходит за вашим человечком по пятам.',
 ];
 (() => {
   const splash = $('#startupSplash'); if (!splash) return;
@@ -100,7 +100,12 @@ function applyTheme(input = {}) {
   showScene();
   return t;
 }
-function saveTheme(changes = {}) { localStorage.setItem(THEME_KEY, JSON.stringify(applyTheme({ ...theme, ...changes }))); }
+// Смена материала или цвета плавно перекрашивает окно, а не мигает.
+let fadeTimer = 0;
+function saveTheme(changes = {}) {
+  document.body.classList.add('recolor'); clearTimeout(fadeTimer); fadeTimer = setTimeout(() => document.body.classList.remove('recolor'), 400);
+  localStorage.setItem(THEME_KEY, JSON.stringify(applyTheme({ ...theme, ...changes })));
+}
 const applyScale = () => api.invoke('window:zoom', theme.scale / 100).catch(() => {});
 // Место, где игрок вышел из игры. Видит его только он сам: друзьям ничего не отправляется.
 const worldViews = {};

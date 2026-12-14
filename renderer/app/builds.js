@@ -6,7 +6,7 @@ function openBuildMenu(id, x, y, above = false) {
   buildMenu.innerHTML = [
     item('data-profile-rename', 'Переименовать', '', 'nametag'), item('data-profile-duplicate', 'Дублировать', '', 'copy'), item('data-build-biome', 'Сменить пейзаж', '', 'map'),
     item('data-profile-cover', 'Поставить обложку', '', 'painting'), p.coverUrl ? item('data-profile-cover-clear', 'Убрать обложку', '', 'barrier') : '', '<hr>',
-    item('data-backup-list', 'Резервные копии', '', 'barrel'), item('data-profile-export', 'Экспорт', '', 'pearl'), item('data-repair', 'Починить файлы', '', 'anvil'), '<hr>',
+    item('data-build-folder', 'Открыть папку', 'only-tight', 'folder'), item('data-backup-list', 'Резервные копии', '', 'barrel'), item('data-profile-export', 'Экспорт', '', 'pearl'), item('data-repair', 'Починить файлы', '', 'anvil'), '<hr>',
     state.profiles[0] !== p ? item('data-profile-up', 'Поднять в списке', '', 'up') : '', state.profiles.at(-1) !== p ? item('data-profile-down', 'Опустить в списке', '', 'down') : '',
     item('data-del', 'Удалить', 'danger', 'tnt'),
   ].join('');

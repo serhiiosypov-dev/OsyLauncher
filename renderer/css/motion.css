@@ -68,3 +68,14 @@ input[type=checkbox]::before { transition: transform .22s var(--spring), backgro
 /* Баннер обновления */
 .update-bar:not([hidden]) { animation: update-in .4s var(--spring); }
 @keyframes update-in { from { opacity: 0; transform: translate(-50%, -24px); } }
+
+/* Перекраска окна при смене материала (класс ставит saveTheme в theme.js). */
+@media (prefers-reduced-motion: no-preference) {
+  body.recolor, body.recolor *:not(canvas) { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+}
+/* Пустой экран появляется мягко, а значок на нём слегка подпрыгивает. */
+.empty-card { animation: page-in .3s var(--ease-out); }
+.empty-card > .px { animation: icon-hop .5s .15s var(--spring) both; }
+/* Значки-кнопки у друзей подпрыгивают при наведении, как остальные значки. */
+.icon-action .px { transition: transform .18s var(--spring); }
+.icon-action:hover .px { transform: translateY(-2px) scale(1.1); }

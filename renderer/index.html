@@ -162,23 +162,23 @@
           <div class="switch" id="skinView" role="group" aria-label="Где рисовать"><button class="on" data-view="figure">Фигура</button><button data-view="map">Развёртка</button></div>
         </div>
         <div class="tools" role="toolbar" aria-label="Инструменты">
-          <button class="tool" data-tool="brush" title="Кисть (B)" aria-label="Кисть"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="solid" d="M17.6 2.4c.6.6.6 1.4.1 2L12 11.6 8.6 8.2l7-5.8c.6-.5 1.5-.5 2 0z"/><path class="ink" d="M7.4 9.6l3 3c.2 3.2-2.6 5.6-8 5 1.6-1 1.7-2.2 1.8-3.8.2-2.3 1.4-3.8 3.2-4.2z"/></svg></button>
-          <button class="tool" data-tool="fill" title="Заливка (G)" aria-label="Заливка"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.8 2.8l7 7-5.7 5.7a1.6 1.6 0 0 1-2.3 0L3 10.8a1.6 1.6 0 0 1 0-2.3z"/><path class="ink" d="M2.8 9.8h13l-5.7 5.7a1.6 1.6 0 0 1-2.3 0z"/><path d="M8.8 2.8 7 1"/><path class="ink" d="M17.4 12c1.1 1.6 1.7 2.6 1.7 3.5a1.7 1.7 0 0 1-3.4 0c0-.9.6-1.9 1.7-3.5z"/></svg></button>
-          <button class="tool" data-tool="eraser" title="Ластик (E)" aria-label="Ластик"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3 17 8.2 10 15.2H6.6L3 11.6z"/><path class="solid" d="M7.6 7.2l5.2 5.2-2.8 2.8H6.6L3 11.6z"/><path d="M4 18h13"/></svg></button>
-          <button class="tool" data-tool="pick" title="Пипетка (I)" aria-label="Пипетка"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="ink" d="M10.8 6.2l3 3-7.2 7.2H3.6v-3z"/><path class="solid" d="M11.6 5.4l1.9-2.3c1-1.1 2.3-1.1 3.2-.2.9.9.9 2.2-.2 3.2l-2.3 1.9z"/><path d="M9.6 4.4l6 6"/></svg></button>
+          <button class="tool" data-tool="brush" title="Кисть (B)" aria-label="Кисть"><img class="px" data-px="brush" alt=""></button>
+          <button class="tool" data-tool="fill" title="Заливка (G)" aria-label="Заливка"><img class="px" data-px="bucket" alt=""></button>
+          <button class="tool" data-tool="eraser" title="Ластик (E)" aria-label="Ластик"><img class="px" data-px="eraser" alt=""></button>
+          <button class="tool" data-tool="pick" title="Пипетка (I)" aria-label="Пипетка"><img class="px" data-px="pipette" alt=""></button>
           <span class="tool-gap"></span>
-          <button class="tool" id="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 3.5 8l4 4M4 8h8.3a4.3 4.3 0 0 1 0 8.6H8"/></svg></button>
-          <button class="tool" id="redo" title="Вернуть (Ctrl+Y)" aria-label="Вернуть"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l4 4-4 4M16 8H7.7a4.3 4.3 0 0 0 0 8.6H12"/></svg></button>
+          <button class="tool" id="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><img class="px" data-px="undo" alt=""></button>
+          <button class="tool" id="redo" title="Вернуть (Ctrl+Y)" aria-label="Вернуть"><img class="px" data-px="redo" alt=""></button>
           <span class="tool-gap"></span>
-          <button class="tool" id="base" title="Чистая фигура" aria-label="Чистая фигура"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 2.4h5.6v4.8H7.2zM6.6 9.2h6.8v5H6.6zM3.4 9.2v5M16.6 9.2v5M8.2 14.4v4M11.8 14.4v4"/></svg></button>
-          <button class="tool" id="clear" title="Стереть всё" aria-label="Стереть всё"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.4 5.4h13.2M7.8 5.4V3h4.4v2.4M5 5.4l.8 11.8h8.4L15 5.4M8.4 8.6v5.6M11.6 8.6v5.6"/></svg></button>
-          <button class="tool" id="mirror" aria-pressed="false" title="Симметрия (M)" aria-label="Симметрия"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16" stroke-dasharray="2 2.4"/><path class="solid" d="M7.4 5.5v9L2.6 10z"/><path d="M12.6 5.5v9l4.8-4.5z"/></svg></button>
-          <button class="tool" id="showgrid" title="Подписи и границы" aria-label="Подписи и границы"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 9h14M9 3v14"/></svg></button>
+          <button class="tool" id="base" title="Чистая фигура" aria-label="Чистая фигура"><img class="px" data-px="figure" alt=""></button>
+          <button class="tool" id="clear" title="Стереть всё" aria-label="Стереть всё"><img class="px" data-px="tnt" alt=""></button>
+          <button class="tool" id="mirror" aria-pressed="false" title="Симметрия (M)" aria-label="Симметрия"><img class="px" data-px="mirror" alt=""></button>
+          <button class="tool" id="showgrid" title="Подписи и границы" aria-label="Подписи и границы"><img class="px" data-px="grid" alt=""></button>
         </div>
         <div id="skin3d">
           <div id="skinBack"><canvas id="skinScene" aria-hidden="true"></canvas><div id="skinFloor"></div></div>
           <div id="skinModel"></div>
-          <div class="figure-turn"><button id="figureLeft" title="Повернуть влево" aria-label="Повернуть влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h7a5 5 0 0 1 5 5v2"/></svg></button><button id="figureReset" title="Показать спереди" aria-label="Показать спереди"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 2.4h5.6v4.8H7.2zM6.6 9.2h6.8v8H6.6z"/></svg></button><button id="figureRight" title="Повернуть вправо" aria-label="Повернуть вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l4 4-4 4M16 8H9a5 5 0 0 0-5 5v2"/></svg></button></div>
+          <div class="figure-turn"><button id="figureLeft" title="Повернуть влево" aria-label="Повернуть влево"><img class="px" data-px="turnleft" alt=""></button><button id="figureReset" title="Показать спереди" aria-label="Показать спереди"><img class="px" data-px="figure" alt=""></button><button id="figureRight" title="Повернуть вправо" aria-label="Повернуть вправо"><img class="px" data-px="turnright" alt=""></button></div>
         </div>
         <div class="stage"><canvas id="cv" width="64" height="64"></canvas><canvas id="grid" width="512" height="512"></canvas><i id="tip" hidden></i></div>
         <div class="skin-foot"><span id="toolNow"></span><span class="muted small" id="hover"></span></div>
@@ -302,7 +302,8 @@
             </div>
             <div class="panel">
               <h2>Двор на главной</h2>
-              <label class="set"><span>Животные<small>Курица, овечка и кот гуляют по пейзажу.</small></span><input type="checkbox" data-pref="animals"></label>
+              <label class="set"><span>Животные<small>Кот, собака и курица живут во дворе.</small></span><input type="checkbox" data-pref="animals"></label>
+              <label class="set"><span>Занятие человечка<small>Чем ваш человечек занят на главной. «По очереди» — при каждом запуске новое дело.</small></span><select id="prefHobby"><option value="cycle">По очереди</option><option value="fire">Костёр</option><option value="fish">Рыбалка</option><option value="tree">Ёлка</option><option value="think">Раздумья</option><option value="none">Просто гуляет</option></select></label>
               <label class="set"><span>Мобы ночью<small>Зомби и криперы приходят в темноте. Их можно прогнать снежками или кликами.</small></span><input type="checkbox" data-pref="mobs"></label>
               <label class="set"><span>Заставка при запуске<small>Показывать картинку с названием, пока лаунчер открывается.</small></span><input type="checkbox" data-pref="splash"></label>
               <div class="set"><span>Что можно делать во дворе<small>Короткая подсказка обо всём, что есть на главной.</small></span><button id="yardHelpOpen" class="ghost">Открыть подсказку</button></div>
@@ -454,7 +455,7 @@
     <label class="set"><span>Полноэкранный режим</span><input id="profileFullscreen" type="checkbox"></label>
     <label>Аргументы Java<input id="profileJvmArgs" maxlength="500" placeholder="-XX:+UseG1GC" spellcheck="false"></label>
     <label>Папка сборки<span class="join"><input id="profilePath" readonly><button id="profileOpenFolder" class="ghost">Открыть папку</button></span></label>
-    <div class="row"><button id="profileDeleteFiles" class="ghost danger">Удалить файлы сборки</button><button id="profileSettingsDelete" class="ghost danger">Удалить сборку полностью</button></div>
+    <div class="row danger-zone"><button id="profileDeleteFiles" class="ghost danger">Удалить файлы сборки</button><button id="profileSettingsDelete" class="ghost danger">Удалить сборку полностью</button></div>
     <div class="row end"><button id="profileSettingsCancel" class="ghost">Отмена</button><button id="profileSettingsSave" class="primary">Сохранить</button></div>
   </dialog>
 
@@ -510,20 +511,30 @@
     <div class="row end"><button id="onboardingSkip" class="ghost push-right">Пропустить</button><button id="onboardingBack" class="ghost">Назад</button><button id="onboardingNext" class="primary">Далее</button></div>
   </dialog>
 
+  <dialog id="whatsNew" class="wide-dialog yard-help whats-new">
+    <h2>Что нового</h2>
+    <p class="muted">Двор на главной стал спокойнее, а человечки — живее.</p>
+    <div class="yard-help-grid">
+      <section><img class="px" data-px="fish" alt=""><div><h3>Своё дело</h3><p>При каждом запуске ваш человечек занят новым: сидит у костра, рыбачит, разглядывает ёлку или думает. Выбрать занятие можно в «Настройки → Внешний вид».</p></div></section>
+      <section><img class="px" data-px="heads" alt=""><div><h3>Живые человечки</h3><p>Ваш и друзей: гуляют, осматриваются, потягиваются, а над головой появляется облачко с мыслью.</p></div></section>
+      <section><img class="px" data-px="dog" alt=""><div><h3>Собака</h3><p>Ходит за вашим человечком и спит рядом с ним. Овцы больше нет, кот и курица остались.</p></div></section>
+      <section><img class="px" data-px="tree" alt=""><div><h3>Меньше пестроты</h3><p>Снеговики и блоки ушли со двора. Ёлка, подарки, мобы и салют остались.</p></div></section>
+    </div>
+    <div class="row end"><button id="whatsNewHelp" class="ghost">Всё о дворе</button><button id="whatsNewClose" class="primary">Понятно</button></div>
+  </dialog>
   <dialog id="yardHelp" class="wide-dialog yard-help">
     <h2>Что можно делать на главной</h2>
-    <p class="muted">Пейзаж на вкладке «Игра» — это ваш двор. В нём живут звери, растёт ёлка, а ночью приходят мобы. Всё, что вы построите, сохраняется, и друзья видят двор в вашем профиле.</p>
+    <p class="muted">Пейзаж на вкладке «Игра» — это ваш двор. Человечек живёт в нём своей жизнью, рядом кот и собака, растёт ёлка, а ночью приходят мобы. Ёлку с игрушками друзья видят в вашем профиле.</p>
     <div class="yard-help-grid">
-      <section><img class="px" data-px="heads" alt=""><div><h3>Человечек</h3><p>Нажмите на него — подпрыгнет и помашет. Два быстрых клика — танец. Если долго ничего не делать, он сядет, а потом уснёт. Человечка можно взять и бросить.</p></div></section>
-      <section><img class="px" data-px="snowball" alt=""><div><h3>Снежки</h3><p>Зажмите левую кнопку мыши на пустом месте, подождите, пока слепится снежок, и отпустите на взмахе. Попадёте в друга — его человечек упадёт и у друга тоже.</p></div></section>
-      <section><img class="px" data-px="snowman" alt=""><div><h3>Снеговик</h3><p>Выберите «Снег» на панели вверху слева и катите ком по земле — он растёт. Рукой поставьте три кома друг на друга, от большого к маленькому, и получится снеговик.</p></div></section>
+      <section><img class="px" data-px="heads" alt=""><div><h3>Человечек</h3><p>Он сам гуляет, осматривается, потягивается и думает — над головой появляется облачко с мыслью. Нажмите на него — подпрыгнет и помашет, два быстрых клика — танец. Если долго ничего не делать, он сядет, а потом уснёт.</p></div></section>
+      <section><img class="px" data-px="fish" alt=""><div><h3>Занятия</h3><p>При каждом запуске у вашего человечка новое дело: он сидит у костра, рыбачит в проруби, разглядывает ёлку или крепко задумывается. Отвлечёте его — он вернётся к делу чуть позже.</p></div></section>
+      <section><img class="px" data-px="snowball" alt=""><div><h3>Снежки</h3><p>Зажмите левую кнопку мыши на пустом месте, подождите, пока слепится снежок, и отпустите на взмахе. Попадёте в друга — его человечек упадёт и у друга тоже. Человечка можно взять и бросить.</p></div></section>
       <section><img class="px" data-px="tree" alt=""><div><h3>Ёлка</h3><p>Нажмите на звезду — загорится гирлянда. Инструментом «Игрушки» вешайте украшения. Каждый день под ёлкой ждёт подарок с новой игрушкой.</p></div></section>
-      <section><img class="px" data-px="sheep" alt=""><div><h3>Звери</h3><p>Курицу можно покормить — иногда она снесёт яйцо, а из яйца вылупится цыплёнок. Овечку можно подстричь. Кот мурлычет, а ночью приходит спать к вашему человечку.</p></div></section>
+      <section><img class="px" data-px="dog" alt=""><div><h3>Звери</h3><p>Собака ходит за вашим человечком и спит, когда спит он. Кот мурлычет, а ночью устраивается рядом с вами. Курицу можно покормить — иногда она снесёт яйцо, из которого вылупится цыплёнок.</p></div></section>
       <section><img class="px" data-px="creeper" alt=""><div><h3>Мобы</h3><p>Ночью и в грозу приходят зомби и криперы. Прогоните их снежками или кликами. Крипер шипит и взрывается, если подойдёт близко. Днём мобы сгорают сами.</p></div></section>
       <section><img class="px" data-px="rocket" alt=""><div><h3>Небо</h3><p>Нажмите на небо — взлетит салют. Ночью ловите падающие звёзды. Нажмите на солнце или луну, чтобы сменить погоду: ясно, дождь или гроза. В новогоднюю полночь салют начнётся сам.</p></div></section>
-      <section><img class="px" data-px="bricks" alt=""><div><h3>Блоки</h3><p>Инструментом «Блоки» ставьте доски, кирпичи, стекло, фонари и другое — до восьми в высоту. Нажмите на блок или правой кнопкой мыши, чтобы убрать. Esc возвращает руку.</p></div></section>
-      <section><img class="px" data-px="star" alt=""><div><h3>Друзья</h3><p>Друзья в сети приходят к вам в гости. Нажмите на человечка друга, чтобы помахать ему. Ваш двор с блоками, снеговиками и ёлкой друзья видят в профиле.</p></div></section>
-      <section><img class="px" data-px="lever" alt=""><div><h3>Настройки</h3><p>Зверей, мобов, снег и заставку можно выключить в «Настройки → Внешний вид». За звёзды, снеговика и прогнанных мобов дают значки в профиле.</p></div></section>
+      <section><img class="px" data-px="star" alt=""><div><h3>Друзья</h3><p>Друзья в сети приходят к вам в гости и тоже живут своей жизнью. Нажмите на человечка друга, чтобы помахать ему.</p></div></section>
+      <section><img class="px" data-px="lever" alt=""><div><h3>Настройки</h3><p>Зверей, мобов, снег и заставку можно выключить в «Настройки → Внешний вид». За пойманные звёзды и прогнанных мобов дают значки в профиле.</p></div></section>
     </div>
     <div class="row end"><button id="yardHelpTry" class="ghost">Перейти во двор</button><button id="yardHelpClose" class="primary">Понятно</button></div>
   </dialog>

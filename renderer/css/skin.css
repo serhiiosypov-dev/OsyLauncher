@@ -16,7 +16,7 @@
 .figure-turn { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 2px; background: rgb(0 0 0 / .46); border-radius: var(--r); color: #fff; }
 .figure-turn button { width: 34px; height: 30px; display: grid; place-items: center; opacity: .8; }
 .figure-turn button:hover { opacity: 1; background: rgb(255 255 255 / .14); }
-.figure-turn svg { width: 18px; height: 18px; }
+.figure-turn .px { width: 18px; height: 18px; }
 .skin-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .skin-actions button { overflow: hidden; text-overflow: ellipsis; padding-inline: 8px; }
 .skin-actions #skinWear:has(+ [hidden]), #supload, #skinFetch { grid-column: 1 / -1; }
@@ -40,7 +40,9 @@
 #skinView { display: none; }
 .tools { display: flex; flex-direction: column; gap: 3px; min-height: 0; }
 .tool { flex: 0 1 38px; min-height: 0; display: grid; place-items: center; border-radius: var(--r); color: var(--text); }
-.tool svg { width: 22px; height: 22px; stroke-linejoin: round; stroke-linecap: round; }
+.tool .px { width: 22px; height: 22px; transition: transform .16s var(--spring, ease); }
+.tool:hover:enabled .px { transform: translateY(-1px) scale(1.08); }
+.tool[data-tool].on .px { filter: drop-shadow(0 1px 0 rgb(0 0 0 / .35)); }
 .tool:hover:enabled { background: var(--raise); }
 .tool[aria-pressed=true] { background: var(--raise2); }
 .tool[data-tool].on { background: var(--acc); color: var(--on-acc); }
@@ -54,7 +56,7 @@
 #tip.fill { background: color-mix(in srgb, var(--ink), transparent 55%); }
 .skin-foot { display: flex; align-items: center; gap: 10px; min-width: 0; }
 #toolNow { display: flex; align-items: center; gap: 7px; flex: none; }
-#toolNow svg { width: 18px; height: 18px; }
+#toolNow .px { width: 18px; height: 18px; }
 #toolNow i { width: 18px; height: 18px; border-radius: 2px; background: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); }
 #hover { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .skin-mine { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }

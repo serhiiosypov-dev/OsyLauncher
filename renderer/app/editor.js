@@ -80,7 +80,8 @@ const hex = n => n.toString(16).padStart(2, '0');
 
 // ---------- инструменты ----------
 const TOOLS = { brush: 'Кисть', fill: 'Заливка', eraser: 'Ластик', pick: 'Пипетка' };
-const HOT = { brush: [3, 17], fill: [17.4, 18], eraser: [5, 15], pick: [4, 16] }; // чем касаемся холста
+const HOT = { brush: [1, 10], fill: [10, 11], eraser: [1, 6], pick: [1, 9] }; // клетка значка, которой касаемся холста
+const TOOL_ART = { brush: 'brush', fill: 'bucket', eraser: 'eraser', pick: 'pipette' };
 const PALETTE = ['#ffffff', '#c9c9c9', '#808080', '#3a3a3a', '#111111', '#f2c9a5', '#c98f68', '#7a5138', '#d8403a', '#e8803a', '#f2c83f', '#6fae3f', '#2f8f83', '#3b82f6', '#8052c8', '#e585b4'];
 let skinTool = 'brush', skinPaint = 'brush', skinSize = 1, recent = [];
 try { recent = (JSON.parse(localStorage.getItem('osy-skin-colors')) || []).filter(c => /^#[0-9a-f]{6}$/.test(c)).slice(0, 5); } catch {}
@@ -93,11 +94,8 @@ function drawSwatches() {
 function syncUndo() { $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length; }
 // Курсор — сам инструмент, а его кончик окрашен выбранным цветом.
 function toolCursor() {
-  const color = $('#color').value, art = document.querySelector('.tool[data-tool="' + skinTool + '"] svg').innerHTML;
-  const look = (ink, line, width) => '<g fill="none" stroke="' + line + '" stroke-width="' + width + '" stroke-linejoin="round" stroke-linecap="round">' + art.replace(/class="ink"/g, 'fill="' + ink + '"').replace(/class="solid"/g, 'fill="' + line + '"') + '</g>';
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="-1 -1 22 22">' + look('#000', '#000', 4) + look(color, '#fff', 1.5) + '</svg>';
-  const [hx, hy] = HOT[skinTool].map(v => Math.round((v + 1) / 22 * 30));
-  gc.style.cursor = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") ' + hx + ' ' + hy + ', crosshair';
+  const [hx, hy] = HOT[skinTool].map(v => v * 2 + 3);
+  gc.style.cursor = 'url("' + window.osyPixels.cursor(TOOL_ART[skinTool], $('#color').value) + '") ' + hx + ' ' + hy + ', crosshair';
 }
 function syncTools() {
   const color = $('#color').value;
@@ -108,7 +106,7 @@ function syncTools() {
   document.querySelectorAll('#skinLayer button').forEach(b => b.classList.toggle('on', b.dataset.layer === skinLayer));
   $('#showgrid').setAttribute('aria-pressed', skinGrid); $('#mirror').setAttribute('aria-pressed', skinMirror);
   skinFigure?.draw();
-  $('#toolNow').innerHTML = document.querySelector('.tool[data-tool="' + skinTool + '"] svg').outerHTML + '<b>' + esc(window.osyT(TOOLS[skinTool])) + '</b>' + (skinTool === 'eraser' ? '' : '<i></i>');
+  $('#toolNow').innerHTML = document.querySelector('.tool[data-tool="' + skinTool + '"] .px').outerHTML + '<b>' + esc(window.osyT(TOOLS[skinTool])) + '</b>' + (skinTool === 'eraser' ? '' : '<i></i>');
   for (const b of $('#swatches').children) b.classList.toggle('on', b.dataset.color === color);
   skinHint(); toolCursor();
 }

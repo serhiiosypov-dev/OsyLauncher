@@ -13,7 +13,7 @@ button:disabled { cursor: default; opacity: .5; }
 .primary:active:enabled, .ghost:active:enabled, .square:active:enabled, .play:active:enabled { border-bottom-width: 0; transform: translateY(3px); margin-bottom: 3px; }
 .square { padding: 0; width: 34px; display: inline-grid; place-items: center; }
 .icon-action { padding: 0; width: 34px; display: inline-grid; place-items: center; flex: none; }
-.icon-action svg { width: 17px; height: 17px; }
+.icon-action .px { width: 20px; height: 20px; }
 .text-btn { color: var(--muted); font-size: 13px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .text-btn:hover { color: var(--text); text-decoration-color: currentColor; }
 .text-btn.strong { color: var(--acc-ink); }
@@ -173,3 +173,7 @@ dialog > .row.end:last-child { position: sticky; bottom: -20px; margin: 0 -24px 
 #toasts { position: fixed; right: 16px; bottom: 46px; z-index: 80; display: grid; gap: 6px; justify-items: end; }
 .toast { display: flex; align-items: center; gap: 12px; background: var(--raise2); border-bottom: 3px solid var(--acc); padding: 9px 14px; border-radius: var(--r); max-width: 360px; box-shadow: 0 8px 22px rgb(0 0 0 / .35); }
 .toast .primary { min-height: 28px; padding: 2px 10px; flex: none; }
+
+/* Удаление сборки: две кнопки рядом, одинаковой ширины, отдельно от остальных настроек. */
+.danger-zone { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--deep); }
+.danger-zone button { flex: 1 1 auto; white-space: nowrap; }

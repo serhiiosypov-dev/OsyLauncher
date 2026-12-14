@@ -48,7 +48,8 @@ app.on('browser-window-created', (_, win) => {
   win.webContents.on('console-message', e => { if (e.level === 'warning' || e.level === 'error') errors.push(`${path.basename(e.sourceId || '')}:${e.lineNumber} ${e.message}`); });
   win.webContents.once('did-finish-load', async () => {
     // Настоящее уведомление создаёт в «Пуске» ярлык Electron.
-    await win.webContents.executeJavaScript('window.Notification = class {}; 0');
+    // Окно «Что нового» показывается обновившимся; в проверках оно мешало бы снимкам.
+    await win.webContents.executeJavaScript("window.Notification = class {}; localStorage.setItem('osy-yard-news-2', '1'); 0");
     await wait(2500);
     try {
       for (const [name, code, ms] of require(path.join(project, 'tests', 'steps', process.env.OSY_STEPS))) {

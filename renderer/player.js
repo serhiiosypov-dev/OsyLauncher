@@ -19,7 +19,6 @@
     ['diamond', 'diamond', 'Алмазный', 'Добыть 64 алмаза'],
     ['traveler', 'boots', 'Путешественник', 'Пройти 100 км'],
     ['stars', 'star', 'Звездочёт', 'Поймать 10 падающих звёзд'],
-    ['snowman', 'snowman', 'Снеговик', 'Слепить снеговика во дворе'],
     ['guard', 'creeper', 'Защитник двора', 'Прогнать 10 мобов'],
   ];
   const FRAMES_ACH = ['task', 'goal', 'challenge'];
@@ -81,7 +80,7 @@
       first: state.profiles.some(p => p.launches > 0 || p.playSeconds > 0), builds: state.profiles.length >= 3, week: best >= 7, marathon: hours >= 360000,
       friends: socialItems.filter(f => f.kind === 'friend').length >= 5, sniper: snowHits() >= 25, hunter: (summary()?.done || 0) >= 50,
       miner: s.blocks >= 10000, diamond: s.diamonds >= 64, traveler: s.meters >= 100000,
-      stars: yard.stars >= 10, snowman: !!yard.snowman, guard: yard.mobs >= 10,
+      stars: yard.stars >= 10, guard: yard.mobs >= 10,
     };
     // Полученная награда остаётся, даже если сборку или мир потом удалили.
     let kept = []; try { kept = JSON.parse(localStorage.getItem('osy-badges')) || []; } catch {}
@@ -142,7 +141,7 @@
   function cleanYard(y) {
     if (!y || typeof y !== 'object') return null;
     const rows = (list, max, size) => (Array.isArray(list) ? list : []).slice(0, max).filter(a => Array.isArray(a) && a.length >= 2 && a.length <= size && a.every(n => Number.isFinite(n) && Math.abs(n) < 1e4)).map(a => a.map(Math.round));
-    return { b: rows(y.b, 60, 3), s: rows(y.s, 4, 4), t: rows(y.t, 30, 3), l: y.l ? 1 : 0, tr: y.tr ? 1 : 0 };
+    return { t: rows(y.t, 30, 3), l: y.l ? 1 : 0, tr: y.tr ? 1 : 0 };
   }
   window.osyProfileCard = card; window.osyCleanCard = cleanCard;
   let publishTimer, published = '';
@@ -194,7 +193,7 @@
     const biome = data.banner.startsWith('biome:') && window.osyScene.BIOMES[data.banner.slice(6)] ? data.banner.slice(6) : 'plains';
     bannerScene.show({ id: `profile-${name}`, biome, base: theme.bgColor, cover: image ? 'image' : '', flat: true });
     window.osySkin.flat(q('#bannerSkin'), skin, slim).catch(() => {});
-    // Двор: блоки, снеговики и ёлка, как у человека на главной.
+    // Двор: ёлка с игрушками, как у человека на главной.
     bannerYard ||= window.osyYard?.create(q('#banner'), bannerScene, { live: false, before: q('#bannerSkin') });
     if (bannerYard) { bannerYard.show(me ? window.osyYardSummary?.() : data.yard); setTimeout(bannerYard.paint, 80); }
     // часы
@@ -320,7 +319,7 @@
   let crowd = null;
   function folk() {
     const host = q('#sceneFolk'); if (!host || !state.s) return;
-    crowd ||= window.osyFolk.create(host, scene, { onMenu: folkMenu, onToss: sendToss, onHit: sendSnowHit });
+    crowd ||= window.osyFolk.create(host, scene, { onMenu: folkMenu, onToss: sendToss, onHit: sendSnowHit, spot: name => window.osyYardSpot?.(name) });
     const friends = socialItems.filter(f => f.kind === 'friend' && f.online).slice(0, 5), name = state.account?.name || '';
     crowd.set([{ id: '', name, label: name || window.osyT('Ваш профиль'), skin: mySkin(), slim: state.skinVariant === 'slim', me: true }, ...friends.map(f => ({ id: f.id, label: f.worldAvailable ? window.osyT('{{name}}: мир открыт', { name: f.nick }) : f.nick, skin: f.card?.skin || window.osySkin.starter(f.card?.mc || f.nick), slim: !!f.card?.slim, join: f.worldAvailable }))]);
     shareSkins();
@@ -454,7 +453,7 @@
     q('#serverList').innerHTML = list.map(s => {
       const r = pings[s.id];
       const info = !r ? window.osyT('Проверяю…') : r.online ? window.osyT('{{count}} из {{max}} играют', { count: r.players, max: r.max }) : window.osyT('Не отвечает');
-      return `<div class="server${r?.online ? ' up' : ''}"><button class="server-main" data-server="${esc(s.id)}" title="${esc(r?.motd || s.address)}"><span class="slot">${r?.icon ? `<img src="${esc(r.icon)}" alt="">` : ''}</span><span><b>${esc(s.name)}</b><small>${esc(info)}</small></span></button><button class="server-x" data-server-remove="${esc(s.id)}" title="${window.osyT('Удалить')}" aria-label="${window.osyT('Удалить')}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>`;
+      return `<div class="server${r?.online ? ' up' : ''}"><button class="server-main" data-server="${esc(s.id)}" title="${esc(r?.motd || s.address)}"><span class="slot">${r?.icon ? `<img src="${esc(r.icon)}" alt="">` : window.osyPixels.html('compass')}</span><span><b>${esc(s.name)}</b><small>${esc(info)}</small></span></button><button class="server-x" data-server-remove="${esc(s.id)}" title="${window.osyT('Удалить')}" aria-label="${window.osyT('Удалить')}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>`;
     }).join('');
   }
   let pinging = 0;

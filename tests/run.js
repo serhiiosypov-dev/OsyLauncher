@@ -17,6 +17,7 @@ const SUITES = {
   more: () => launcher('more'),
   skin: () => launcher('skin'),
   english: () => launcher('english'),
+  yard: () => launcher('yard'),
   // Два лаунчера знакомятся через настоящие реле: нужен интернет, занимает до семи минут.
   pair: async () => {
     fs.rmSync(path.join(__dirname, 'out', 'sync'), { recursive: true, force: true });

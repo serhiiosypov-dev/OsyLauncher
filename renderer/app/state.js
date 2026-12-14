@@ -161,7 +161,10 @@ function renderProfiles() {
       played && window.osyT('В игре {{time}}.', { time: played }),
     ].filter(Boolean).join(' ');
   } else $('#dinfo').textContent = window.osyT('Создайте сборку, чтобы начать');
-  $('#buildLinks').innerHTML = p ? [['data-build-mods', 'Моды', 'chest'], ['data-worlds', 'Миры', 'compass'], ['data-build-ach', 'Достижения', 'trophy'], ['data-build-shots', 'Скриншоты', 'painting'], ['data-profile-settings', 'Параметры', 'lever'], ['data-build-folder', 'Открыть папку', 'folder'], ['data-build-menu', 'Ещё', 'dots']].map(([key, label, icon]) => `<button class="ghost" ${key}="${p.id}">${icon ? window.osyPixels.html(icon) : ''}${window.osyT(label)}</button>`).join('') : `<button class="primary" data-build-new>${window.osyT('Новая сборка')}</button>`;
+  $('#buildLinks').innerHTML = p ? [['data-build-mods', 'Моды', 'chest'], ['data-worlds', 'Миры', 'compass'], ['data-build-ach', 'Достижения', 'trophy'], ['data-build-shots', 'Скриншоты', 'painting'], ['data-profile-settings', 'Параметры', 'lever'], ['data-build-folder', 'Открыть папку', 'folder'], ['data-build-menu', 'Ещё', 'dots']].map(([key, label, icon]) => key === 'data-build-menu'
+    ? `<button class="ghost icon-only" ${key}="${p.id}" title="${window.osyT(label)}" aria-label="${window.osyT(label)}">${window.osyPixels.html(icon)}</button>`
+    : `<button class="ghost" ${key}="${p.id}" title="${window.osyT(label)}">${icon ? window.osyPixels.html(icon) : ''}<span>${window.osyT(label)}</span></button>`).join('') : `<button class="primary" data-build-new>${window.osyT('Новая сборка')}</button>`;
+  fitBuildLinks();
   $('#playbtn').hidden = !p;
   renderPlay();
   if (state.sel) localStorage.setItem('sel', state.sel);
@@ -173,3 +176,15 @@ function fillProfSelect() {
   $('#mprof').innerHTML = state.profiles.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(buildKind(p))})</option>`).join('');
   $('#mprof').value = state.sel || '';
 }
+
+// Кнопки под сборкой всегда в одну строку. Не влезают — «Открыть папку» уходит в меню «Ещё»;
+// всё ещё тесно — остаются только значки, а подписи видны при наведении.
+function fitBuildLinks() {
+  const row = $('#buildLinks'); if (!row) return;
+  const wraps = () => { const tops = [...row.children].filter(b => b.offsetParent).map(b => b.offsetTop); return tops.length > 1 && Math.max(...tops) > Math.min(...tops) + 2; };
+  row.classList.remove('tight', 'tighter');
+  if (!row.offsetParent) return;
+  if (wraps()) row.classList.add('tight');
+  if (wraps()) row.classList.add('tighter');
+}
+new ResizeObserver(() => fitBuildLinks()).observe(document.querySelector('#buildLinks')?.parentElement || document.body);
