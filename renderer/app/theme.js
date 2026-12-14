@@ -137,12 +137,37 @@ function showScene() {
   showCrust();
 }
 // Игра прямо в пейзаже: в «Моём мире», если он есть, иначе в мире по биому сборки.
+// Кто я для друзей в совместной игре: ник и скин.
+const coopMe = () => { const look = window.osyPlayer.look(), name = state.account?.name || state.s?.socialUsername || 'Osy'; return { name, skin: look.skin || window.osySkin.starter(name) }; };
+// Хозяин: друзей в сети можно позвать прямо из игры.
+function coopHost() {
+  if (!window.osySocial?.connected || typeof socialItems === 'undefined') return null;
+  const link = window.osyCoop.host(window.osySocial, coopMe());
+  link.friends = () => socialItems.filter(f => f.kind === 'friend' && f.online).map(f => ({ id: f.id, nick: f.nick }));
+  return link;
+}
+// Гость: заходим в «Копать и строить» друга, в его мир.
+async function joinYard(friendId) {
+  const friend = typeof socialItems !== 'undefined' ? socialItems.find(f => f.id === friendId) : null;
+  toast(window.osyT('Подключаюсь к {{name}}…', { name: friend?.nick || window.osyT('другу') }));
+  let link;
+  try { link = await window.osyCoop.join(window.osySocial, friendId, coopMe()); }
+  catch (error) { toast(String(error.message || error)); return; }
+  link.hostName = friend?.nick || '';
+  window.osyGame.close();
+  openTab('play');
+  $('#world').classList.add('gaming');
+  window.osyGame.open({
+    host: $('#world'), id: 'coop', view: null, biome: 'plains', skin: coopMe().skin, coop: link,
+    onClose: () => { $('#world').classList.remove('gaming'); },
+  });
+}
 $('#gameEnter').onclick = () => {
   const p = state.profiles.find(x => x.id === state.sel), look = window.osyPlayer.look();
   $('#world').classList.add('gaming');
   window.osyGame.open({
     host: $('#world'), id: p?.id || 'osy', view: p && !p.worldOff ? worldViews[p.id] || null : null, biome: window.osyScene.biomeOf(p),
-    skin: look.skin || window.osySkin.starter(state.account?.name || 'Osy'), busy: !!state.playing,
+    skin: look.skin || window.osySkin.starter(state.account?.name || 'Osy'), busy: !!state.playing, coop: coopHost(),
     // Постройки из «Моего мира» возвращаются в сохранение Minecraft.
     onFlush: cells => api.invoke('world:edit', { id: p.id, stamp: worldViews[p.id]?.stamp, cells }),
     onClose: done => {

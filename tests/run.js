@@ -1,4 +1,4 @@
-// Проверки лаунчера: npm test — всё, кроме связи двух лаунчеров; npm test -- pair — она.
+// Проверки лаунчера: npm test — всё, кроме связи двух лаунчеров; npm test -- pair и npm test -- coop — она.
 // Снимки экранов складываются в tests/out.
 const { spawn, spawnSync } = require('child_process');
 const path = require('path');
@@ -18,6 +18,12 @@ const SUITES = {
   skin: () => launcher('skin'),
   english: () => launcher('english'),
   yard: () => launcher('yard'),
+  // Совместная «Копать и строить» на двух лаунчерах: нужен интернет, около трёх минут.
+  coop: async () => {
+    fs.rmSync(path.join(__dirname, 'out', 'sync'), { recursive: true, force: true });
+    const extra = who => ({ OSY_WHO: who, OSY_PUBLIC: '1', OSY_LIMIT: '360000' });
+    return (await Promise.all([launcher('coop', extra('A')), launcher('coop', extra('B'))])).every(Boolean);
+  },
   // Два лаунчера знакомятся через настоящие реле: нужен интернет, занимает до семи минут.
   pair: async () => {
     fs.rmSync(path.join(__dirname, 'out', 'sync'), { recursive: true, force: true });
@@ -26,7 +32,7 @@ const SUITES = {
   },
 };
 (async () => {
-  const asked = process.argv.slice(2), names = asked.length ? asked : Object.keys(SUITES).filter(name => name !== 'pair'), failed = [];
+  const asked = process.argv.slice(2), names = asked.length ? asked : Object.keys(SUITES).filter(name => name !== 'pair' && name !== 'coop'), failed = [];
   for (const name of names) {
     if (!SUITES[name]) { console.log(`Нет такой проверки: ${name}. Есть: ${Object.keys(SUITES).join(', ')}`); process.exit(1); }
     console.log(`\n== ${name}`);

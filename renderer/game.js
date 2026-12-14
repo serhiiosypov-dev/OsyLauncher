@@ -146,9 +146,12 @@
 
   let game = null;
   // world — для «Моего мира»: { onFlush(cells) → Promise<{result}>, busy } — постройки уходят в настоящий мир.
-  function open({ host, id, view: slice, biome, skin, onClose, onFlush, busy }) {
+  // coop — связь из coop.js: хозяин зовёт друзей, гость играет в присланном мире хозяина.
+  function open({ host, id, view: given, biome, skin, onClose, onFlush, busy, coop }) {
     close();
-    const map = slice ? fromView(slice) : grow(id, biome);
+    const snap = coop?.role === 'guest' ? coop.snapshot : null, persist = !snap;
+    const slice = snap ? snap.slice || null : given;
+    const map = slice ? fromView(slice) : grow(snap ? snap.id : id, snap ? snap.biome : biome);
     const names = slice ? slice.names || [] : GEN_NAMES, writes = !!(slice && onFlush && names.length);
     const key = `osy.game.${id}`;
     const root = document.createElement('div');
@@ -156,7 +159,7 @@
     root.innerHTML = `<canvas class="game-canvas"></canvas>
       <div class="game-top"><p class="game-hint"></p>
         <div class="switch game-mode" role="group" aria-label="${t('Режим')}"><button data-mode="survival">${t('Выживание')}</button><button data-mode="creative">${t('Творческий')}</button></div>
-        <button class="ghost game-bag">${t('Инвентарь')}</button><button class="ghost game-exit">${t('Выйти')}</button></div>
+        ${coop?.role === 'host' ? `<div class="game-call"><button class="ghost game-invite">${t('Позвать друга')}</button><div class="game-friends" hidden></div></div>` : ''}<button class="ghost game-bag">${t('Инвентарь')}</button><button class="ghost game-exit">${t('Выйти')}</button></div>
       <p class="game-note" hidden></p>
       <div class="game-hearts" aria-live="polite"></div>
       <div class="game-bar" role="toolbar" aria-label="${t('Блоки')}"></div>
@@ -183,8 +186,19 @@
     const dropOf = tile => { const b = nameOf(tile); if (b === 'grass_block' && DIRT) return DIRT; if (b === 'stone' && COBBLE) return COBBLE; if (/leaves$/.test(b)) return 0; return tile; };
     const isWater = i => /water|kelp|seagrass/.test(nameOf(map.tile[i]));
 
+    // В гостях: правки хозяина поверх его мира, встаём рядом с ним.
+    if (snap) {
+      for (const e of snap.edits) {
+        if (!Array.isArray(e)) continue;
+        const [i, tile, kind, placed] = e;
+        if (!Number.isInteger(i) || i < 0 || i >= map.tile.length || map.fixed[i] || !Number.isInteger(tile) || tile < 0 || tile > tileCount) continue;
+        map.tile[i] = tile; map.kind[i] = kind & 3; map.placed[i] = placed ? 1 : 0; map.emit.delete(i); edits.set(i, [i, tile, kind & 3, placed ? 1 : 0]);
+      }
+      for (const g of Array.isArray(snap.glow) ? snap.glow : []) if (Array.isArray(g) && map.tile[g[0]]) map.emit.set(g[0], clamp(g[1] | 0, 0, 15));
+      if (Array.isArray(snap.at) && Number.isFinite(snap.at[0]) && Number.isFinite(snap.at[1])) { me.x = clamp(snap.at[0] + 1, 1, map.cols - 1); me.y = clamp(snap.at[1], 2, map.rows - 1); }
+    }
     // Прошлые раскопки этой сборки, пока мир в игре не менялся.
-    try {
+    if (persist) try {
       const saved = JSON.parse(localStorage.getItem(key) || 'null');
       if (saved?.base === map.base) {
         for (const e of saved.edits || []) edits.set(e[0], e);
@@ -208,6 +222,7 @@
       }
     } catch {}
     function save() {
+      if (!persist) return;
       try { localStorage.setItem(key, JSON.stringify({ base: map.base, edits: [...edits.values()], glow: [...map.emit].filter(([i]) => map.placed[i]), bag: inv.map(s => s && (s.food ? { food: s.food, n: s.n } : { block: names[s.tile - 1] ? names[s.tile - 1][0] + JSON.stringify(names[s.tile - 1][1]) : '', n: s.n, glow: s.glow })), stash, pos: [Math.round(me.x * 100) / 100, Math.round(me.y * 100) / 100], pick, mode, hp: me.hp, dirty: [...dirty] })); } catch {}
     }
 
@@ -430,6 +445,8 @@
       mobs.push(Object.assign(m, { x: c + .5, y: r, vx: 0, vy: 0, ground: false, dir: 1, step: 0, want: 0, think: 0, hurtAt: -1e9, hitAt: 0, flee: 0, stun: 0, peak: r, burn: 0 }));
     }
     function populate(now) {
+      // Вместе играют без мобов: у каждого были бы свои, и они бы не совпадали.
+      if (coop && (snap || others.size)) { if (mobs.length) mobs.length = 0; return; }
       if (now < spawnAt) return; spawnAt = now + 2500;
       for (let k = mobs.length - 1; k >= 0; k--) if (Math.abs(mobs[k].x - me.x) > 42) mobs.splice(k, 1);
       const side = Math.random() < .5 ? -1 : 1, c = Math.floor(me.x + side * (12 + Math.random() * 12));
@@ -485,6 +502,7 @@
       if (map.tile[i] === firstTile[i] && map.kind[i] === firstKind[i] && !map.placed[i]) edits.delete(i);
       else edits.set(i, [i, map.tile[i], map.kind[i], map.placed[i]]);
       if (writes) dirty.add(i);
+      if (coop && !remoteApply) coop.send({ k: 'set', i, t: map.tile[i], d: map.kind[i], p: map.placed[i], e: map.emit.get(i) || 0 });
     }
     const breakable = i => map.tile[i] && !map.fixed[i] && (mode === 'creative' || !HARD.test(nameOf(map.tile[i])));
     function breakCell(i) {
@@ -564,6 +582,73 @@
       part(40, 20, 4, 12, 0, -22, arm);
       ctx.restore();
     }
+    // ---------- вместе ----------
+    const others = new Map();   // метка игрока -> его человечек
+    let remoteApply = false, relightSoon = false, posAt = 0, sentAt = 0, lastPos = '', ended = false;
+    function onPeer(tag, info) {
+      const old = others.get(tag);
+      if (!info) { if (old) { old.label.remove(); others.delete(tag); note(t('{{name}} вышел из игры', { name: old.name })); } return; }
+      if (old) return;
+      const label = document.createElement('div'); label.className = 'game-name'; label.textContent = info.name || t('Игрок'); root.append(label);
+      const o = { name: info.name || t('Игрок'), label, img: null, x: me.x, y: me.y, tx: me.x, ty: me.y, dir: 1, w: BODY.w, h: BODY.h, step: 0, walk: false, ground: true, chop: false, held: 0, seen: false };
+      window.osySkin?.load(info.skin || window.osySkin.starter(o.name)).then(img => { o.img = img; }).catch(() => {});
+      others.set(tag, o);
+      if (snap && tag === 'h') return;
+      note(t('{{name}} зашёл в игру', { name: o.name }));
+      if (coop.role === 'host') { mobs.length = 0; sound('ok'); }
+    }
+    function onMove(tag, m) {
+      const o = others.get(tag), x = +m.x, y = +m.y; if (!o || !Number.isFinite(x) || !Number.isFinite(y)) return;
+      o.tx = clamp(x, 0, map.cols); o.ty = clamp(y, 0, map.rows + 4);
+      if (!o.seen) { o.x = o.tx; o.y = o.ty; o.seen = true; }
+      o.dir = m.dir === -1 ? -1 : 1; o.walk = !!m.w; o.ground = !!m.g; o.chop = !!m.c;
+      o.held = Number.isInteger(m.h) && m.h > 0 && m.h <= tileCount ? m.h : 0;
+    }
+    // Чужая правка блока. Хозяин проверяет её и только потом передаёт остальным.
+    function applySet(m) {
+      const i = m.i, tile = m.t, kind = m.d, placed = m.p ? 1 : 0, glow = m.e | 0;
+      if (!Number.isInteger(i) || i < 0 || i >= map.tile.length || map.fixed[i] || !Number.isInteger(tile) || tile < 0 || tile > tileCount || ![0, 1, 2, 3].includes(kind) || glow < 0 || glow > 15) return false;
+      const old = map.tile[i];
+      if (old === tile && map.kind[i] === kind && map.placed[i] === placed) return true;
+      remoteApply = true;
+      map.tile[i] = tile; map.kind[i] = kind; map.placed[i] = placed;
+      if (glow && tile) map.emit.set(i, glow); else map.emit.delete(i);
+      paintFront(i); record(i);
+      remoteApply = false;
+      const c = i % map.cols, r = (i - c) / map.cols, near = Math.hypot(c + .5 - me.x, r + .5 - me.y) < 14;
+      if (old && !tile && near) { burst(i, old); sound('crack', .4); } else if (tile && near) sound('thud', .15);
+      if (digging?.i === i) digging = null;
+      relightSoon = true;
+      return true;
+    }
+    function sendPos(now) {
+      if (!coop || now - posAt < 70) return;
+      posAt = now;
+      const p = { k: 'pos', x: Math.round(me.x * 100) / 100, y: Math.round(me.y * 100) / 100, dir: me.dir, w: Math.abs(me.vx) > .3 ? 1 : 0, g: me.ground ? 1 : 0, c: digging || me.swing > .3 ? 1 : 0, h: inv[pick]?.tile || 0 };
+      const key = JSON.stringify(p);
+      if (key === lastPos && now - sentAt < 1000) return;
+      lastPos = key; sentAt = now; coop.send(p);
+    }
+    function drawOthers(dt, now) {
+      for (const o of others.values()) {
+        if (!o.seen) continue;
+        const k = Math.min(1, dt * 12);
+        o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k;
+        if (o.walk) o.step += dt * 10;
+        const walk = o.walk && o.ground ? Math.sin(o.step) * .7 : o.ground ? 0 : .35;
+        const arm = o.chop ? -.7 - Math.abs(Math.sin(now / 70)) * .9 : walk;
+        if (!o.img) { ctx.fillStyle = '#b0553f'; ctx.fillRect(Math.round(o.x * W) - 4, Math.round(o.y * W) - 32, 8, 32); continue; }
+        figure(o.img, o, walk, arm, o.chop ? .2 : -walk, 0, '');
+        const held = tileArt(o.held);
+        if (held) { ctx.save(); ctx.translate(Math.round(o.x * W), Math.round(o.y * W)); ctx.scale(o.dir, 1); ctx.translate(0, -22); ctx.rotate(arm); ctx.drawImage(held, 0, 0, W, W, -3, 9, 6, 6); ctx.restore(); }
+      }
+    }
+    function placeNames() {
+      for (const o of others.values()) {
+        o.label.hidden = !o.seen;
+        o.label.style.transform = `translate(${Math.round((o.x * W - view.x) * view.px)}px, ${Math.round(((o.y - o.h) * W - view.y) * view.px - 6)}px) translate(-50%, -100%)`;
+      }
+    }
     const hurtFilter = when => performance.now() - when < 250 ? 'sepia(1) saturate(7) hue-rotate(-45deg) brightness(.9)' : '';
     function drawMe() {
       if (me.dead) return;
@@ -622,7 +707,8 @@
       const cw = Math.ceil(rect.width / view.px), ch = Math.ceil(rect.height / view.px);
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
       view.w = cw; view.h = ch;
-      move(dt); dig(dt); updateDrops(dt); populate(now);
+      move(dt); dig(dt); updateDrops(dt); populate(now); sendPos(now);
+      if (relightSoon) { relightSoon = false; relight(); }
       for (const m of [...mobs]) think(m, now, dt);
       // Огонь и лава жгут, если в них зайти.
       if (mode === 'survival' && !me.dead && touching(me, i => HARM.test(nameOf(map.tile[i])))) hurt(2, 0);
@@ -639,6 +725,7 @@
       ctx.save(); ctx.translate(-ox, -oy);
       ctx.drawImage(back, 0, 0); ctx.drawImage(front, 0, 0);
       for (const m of mobs) drawMob(m);
+      drawOthers(dt, now);
       drawMe();
       for (const d of drops) { const img = itemArt(d.item); if (img) ctx.drawImage(img, Math.round(d.x * W - 4), Math.round(d.y * W - 8 + Math.sin(d.age * 3) * 1.5), 8, 8); }
       for (let k = bits.length - 1; k >= 0; k--) {
@@ -655,6 +742,7 @@
         ctx.strokeRect(cell.c * W + .5, cell.r * W + .5, W - 1, W - 1);
       }
       ctx.restore();
+      if (others.size) placeNames();
       if (now - me.hurtAt < 300) { ctx.fillStyle = `rgba(200,30,30,${.25 * (1 - (now - me.hurtAt) / 300)})`; ctx.fillRect(0, 0, cw, ch); }
       raf = requestAnimationFrame(frame);
     }
@@ -793,6 +881,23 @@
     window.addEventListener('keyup', up, true);
     window.addEventListener('blur', blur);
     $('.game-exit').onclick = () => close();
+    if (coop?.role === 'host') {
+      const list = $('.game-friends');
+      $('.game-invite').onclick = () => {
+        if (!list.hidden) { list.hidden = true; return; }
+        const friends = coop.friends();
+        list.replaceChildren(...(friends.length ? friends.map(f => { const b = document.createElement('button'); b.className = 'menu-item'; b.textContent = f.nick; b.onclick = () => { list.hidden = true; coop.invite(f.id); note(t('Позвали {{name}}. Когда друг согласится, он появится здесь', { name: f.nick }), 7000); root.focus(); }; return b; }) : [Object.assign(document.createElement('p'), { textContent: t('Сейчас нет друзей в сети') })]));
+        list.hidden = false;
+      };
+    }
+    if (coop) coop.attach({
+      onPeer,
+      onMessage(from, m) { if (m.k === 'pos') { onMove(from, m); return true; } if (m.k === 'set') return applySet(m); return false; },
+      onEnd(why) { if (ended) return; ended = true; note(why === 'end' ? t('Друг закончил игру') : t('Связь с другом прервалась'), 4000); setTimeout(() => { if (game === self) close(); }, 1800); },
+      snapshot: () => ({ v: window.osyCoop.VERSION, slice: slice || null, id, biome, edits: [...edits.values()], glow: [...map.emit].filter(([i]) => map.placed[i]), at: [me.x, me.y] }),
+      where: () => ({ x: me.x, y: me.y, dir: me.dir, w: 0, g: 1 }),
+    });
+    if (snap) note(t('Вы в гостях у {{name}}. Всё, что вы строите, сохраняется у друга', { name: coop.hostName || t('друга') }), 6000);
     const timer = setInterval(() => { save(); flush(); }, 6000);
 
     for (let k = stash.length - 1; k >= 0; k--) { const tile = names.findIndex(([n, p]) => n + JSON.stringify(p) === stash[k].block) + 1; if (tile) { give({ tile, kind: tileKind[tile], glow: glowOf(tile) }, stash[k].n); stash.splice(k, 1); } }
@@ -802,9 +907,11 @@
     raf = requestAnimationFrame(frame);
     sound('open');
     if (dirty.size) flush();
-    game = {
+    const self = game = {
       id,
+      coop: () => ({ role: coop?.role || '', others: [...others.entries()].map(([tag, o]) => ({ tag, name: o.name, x: +o.tx.toFixed(2), y: +o.ty.toFixed(2), seen: o.seen })) }),
       close() {
+        coop?.leave();
         if (cursorItem) toggleBag(false);
         save(); cancelAnimationFrame(raf); clearInterval(timer); clearTimeout(noteTimer);
         window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); window.removeEventListener('blur', blur);
@@ -820,6 +927,8 @@
       hurt: n => hurt(n, 0),
       mode: setMode,
       flush: () => flush(),
+      // Для проверок: сломать блок (tile = 0) или поставить плитку tile.
+      edit: (c, r, tile) => { const i = r * map.cols + c; if (!tile) { if (map.tile[i]) breakCell(i); return; } map.tile[i] = tile; map.kind[i] = tileKind[tile] === 255 ? 1 : tileKind[tile]; map.placed[i] = 1; paintFront(i); record(i); relight(); save(); },
     };
   }
   function close() { const g = game; game = null; g?.close(); }

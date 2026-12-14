@@ -137,6 +137,12 @@ window.addEventListener('osy-social', event => {
     if (detail.ask === 'invite') fromFriend('invite', window.osyT('{{name}} зовёт в свой мир', { name: friend.nick }), '', { go: 'join:' + friend.id, action: [window.osyT('Зайти'), () => joinFriend(friend.id)] });
     else fromFriend('invite', window.osyT('{{name}} просится в ваш мир', { name: friend.nick }), window.osyT(LAN_HINT));
   }
+  if (detail.type === 'coop-invite') {
+    const friend = socialItems.find(f => f.id === detail.id); if (!friend) return;
+    if (!detail.same) return fromFriend('invite', window.osyT('{{name}} зовёт копать и строить вместе', { name: friend.nick }), window.osyT('Обновите лаунчер: у вас с другом разные версии'));
+    fromFriend('invite', window.osyT('{{name}} зовёт копать и строить вместе', { name: friend.nick }), '', { go: 'coop:' + friend.id, action: [window.osyT('Зайти'), () => joinYard(friend.id)] });
+  }
+  if (detail.type === 'coop-error') say(String(detail.error || 'Ошибка WebRTC'));
   if (detail.type === 'world-error') say(String(detail.error || 'Ошибка WebRTC'));
   if (detail.type === 'message') {
     const message = detail.message;

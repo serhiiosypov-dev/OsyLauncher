@@ -87,6 +87,7 @@ $('#bellList').addEventListener('click', e => {
   const [what, id] = go.split(':');
   if (what === 'chat' && id) openChat(id);
   else if (what === 'join' && id) joinFriend(id);
+  else if (what === 'coop' && id) joinYard(id);
   else if (what === 'update') openUpdate();
   else if (what === 'ach' && id) openAchievements(id);
   else if (what === 'friend' && id) { const friend = socialItems.find(f => f.id === id); if (friend) window.osyPlayer.open(friend); }

@@ -176,6 +176,7 @@
       lastAsk[peerId + type] = Date.now();
       return emit('world-ask', { id: peerId, ask: type });
     }
+    if (type === 'coop' || type === 'coop-invite') return window.osyCoop?.onSignal(client, peerId, type, data);
     if (type === 'toss') return emit('toss', { id: peerId, data });
     if (type === 'ach' || type === 'wave' || type === 'snowhit') return emit(type, { id: peerId, data });
     if (type !== 'rtc' || !data || !/^[\w-]{8,40}$/.test(String(data.sid))) return;
