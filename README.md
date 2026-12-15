@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/cover.png" alt="OsyLauncher — лаунчер Minecraft для Windows"></p>
 
-<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Скачать для Windows</b></a> · <a href="https://t.me/osylauncher">Канал в Telegram</a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Скачать для Windows</b></a> · <a href="https://t.me/osylauncher">Канал в Telegram</a> · <a href="#українська">Українська</a> · <a href="#english">English</a></p>
 
 > **Проект активно разрабатывается.** Интерфейс и функции могут меняться.
 
@@ -60,11 +60,65 @@ npm run dist
 
 ---
 
+## Українська
+
+<p align="center"><img src="docs/cover-uk.png" alt="OsyLauncher — лаунчер Minecraft для Windows"></p>
+
+<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Завантажити для Windows</b></a> · <a href="https://t.me/osylauncher">Канал у Telegram</a></p>
+
+> **Проєкт активно розробляється.** Інтерфейс і функції можуть змінюватися.
+
+OsyLauncher — лаунчер Minecraft для Windows: збірки, моди, скіни й гра з друзями. Це незалежний проєкт, не пов’язаний із Mojang чи Microsoft.
+
+### Можливості
+
+- Збірки Minecraft із Vanilla, Fabric, Quilt, Forge і NeoForge. Java лаунчер встановлює сам.
+- Краєвид із вашого світу: головний екран показує місце, де ви вийшли з гри.
+- «Копати й будувати»: гра просто в краєвиді, як Террарія. Виживання й творчий режим, інвентар, зомбі та свині, здоров’я й смерть. У «Моєму світі» все викопане й побудоване записується в збереження Minecraft; перед записом лаунчер копіює зачеплені файли світу в теку збірки `world-backups` (зберігаються останні десять копій). Поки Minecraft із цією збіркою запущений, світ не змінюється.
+- Готові збірки з Modrinth однією кнопкою.
+- Моди, ресурспаки й шейдери з Modrinth: пошук, оновлення, відкат версії, вимкнення без видалення.
+- Друзі без реєстрації: код із 16 знаків, чат, статуси й картка профілю. Усе передається зашифрованим.
+- Гра у світі друга однією кнопкою: лаунчер встановлює ту саму збірку й моди та одразу заходить у світ. Порти відкривати не потрібно.
+- Редактор скіна: малювання на об’ємній фігурі й на розгортці. Скін бачать друзі з OsyLauncher, ліцензія не обов’язкова.
+- Кілька акаунтів, режим «Не турбувати», список серверів із кількістю гравців.
+- Копії світів і збірок, перенесення збірки файлом, скриншоти, облік часу гри.
+- Перевірка перед запуском і розбір збоїв: лаунчер читає лог гри й показує ймовірну причину.
+- Оформлення з восьми матеріалів Minecraft. Українська, російська й англійська мови — і в лаунчері, і в установнику.
+
+### Скриншоти
+
+| Головна | Гра «Копати й будувати» |
+|---|---|
+| ![Головний екран](docs/home-uk.png) | ![Інвентар і творчий режим](docs/game-uk.png) |
+| **Друзі** | **Редактор скіна** |
+| ![Друзі](docs/friends-uk.png) | ![Редактор скіна](docs/skin-uk.png) |
+
+### Встановлення й запуск із вихідного коду
+
+Потрібні Node.js 22.12 або новіший і npm:
+
+```sh
+npm install
+npm start
+```
+
+Установник Windows збирає `npm run dist`. Перевірки: `npm test`.
+
+### Конфіденційність
+
+У лаунчера немає власного сервера, реклами, аналітики й телеметрії. Докладніше — у [політиці конфіденційності](PRIVACY.md) і в умовах в установнику.
+
+### Ліцензія та сторонні компоненти
+
+Вихідний код OsyLauncher поширюється за ліцензією [MIT](LICENSE). Бібліотеки, ресурси, ігри та сервіси третіх сторін регулюються власними ліцензіями й умовами. Minecraft є товарним знаком Mojang Studios; OsyLauncher не є офіційним продуктом Mojang чи Microsoft.
+
+---
+
 ## English
 
 <p align="center"><img src="docs/cover-en.png" alt="OsyLauncher — Minecraft launcher for Windows"></p>
 
-<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Download for Windows</b></a> · <a href="https://t.me/osylauncher">Telegram channel</a></p>
+<p align="center"><a href="https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"><b>Download for Windows</b></a> · <a href="https://t.me/osylauncher">Telegram channel</a> · <a href="#українська">Українська</a></p>
 
 > **This project is under active development.** Features and interface may change.
 
