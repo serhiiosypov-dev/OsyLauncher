@@ -979,19 +979,26 @@
     "Всё о дворе": "All about the yard",
   };
   const language = document.querySelector('#language');
-  const lang = localStorage.getItem('osy-language') === 'en' ? 'en' : 'ru';
+  // Языки: ru — исходный, en — словарь выше, uk — renderer/i18n-uk.js.
+  const LANGS = { en, uk: window.osyUk || {} };
+  const known = value => value === 'en' || value === 'uk' || value === 'ru';
+  const saved = localStorage.getItem('osy-language');
+  // Первый запуск: язык из установщика, иначе украинский для украинской Windows.
+  const offered = new URLSearchParams(location.search).get('lang');
+  const lang = known(saved) ? saved : known(offered) ? offered : /^uk\b/i.test(navigator.language) ? 'uk' : 'ru';
   const originals = new WeakMap();
   let working = false;
 
-  const currentLang = () => language?.value || 'ru';
+  const currentLang = () => language?.value || lang;
+  const dictionary = () => LANGS[currentLang()] || {};
   function translate(key, values = {}) {
-    const template = currentLang() === 'en' && en[key] || key;
+    const template = dictionary()[key] || key;
     return template.replace(/\{\{(\w+)\}\}/g, (_, name) => values[name] ?? '');
   }
   function translateTree() {
     if (working || !document.body) return;
     working = true;
-    const dict = currentLang() === 'en' ? en : {};
+    const dict = dictionary();
     document.documentElement.lang = currentLang();
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
@@ -1004,7 +1011,7 @@
       if (replacement) {
         const next = source.replace(value, replacement);
         if (node.nodeValue !== next) node.nodeValue = next;
-      } else if (currentLang() === 'ru' && node.nodeValue !== source) node.nodeValue = source;
+      } else if (node.nodeValue !== source) node.nodeValue = source;
     }
     for (const el of document.querySelectorAll('[placeholder],[title],[aria-label]')) {
       for (const attr of ['placeholder','title','aria-label']) {
@@ -1021,7 +1028,7 @@
   window.osyT = translate;
   window.osyLocale = currentLang;
   window.osyTranslateRuntime = text => {
-    if (en[text]) return translate(text);
+    if (dictionary()[text]) return translate(text);
     const patterns = [
       [/^Подготавливаю Java (\d+) внутри лаунчера…$/, 'Подготавливаю Java {{version}} внутри лаунчера…', m => ({ version: m[1] })],
       [/^Скачиваю Java (\d+)…$/, 'Скачиваю Java {{version}}…', m => ({ version: m[1] })],

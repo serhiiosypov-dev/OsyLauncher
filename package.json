@@ -1,14 +1,14 @@
 {
   "name": "osylauncher",
   "productName": "OsyLauncher",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "description": "Минималистичный лаунчер Minecraft",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node tests/run.js",
     "predist": "install-electron",
-    "dist": "electron-builder --win",
+    "dist": "npm run art && electron-builder --win",
     "art": "electron build/tools/art"
   },
   "dependencies": {
@@ -65,11 +65,8 @@
       "runAfterFinish": true,
       "installerLanguages": [
         "ru_RU",
-        "en_US",
-        "de_DE",
-        "es_ES",
-        "fr_FR",
-        "pl_PL"
+        "uk_UA",
+        "en_US"
       ],
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",

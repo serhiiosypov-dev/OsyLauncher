@@ -28,8 +28,9 @@ ipcMain.handle('social:session:set', (_, { key, value } = {}) => {
   return true;
 });
 ipcMain.handle('locale:set', (_, locale) => {
-  cfg.locale = locale === 'en' ? 'en' : 'ru';
+  cfg.locale = ['en', 'uk'].includes(locale) ? locale : 'ru';
   save();
+  rememberLanguage(cfg.locale);
   refreshTray();
   return cfg.locale;
 });
@@ -144,7 +145,7 @@ ipcMain.handle('config:set', async (_, patch) => {
   return pub();
 });
 ipcMain.handle('theme:image:pick', async () => {
-  const imageLabels = { ru: 'Изображения', en: 'Images' };
+  const imageLabels = { ru: 'Изображения', uk: 'Зображення', en: 'Images' };
   const r = await dialog.showOpenDialog(live.win, { filters: [{ name: imageLabels[cfg.locale] || imageLabels.ru, extensions: ['png', 'jpg', 'jpeg', 'webp'] }], properties: ['openFile'] });
   if (r.canceled || !r.filePaths[0]) return null;
   const ext = path.extname(r.filePaths[0]).toLowerCase();
@@ -157,8 +158,25 @@ ipcMain.handle('folder:open', () => shell.openPath(ROOT));
 ipcMain.handle('window:show', () => { if (live.win) { live.win.show(); live.win.focus(); } });
 function refreshTray() {
   if (!live.tray) return;
-  const labels = cfg.locale === 'en' ? ['Open', 'Quit'] : ['Открыть', 'Выйти'];
+  const labels = { en: ['Open', 'Quit'], uk: ['Відкрити', 'Вийти'] }[cfg.locale] || ['Открыть', 'Выйти'];
   live.tray.setContextMenu(Menu.buildFromTemplate([{ label: labels[0], click: () => { live.win.show(); live.win.focus(); } }, { type: 'separator' }, { label: labels[1], click: () => app.quit() }]));
 }
 
-module.exports = { safeExternalUrl, refreshTray };
+// Язык лаунчера помнит и Windows: по нему говорят установщик обновления и деинсталлятор.
+const LANG_IDS = { ru: 1049, uk: 1058, en: 1033 };
+const LANG_KEY = 'HKCU\\Software\\OsyLauncher';
+function rememberLanguage(locale) {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  require('child_process').execFile('reg', ['add', LANG_KEY, '/v', 'Language', '/t', 'REG_DWORD', '/d', String(LANG_IDS[locale] || 1049), '/f'], { windowsHide: true }, () => {});
+}
+// Язык, выбранный в установщике: нужен только при первом запуске.
+function installerLanguage() {
+  if (process.platform !== 'win32' || !app.isPackaged) return '';
+  try {
+    const out = require('child_process').execFileSync('reg', ['query', LANG_KEY, '/v', 'Language'], { windowsHide: true, encoding: 'utf8', timeout: 3000 });
+    const id = parseInt((out.match(/0x[0-9a-f]+/i) || [])[0], 16);
+    return Object.keys(LANG_IDS).find(k => LANG_IDS[k] === id) || '';
+  } catch { return ''; }
+}
+
+module.exports = { safeExternalUrl, refreshTray, installerLanguage };

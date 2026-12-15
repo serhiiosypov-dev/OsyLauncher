@@ -120,8 +120,8 @@ ipcMain.handle('profile:reorder', (_, { id, direction }) => {
 });
 ipcMain.handle('profile:cover:set', async (_, id) => {
   const p = prof(id); if (!p) throw new Error('Сборка не найдена');
-  const labels = { ru: 'Обложка сборки', en: 'Profile cover' };
-  const imageLabels = { ru: 'Изображения', en: 'Images' };
+  const labels = { ru: 'Обложка сборки', uk: 'Обкладинка збірки', en: 'Profile cover' };
+  const imageLabels = { ru: 'Изображения', uk: 'Зображення', en: 'Images' };
   const result = await dialog.showOpenDialog(live.win, { title: labels[cfg.locale] || labels.en, filters: [{ name: imageLabels[cfg.locale] || imageLabels.en, extensions: ['png', 'jpg', 'jpeg', 'webp'] }], properties: ['openFile'] });
   if (result.canceled || !result.filePaths[0]) return null;
   const ext = path.extname(result.filePaths[0]).toLowerCase();

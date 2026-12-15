@@ -9,9 +9,9 @@ const HOSTS = new Set(['t.me', 'github.com']);
 
 const text = (value, max) => {
   const pick = v => typeof v === 'string' ? v.trim().slice(0, max) : '';
-  if (typeof value === 'string') return { ru: pick(value), en: pick(value) };
-  const ru = pick(value?.ru), en = pick(value?.en);
-  return { ru: ru || en, en: en || ru };
+  if (typeof value === 'string') return { ru: pick(value), uk: pick(value), en: pick(value) };
+  const ru = pick(value?.ru), en = pick(value?.en), uk = pick(value?.uk);
+  return { ru: ru || en, uk: uk || ru || en, en: en || ru };
 };
 const safeUrl = value => {
   try {

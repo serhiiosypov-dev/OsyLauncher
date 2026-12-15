@@ -1,4 +1,4 @@
-﻿<!doctype html><meta charset="utf-8"><body></body>
+<!doctype html><meta charset="utf-8"><body></body>
 <script>
 // Часы пейзажа задаёт художник, а не время сборки.
 let artHour = 11; const RealDate = Date;
@@ -35,31 +35,143 @@ function grow(source, w, h) {
 }
 const logo = size => grow(tile(), size, size);
 const pause = ms => new Promise(r => setTimeout(r, ms));
+// ---------- живая картинка установщика ----------
+// Шапка окна 720×264: пейзаж, логотип и человечки. Правая половина — фильм из FRAMES кадров,
+// его играет элемент Windows «Анимация» (AVI без сжатия). Левая половина неподвижна.
+const W = 720, H = 264, FILM_X = 360, FRAMES = 24, FPS = 8;
+const TAU = Math.PI * 2;
 let posterUrl = '';
-async function poster(scale, hour, id = 'osy-12') {
+async function landscape(hour, id) {
   artHour = hour;
-  const W = 720, H = 264, host = document.createElement('div'), panel = document.createElement('div'), canvas = make(1, 1);
+  const host = document.createElement('div'), panel = document.createElement('div'), canvas = make(1, 1);
   Object.assign(host.style, { position: 'absolute', left: 0, top: 0, width: W + 'px', height: H + 'px' }); Object.assign(panel.style, { height: '1px' });
   host.append(canvas, panel); document.body.append(host);
   let ready; const done = new Promise(r => ready = r);
   const scene = osyScene.createScene(canvas, host, panel, () => ready());
   scene.show({ id, biome: 'plains', base: '#2b2d31', cover: '' });
   await done; await pause(120);
-  const w = Math.round(W * scale), h = Math.round(H * scale), c = make(w, h), x = c.getContext('2d');
-  x.fillStyle = '#2b2d31'; x.fillRect(0, 0, w, h); x.drawImage(grow(canvas, w, h), 0, 0);
-  for (const [at, name] of [[474, 'Miron'], [540, 'Dinnerbone'], [618, 'zz']]) {
-    const body = make(16, 32); await osySkin.flat(body, osySkin.starter(name));
-    const y = scene.groundAt(at); x.imageSmoothingEnabled = false;
-    if (hour > 20) { const b = body.getContext('2d'); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(20,28,60,.35)'; b.fillRect(0, 0, body.width, body.height); }
-    x.drawImage(grow(body, Math.round(39 * scale), Math.round(78 * scale)), Math.round((at - 19) * scale), Math.round((y - 78) * scale));
+  const ground = []; for (let x = 0; x < W; x++) ground[x] = scene.groundAt(x);
+  host.remove();
+  return { canvas, ground };
+}
+// Самый длинный ровный кусок земли в [from, to).
+function flats(ground, from, to) {
+  const runs = []; let a = from;
+  for (let x = from + 1; x <= to; x++) if (x === to || ground[x] !== ground[a]) { runs.push({ a, b: x, y: ground[a] }); a = x; }
+  return runs.sort((p, q) => (q.b - q.a) - (p.b - p.a));
+}
+// Человечек в пикселях скина: начало координат — между ступнями.
+function front(x, img, wave = 0) {
+  const part = (sx, sy, w, h, px, py) => { x.drawImage(img, sx, sy, w, h, px, py, w, h); };
+  part(4, 20, 4, 12, -4, -12); part(4, 36, 4, 12, -4, -12);
+  part(20, 52, 4, 12, 0, -12); part(4, 52, 4, 12, 0, -12);
+  part(20, 20, 8, 12, -4, -24); part(20, 36, 8, 12, -4, -24);
+  part(44, 20, 4, 12, -8, -24); part(44, 36, 4, 12, -8, -24);
+  x.save(); x.translate(6, -23); x.rotate(wave); part(36, 52, 4, 12, -2, -1); part(52, 52, 4, 12, -2, -1); x.restore();
+  part(8, 8, 8, 8, -4, -32); x.drawImage(img, 40, 8, 8, 8, -4.5, -32.5, 9, 9);
+}
+function side(x, img, dir, walk, arm) {
+  x.save(); x.scale(dir, 1);
+  const part = (sx, sy, w, h, px, py, ang, dark = 0) => {
+    x.save(); x.translate(px, py); if (ang) x.rotate(ang);
+    x.drawImage(img, sx, sy, w, h, -w / 2, 0, w, h); x.drawImage(img, sx, sy + 16, w, h, -w / 2, 0, w, h);
+    if (dark) { x.fillStyle = `rgba(0,0,0,${dark})`; x.fillRect(-w / 2, 0, w, h); }
+    x.restore();
+  };
+  part(0, 20, 4, 12, 0, -12, -walk, .28); part(40, 20, 4, 12, 0, -22, -arm, .28);
+  part(16, 20, 4, 12, 0, -24, 0); part(0, 20, 4, 12, 0, -12, walk);
+  x.drawImage(img, 0, 8, 8, 8, -4, -32, 8, 8); x.drawImage(img, 32, 8, 8, 8, -4.5, -32.5, 9, 9);
+  part(40, 20, 4, 12, 0, -22, arm);
+  x.restore();
+}
+const U = 39 / 16; // пиксель скина в точках шапки
+function person(x, s, at, feet, draw) { x.save(); x.translate(at * s, feet * s); x.scale(U * s, U * s); draw(); x.restore(); }
+function glow(x, s, px, py, r, color, alpha) {
+  const g = x.createRadialGradient(px * s, py * s, 0, px * s, py * s, r * s); g.addColorStop(0, color.replace('A', alpha)); g.addColorStop(1, color.replace('A', 0));
+  x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect((px - r) * s, (py - r) * s, r * 2 * s, r * 2 * s); x.restore();
+}
+function sky(base, s, px, py) { const d = base.getContext('2d').getImageData(Math.round(px * s), Math.round(py * s), 1, 1).data; return d[2] > d[0] + 12 && d[2] >= d[1]; }
+let rng = 1; const rnd = () => (rng = rng * 16807 % 2147483647) / 2147483647;
+
+async function film(scale, kind, out, save) {
+  const night = kind === 'remove', { canvas, ground } = await landscape(night ? 22 : 11, 'osy-12');
+  const w = Math.round(W * scale), h = Math.round(H * scale), s = w / W;
+  const base = make(w, h), b = base.getContext('2d');
+  b.fillStyle = '#2b2d31'; b.fillRect(0, 0, w, h); b.drawImage(grow(canvas, w, h), 0, 0);
+  b.drawImage(logo(Math.round(64 * s)), Math.round(32 * s), Math.round(28 * s));
+  b.font = `600 ${38 * s}px Bahnschrift`; b.textBaseline = 'middle';
+  b.fillStyle = 'rgba(0,0,0,.35)'; b.fillText('OsyLauncher', 112 * s, 64.5 * s); b.fillStyle = '#fff'; b.fillText('OsyLauncher', 112 * s, 62 * s);
+
+  const skins = {}; for (const name of ['Miron', 'Dinnerbone', 'zz']) skins[name] = await osySkin.load(osySkin.starter(name));
+  const runs = flats(ground, 400, 712);
+  const walkRun = runs[0], rest = runs.slice(1).filter(r => r.b - r.a >= 26);
+  const spot = (i, fallback) => { const r = rest[i]; return r ? { x: (r.a + r.b) / 2, y: r.y } : fallback; };
+  // Ночью у левого края дорожки горит костёр, человечек подходит к нему и разворачивается.
+  const walkA = walkRun.a + (night ? 34 : 16), walkB = Math.max(walkA, walkRun.b - 16);
+  const waver = spot(0, { x: walkB, y: walkRun.y }), hopper = spot(1, { x: walkA, y: walkRun.y });
+  rng = night ? 99 : 7;
+  const stars = []; for (let tries = 0; stars.length < 26 && tries < 4000; tries++) { const px = FILM_X + 8 + rnd() * (W - FILM_X - 16), py = 6 + rnd() * 90; if (py < ground[Math.round(px)] - 70 && sky(base, s, px, py)) stars.push({ px, py, ph: rnd() * TAU, k: 1 + Math.floor(rnd() * 2) }); }
+  const birds = [0, 1, 2].map(i => ({ y: 26 + i * 15 + rnd() * 8, ph: i / 3 + rnd() * .1, size: 1 + (i === 1) }));
+  const flies = [...Array(7)].map(() => ({ cx: FILM_X + 40 + rnd() * (W - FILM_X - 80), cy: 40 + rnd() * 120, rx: 10 + rnd() * 24, ry: 6 + rnd() * 14, k: 1 + Math.floor(rnd() * 2), ph: rnd() * TAU }));
+  const fire = night ? { x: walkRun.a + 12, y: walkRun.y } : null;
+  const wings = [...Array(2)].map((_, i) => ({ cx: FILM_X + 60 + i * 150 + rnd() * 40, cy: 0, ph: rnd() * TAU, color: i ? '#f6e27a' : '#ffffff' }));
+  wings.forEach(m => { m.cy = ground[Math.round(m.cx)] - 18; });
+
+  const frame = make(w, h), x = frame.getContext('2d'), frames = [];
+  const fw = w - Math.round(FILM_X * s);
+  for (let f = 0; f < FRAMES; f++) {
+    const t = f / FRAMES;
+    x.imageSmoothingEnabled = false; x.drawImage(base, 0, 0);
+    if (night) for (const st of stars) {
+      const a = Math.max(0, Math.sin(st.ph + TAU * st.k * t)); if (a < .15) continue;
+      x.fillStyle = `rgba(255,250,220,${.35 + .65 * a * a})`; const p = Math.max(1, Math.round(s)), cx = Math.round(st.px * s), cy = Math.round(st.py * s);
+      x.fillRect(cx, cy, p, p); if (a > .8) { x.fillRect(cx - p, cy, p, p); x.fillRect(cx + p, cy, p, p); x.fillRect(cx, cy - p, p, p); x.fillRect(cx, cy + p, p, p); }
+    } else for (const bd of birds) {
+      const u = (t + bd.ph) % 1, px = W + 20 - u * (W - FILM_X + 60), py = bd.y + Math.sin(u * TAU * 2) * 3, up = Math.floor(f / 2 + bd.ph * 10) % 2;
+      const p = s * 1.6 * bd.size; x.fillStyle = '#2f3a44';
+      x.fillRect(px * s - 2 * p, py * s - (up ? p : 0), p, p); x.fillRect(px * s - p, py * s, p, p); x.fillRect(px * s, py * s - p * .2, p, p); x.fillRect(px * s + p, py * s, p, p); x.fillRect(px * s + 2 * p, py * s - (up ? p : 0), p, p);
+    }
+    if (!night) for (const m of wings) {
+      const px = m.cx + Math.sin(TAU * t + m.ph) * 14, py = m.cy + Math.sin(TAU * 2 * t + m.ph) * 5, open = f % 2, p = s * 1.4;
+      x.fillStyle = m.color; x.fillRect(px * s - (open ? 2 : 1) * p, py * s, p, p); x.fillRect(px * s + (open ? 1 : 0) * p, py * s, p, p); x.fillStyle = '#3a2b20'; x.fillRect(px * s - p * .25, py * s, p * .5, p);
+    }
+    if (fire) {
+      const fx = fire.x * s, fy = fire.y * s, p = s * 3; rng = 1234 + f * 31;
+      x.fillStyle = '#5b3a1e'; x.fillRect(fx - 5 * p, fy - p, 10 * p, p); x.fillStyle = '#7a5130'; x.fillRect(fx - 4 * p, fy - 2 * p, 8 * p, p);
+      for (let c = -3; c < 3; c++) { const tall = 2 + Math.floor(rnd() * 4) + (c === -1 || c === 0 ? 2 : 0); for (let r = 0; r < tall; r++) { x.fillStyle = r < 1 ? '#ffe27a' : r < tall - 2 ? '#ff9a2e' : '#e0461f'; x.fillRect(fx + c * p, fy - (3 + r) * p, p, p); } }
+      if (f % 3 === 0) { x.fillStyle = '#ffd36a'; x.fillRect(fx + (rnd() * 6 - 3) * p, fy - (9 + rnd() * 4) * p, p * .7, p * .7); }
+    }
+    x.imageSmoothingEnabled = false; if (night) x.filter = 'brightness(.62) saturate(.75)';
+    // ходит туда-сюда
+    const go = t < .5 ? t * 2 : 2 - t * 2, dir = t < .5 ? 1 : -1, wx = walkA + (walkB - walkA) * go, step = Math.sin(t * TAU * 4) * .7;
+    person(x, s, wx, walkRun.y, () => side(x, skins.Miron, dir, step, -step * .8));
+    // машет рукой
+    person(x, s, waver.x, waver.y, () => front(x, skins.Dinnerbone, -2.55 + Math.sin(t * TAU * (night ? 2 : 3)) * .38));
+    // подпрыгивает
+    const hop = Math.max(0, Math.sin(t * TAU * 2)) ** 2 * (night ? 0 : 7);
+    person(x, s, hopper.x, hopper.y - hop, () => front(x, skins.zz, 0));
+    x.filter = 'none';
+    if (fire) { const flick = .42 + .12 * Math.sin(f * 2.1) + .06 * Math.sin(f * 5.3); glow(x, s, fire.x, fire.y - 10, 78, 'rgba(255,150,60,A)', flick * .55); glow(x, s, fire.x, fire.y - 8, 26, 'rgba(255,200,110,A)', flick); }
+    if (night) for (const fl of flies) { const px = fl.cx + Math.sin(TAU * fl.k * t + fl.ph) * fl.rx, py = fl.cy + Math.sin(TAU * t + fl.ph * 2) * fl.ry, on = .5 + .5 * Math.sin(TAU * 2 * t + fl.ph); glow(x, s, px, py, 7, 'rgba(210,255,120,A)', .55 * on); x.fillStyle = `rgba(240,255,170,${.5 + .5 * on})`; x.fillRect(px * s, py * s, Math.max(1, s), Math.max(1, s)); }
+    const data = x.getImageData(0, 0, w, h).data;
+    if (f === 0) { save.bmp(data, w, h); posterUrl = frame.toDataURL(); }
+    const crop = x.getImageData(w - fw, 0, fw, h).data; frames.push(dib(crop, fw, h, 24));
   }
-  x.drawImage(logo(Math.round(64 * scale)), Math.round(32 * scale), Math.round(28 * scale));
-  x.font = `600 ${38 * scale}px Bahnschrift`; x.textBaseline = 'middle';
-  x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText('OsyLauncher', 112 * scale, 64.5 * scale);
-  x.fillStyle = '#fff'; x.fillText('OsyLauncher', 112 * scale, 62 * scale);
-  host.remove(); posterUrl = c.toDataURL();
-  const raw = x.getImageData(0, 0, w, h).data; let s = ''; for (let i = 0; i < raw.length; i += 32768) s += String.fromCharCode(...raw.subarray(i, i + 32768));
-  return { w, h, data: btoa(s) };
+  save.avi(avi(frames, fw, h, FPS, 24), fw, h, Math.round(FILM_X * s));
+}// Пишет картинку-заглушку BMP и фильм AVI для масштаба scale (100 = 100 %).
+const fs = require('fs'), path = require('path'), { avi, dib } = require(path.join(__dirname, 'avi.js'));
+async function makeFilm(scale, kind, out) {
+  const name = `${kind}-${scale}`;
+  await film(scale / 100, kind, out, {
+    bmp(rgba, w, h) {
+      const row = Math.ceil(w * 3 / 4) * 4, bmp = Buffer.alloc(54 + row * h);
+      bmp.write('BM'); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14); bmp.writeInt32LE(w, 18); bmp.writeInt32LE(h, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28); bmp.writeUInt32LE(row * h, 34);
+      dib(rgba, w, h, 24).copy(bmp, 54);
+      fs.writeFileSync(path.join(out, name + '.bmp'), bmp);
+    },
+    avi(buffer) { fs.writeFileSync(path.join(out, name + '.avi'), buffer); },
+  });
+  return posterUrl;
 }
 function sheet() { const c = make(560, 280), x = c.getContext('2d'); x.fillStyle = '#202225'; x.fillRect(0, 0, 560, 280); let at = 10; for (const s of [256, 64, 48, 32, 24, 16]) { x.drawImage(logo(s), at, 12); at += s + 14; } return c; }
 </script>

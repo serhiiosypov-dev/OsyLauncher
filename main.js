@@ -3,7 +3,7 @@ const { app, BrowserWindow, shell, Tray, nativeImage, safeStorage } = require('e
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { live, gotLock, cfg, save } = require('./main/core');
-const { safeExternalUrl, refreshTray } = require('./main/system');
+const { safeExternalUrl, refreshTray, installerLanguage } = require('./main/system');
 require('./main/net');
 require('./main/java');
 require('./main/minecraft');
@@ -52,12 +52,13 @@ app.whenReady().then(() => {
     return { action: 'deny' };
   });
   live.win.webContents.on('will-navigate', (event, url) => {
-    if (url === appUrl) return;
+    if (url.split('?')[0] === appUrl) return;
     event.preventDefault();
     if (safeExternalUrl(url)) shell.openExternal(url);
   });
   live.win.webContents.on('will-attach-webview', event => event.preventDefault());
-  live.win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  const lang = installerLanguage();
+  live.win.loadFile(path.join(__dirname, 'renderer', 'index.html'), lang ? { query: { lang } } : undefined);
   live.win.once('ready-to-show', () => {
     live.win.show();
     live.win.webContents.executeJavaScript('window.osyStartSplash?.()').catch(() => {});

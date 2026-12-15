@@ -7,3 +7,5 @@ OsyLauncher-Tauri-Rust-Installer/
 tauri-rust/src-tauri/target/
 tauri-rust/dist/
 *.log
+# фильмы шапки установщика рисует npm run art перед каждой сборкой
+build/installer/*.avi

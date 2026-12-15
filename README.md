@@ -21,7 +21,7 @@ OsyLauncher — лаунчер Minecraft для Windows: сборки, моды,
 - Несколько аккаунтов, режим «Не беспокоить», список серверов с числом игроков.
 - Копии миров и сборок, перенос сборки файлом, скриншоты, учёт времени игры.
 - Проверка перед запуском и разбор сбоев: лаунчер читает лог игры и показывает вероятную причину.
-- Оформление из восьми материалов Minecraft, русский и английский языки.
+- Оформление из восьми материалов Minecraft. Русский, украинский и английский языки — и в лаунчере, и в установщике.
 
 ## Скриншоты
 
@@ -83,7 +83,7 @@ OsyLauncher is a Minecraft launcher for Windows: profiles, mods, skins, and play
 - Several accounts, a Do not disturb mode, and a server list with player counts.
 - World and profile backups, profile export, screenshots, playtime.
 - A pre-launch check and a crash helper that reads the game log and suggests the likely cause.
-- Eight themes made of Minecraft materials; Russian and English interface.
+- Eight themes made of Minecraft materials. Russian, Ukrainian, and English, in the launcher and in the installer.
 
 ### Screenshots
 

@@ -129,7 +129,7 @@ ipcMain.handle('backup:create', (_, id) => {
   const idCreated = createProfileBackup(p);
   return { id: idCreated, name: p.name };
 });
-const archiveLabel = locale => ({ ru: 'Профиль OsyLauncher', en: 'OsyLauncher profile' }[locale] || 'OsyLauncher profile');
+const archiveLabel = locale => ({ ru: 'Профиль OsyLauncher', uk: 'Профіль OsyLauncher', en: 'OsyLauncher profile' }[locale] || 'OsyLauncher profile');
 function safeProfileMeta(value) {
   const profile = value && value.profile;
   if (!value || value.format !== 'osy-profile' || value.schema !== 1 || !profile) throw new Error('Архив не является профилем OsyLauncher');
@@ -203,7 +203,7 @@ ipcMain.handle('profile:export', async (_, id) => {
 });
 ipcMain.handle('profile:import', async () => {
   if (gameProcesses.size) throw new Error('Сначала закройте Minecraft');
-  const labels = { ru: 'Профиль OsyLauncher', en: 'OsyLauncher profile' };
+  const labels = { ru: 'Профиль OsyLauncher', uk: 'Профіль OsyLauncher', en: 'OsyLauncher profile' };
   const selected = await dialog.showOpenDialog(live.win, { title: labels[cfg.locale] || labels.en, filters: [{ name: 'OsyLauncher profile', extensions: ['zip', 'mrpack'] }], properties: ['openFile'] });
   if (selected.canceled || !selected.filePaths[0]) return null;
   const zipPath = selected.filePaths[0];

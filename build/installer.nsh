@@ -1,10 +1,13 @@
-﻿; Установщик OsyLauncher: тот же пейзаж, цвета и плоские кнопки, что и в лаунчере.
-; Картинки рисует build\tools\art. Размеры ниже заданы для масштаба 100 %.
+; Установщик OsyLauncher: тот же пейзаж, цвета и плоские кнопки, что и в лаунчере.
+; Картинки и фильмы шапки рисует build\tools\art. Размеры ниже заданы для масштаба 100 %.
+; Языки: русский, украинский, английский. Язык можно сменить прямо на первом экране,
+; поэтому тексты страниц лежат в переменных, а не в LangString (те выбираются один раз при запуске).
 
 ManifestDPIAware true
 
 !define /ifndef OSY_DATA ".osylauncher"   ; миры, сборки, настройки
 !define /ifndef OSY_PROFILE "osylauncher" ; данные окна (userData)
+!define OSY_KEY "Software\OsyLauncher"    ; здесь Windows помнит язык лаунчера
 
 !define OSY_BASE "2b2d31"
 !define OSY_TEXT "eceae4"
@@ -16,6 +19,9 @@ ManifestDPIAware true
 !define OSY_RED_EDGE "7c2a1d"
 !define OSY_GREY "44464c"
 !define OSY_GREY_EDGE "33353a"
+!define OSY_RU 1049
+!define OSY_UK 1058
+!define OSY_EN 1033
 
 Var osyScale
 Var osyDlg
@@ -25,14 +31,51 @@ Var osyBody
 Var osySmall
 Var osyCheck
 Var osyNote
+Var osyLang
+Var osyWork
+Var osyWait
+Var osyClose
 !ifdef BUILD_UNINSTALLER
   Var osyWipe
+  Var osyUnTitle
+  Var osyUnWipe
+  Var osyUnKeep
+  Var osyUnCheck
+  Var osyUnBtn
+  Var osyUnCancel
+  Var osyUnDone
+  Var osyUnGone
+  Var osyUnKept
+  Var osyUnBusy
   !define OSY_UN "un."
   !define MUI_CUSTOMFUNCTION_UNGUIINIT un.osyGuiInit
 !else
   Var osyPath
   Var osyDesktop
   Var osyRun
+  Var osyTitle
+  Var osyText
+  Var osyBtnLabel
+  Var osyChangeLink
+  Var osyAcceptLink
+  Var osyChipRu
+  Var osyChipUk
+  Var osyChipEn
+  Var osyTerms
+  Var osyInstall
+  Var osyUpdate
+  Var osyNewText
+  Var osyOldText
+  Var osyFolder
+  Var osyChange
+  Var osyDesk
+  Var osyBtn
+  Var osyBtnUp
+  Var osyAccept
+  Var osyDone
+  Var osyDoneText
+  Var osyPlayBtn
+  Var osyTg
   !define OSY_UN ""
   !define MUI_CUSTOMFUNCTION_GUIINIT osyGuiInit
 !endif
@@ -58,7 +101,7 @@ Var osyNote
 !macroend
 !define OsyLabel "!insertmacro osyLabel"
 
-; Плоская кнопка с тёмной нижней гранью, как в лаунчере.
+; Плоская кнопка с тёмной нижней гранью, как в лаунчере. Надпись — в $R0.
 !macro osyButton X Y W H TEXT FONT COLOR BACK EDGE CLICK
   ${Px} $R1 ${X}
   ${Px} $R2 ${Y}
@@ -72,9 +115,11 @@ Var osyNote
   SendMessage $R0 ${WM_SETFONT} ${FONT} 1
   SetCtlColors $R0 "${COLOR}" "${BACK}"
   ${NSD_OnClick} $R0 ${CLICK}
+  Push $R0
   ${NSD_CreateLabel} $R1 $R6 $R3 $R5 ""
   Pop $R0
   SetCtlColors $R0 "" "${EDGE}"
+  Pop $R0
 !macroend
 !define OsyButton "!insertmacro osyButton"
 
@@ -83,58 +128,35 @@ Var osyNote
   ShowWindow $R0 ${SW_HIDE}
 !macroend
 
-!macro osyLang LANG TERMS INSTALL UPDATE NEWTEXT OLDTEXT FOLDER CHANGE DESKTOP BTN BTNUP ACCEPT WORK WAIT DONE DONETEXT PLAY CLOSE
-  LangString osyTerms ${LANG} "${TERMS}"
-  LangString osyInstall ${LANG} "${INSTALL}"
-  LangString osyUpdate ${LANG} "${UPDATE}"
-  LangString osyNewText ${LANG} "${NEWTEXT}"
-  LangString osyOldText ${LANG} "${OLDTEXT}"
-  LangString osyFolder ${LANG} "${FOLDER}"
-  LangString osyChange ${LANG} "${CHANGE}"
-  LangString osyDesk ${LANG} "${DESKTOP}"
-  LangString osyBtn ${LANG} "${BTN}"
-  LangString osyBtnUp ${LANG} "${BTNUP}"
-  LangString osyAccept ${LANG} "${ACCEPT}"
-  LangString osyWork ${LANG} "${WORK}"
-  LangString osyWait ${LANG} "${WAIT}"
-  LangString osyDone ${LANG} "${DONE}"
-  LangString osyDoneText ${LANG} "${DONETEXT}"
-  LangString osyPlayBtn ${LANG} "${PLAY}"
-  LangString osyClose ${LANG} "${CLOSE}"
+; Картинка-заглушка и фильм шапки под масштаб экрана.
+!macro osyFile NAME SCALE
+  File "/oname=$PLUGINSDIR\osy-art.bmp" "${BUILD_RESOURCES_DIR}\installer\${NAME}-${SCALE}.bmp"
+  File "/oname=$PLUGINSDIR\osy-film.avi" "${BUILD_RESOURCES_DIR}\installer\${NAME}-${SCALE}.avi"
 !macroend
-!macro osyUnLang LANG TITLE WIPE KEEP CHECK BTN CANCEL WORK WAIT DONE GONE KEPT BUSY CLOSE
-  LangString osyUnTitle ${LANG} "${TITLE}"
-  LangString osyUnWipe ${LANG} "${WIPE}"
-  LangString osyUnKeep ${LANG} "${KEEP}"
-  LangString osyUnCheck ${LANG} "${CHECK}"
-  LangString osyUnBtn ${LANG} "${BTN}"
-  LangString osyUnCancel ${LANG} "${CANCEL}"
-  LangString osyWork ${LANG} "${WORK}"
-  LangString osyWait ${LANG} "${WAIT}"
-  LangString osyUnDone ${LANG} "${DONE}"
-  LangString osyUnGone ${LANG} "${GONE}"
-  LangString osyUnKept ${LANG} "${KEPT}"
-  LangString osyUnBusy ${LANG} "${BUSY}"
-  LangString osyClose ${LANG} "${CLOSE}"
-!macroend
-
 !macro osyArt NAME
   ${if} $osyScale >= 200
     StrCpy $osyScale 200
-    File "/oname=$PLUGINSDIR\osy-art.bmp" "${BUILD_RESOURCES_DIR}\installer\${NAME}-200.bmp"
+    !insertmacro osyFile ${NAME} 200
   ${elseif} $osyScale >= 150
     StrCpy $osyScale 150
-    File "/oname=$PLUGINSDIR\osy-art.bmp" "${BUILD_RESOURCES_DIR}\installer\${NAME}-150.bmp"
+    !insertmacro osyFile ${NAME} 150
   ${elseif} $osyScale >= 125
     StrCpy $osyScale 125
-    File "/oname=$PLUGINSDIR\osy-art.bmp" "${BUILD_RESOURCES_DIR}\installer\${NAME}-125.bmp"
+    !insertmacro osyFile ${NAME} 125
   ${else}
     StrCpy $osyScale 100
-    File "/oname=$PLUGINSDIR\osy-art.bmp" "${BUILD_RESOURCES_DIR}\installer\${NAME}-100.bmp"
+    !insertmacro osyFile ${NAME} 100
   ${endif}
 !macroend
 
 ; ---------- страницы ----------
+!macro customInit
+  Call osyPickLanguage
+!macroend
+!macro customUnInit
+  Call un.osyPickLanguage
+!macroend
+
 !ifndef BUILD_UNINSTALLER
   ; Выбор «для всех / для меня» не показываем: лаунчер ставится для текущего пользователя.
   !macro customInstallMode
@@ -157,6 +179,8 @@ Var osyNote
       WinShell::UninstShortcut "$newDesktopLink"
       Delete "$newDesktopLink"
     ${endif}
+    ; лаунчер при первом запуске заговорит на языке установщика
+    WriteRegDWORD HKCU "${OSY_KEY}" "Language" $osyLang
     SetAutoClose true
   !macroend
 !else
@@ -174,6 +198,7 @@ Var osyNote
       DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${PRODUCT_NAME}"
       ${if} $osyWipe == "1"
         Call un.osyWipeData
+        DeleteRegKey HKCU "${OSY_KEY}"
       ${endif}
     ${endif}
     SetAutoClose true
@@ -184,6 +209,27 @@ Var osyNote
 !macro customHeader
   Caption "${PRODUCT_NAME}"
   UninstallCaption "${PRODUCT_NAME}"
+
+  ; Язык: тот, на котором говорит лаунчер, иначе язык Windows, иначе английский.
+  Function ${OSY_UN}osyPickLanguage
+    ReadRegDWORD $0 HKCU "${OSY_KEY}" "Language"
+    ${if} $0 != ${OSY_RU}
+    ${andIf} $0 != ${OSY_UK}
+    ${andIf} $0 != ${OSY_EN}
+      System::Call 'kernel32::GetUserDefaultUILanguage() i.r0'
+      IntOp $0 $0 & 0x3FF
+      ${if} $0 == 25 ; LANG_RUSSIAN
+        StrCpy $0 ${OSY_RU}
+      ${elseif} $0 == 34 ; LANG_UKRAINIAN
+        StrCpy $0 ${OSY_UK}
+      ${else}
+        StrCpy $0 ${OSY_EN}
+      ${endif}
+    ${endif}
+    StrCpy $LANGUAGE $0
+    StrCpy $osyLang $0
+    Call ${OSY_UN}osyTexts
+  FunctionEnd
 
   Function ${OSY_UN}osyGuiInit
     InitPluginsDir
@@ -242,9 +288,18 @@ Var osyNote
     ; пейзаж сверху, содержимое страниц под ним
     ${Px} $5 264
     ${Px} $6 216
-    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "", i 0x5000000E, i 0, i 0, i r7, i r5, p $HWNDPARENT, p 1300, p 0, p 0) p.r1'
+    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "", i 0x5400000E, i 0, i 0, i r7, i r5, p $HWNDPARENT, p 1300, p 0, p 0) p.r1'
     System::Call 'user32::LoadImage(p 0, w "$PLUGINSDIR\osy-art.bmp", i 0, i 0, i 0, i 0x10) p.r2'
     SendMessage $1 0x172 0 $2
+    ; правая половина шапки живёт: Windows сам крутит фильм, пока окно открыто
+    System::Call '*(i 8, i 0x80)p.r9'
+    System::Call 'comctl32::InitCommonControlsEx(p r9)'
+    System::Free $9
+    ${Px} $1 360
+    IntOp $2 $7 - $1
+    System::Call 'user32::CreateWindowEx(i 0, w "SysAnimate32", w "", i 0x5400000C, i r1, i 0, i r2, i r5, p $HWNDPARENT, p 1303, p 0, p 0) p.r3'
+    System::Call 'user32::SetWindowPos(p r3, p 0, i 0, i 0, i 0, i 0, i 0x13)' ; поверх картинки
+    SendMessage $3 0x467 0 "STR:$PLUGINSDIR\osy-film.avi"
     GetDlgItem $1 $HWNDPARENT 1018
     System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i r5, i r7, i r6, i 0x14)'
 
@@ -292,12 +347,12 @@ Var osyNote
     ${Px} $2 18
     ${Px} $3 656
     ${Px} $4 38
-    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "$(osyWork)", i 0x50000000, i r1, i r2, i r3, i r4, p $osyDlg, p 1301, p 0, p 0) p.r0'
+    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "$osyWork", i 0x50000000, i r1, i r2, i r3, i r4, p $osyDlg, p 1301, p 0, p 0) p.r0'
     SendMessage $0 ${WM_SETFONT} $osyHead 1
     SetCtlColors $0 "${OSY_TEXT}" "${OSY_BASE}"
     ${Px} $2 58
     ${Px} $4 24
-    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "$(osyWait)", i 0x50000000, i r1, i r2, i r3, i r4, p $osyDlg, p 1302, p 0, p 0) p.r0'
+    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "$osyWait", i 0x50000000, i r1, i r2, i r3, i r4, p $osyDlg, p 1302, p 0, p 0) p.r0'
     SendMessage $0 ${WM_SETFONT} $osyBody 1
     SetCtlColors $0 "${OSY_MUTED}" "${OSY_BASE}"
 
@@ -315,49 +370,171 @@ Var osyNote
   FunctionEnd
 
   !ifndef BUILD_UNINSTALLER
+    ; Тексты установщика на выбранном языке.
+    Function osyTexts
+      ${if} $osyLang == ${OSY_UK}
+        StrCpy $osyTerms "uk"
+        StrCpy $osyInstall "Встановити лаунчер"
+        StrCpy $osyUpdate "Оновити лаунчер"
+        StrCpy $osyNewText "Лаунчер встановиться за хвилину. Сам Minecraft завантажиться під час першого запуску."
+        StrCpy $osyOldText "Світи, збірки, скіни й налаштування залишаться на місці."
+        StrCpy $osyFolder "Тека для лаунчера"
+        StrCpy $osyChange "Вибрати іншу теку"
+        StrCpy $osyDesk "Ярлик на робочому столі"
+        StrCpy $osyBtn "Встановити"
+        StrCpy $osyBtnUp "Оновити"
+        StrCpy $osyAccept "Натискаючи кнопку, ви приймаєте умови. Прочитати"
+        StrCpy $osyWork "Встановлюю"
+        StrCpy $osyWait "Зазвичай це займає менше хвилини."
+        StrCpy $osyDone "Усе готово"
+        StrCpy $osyDoneText "Лаунчер встановлено. Створіть збірку й заходьте у світ."
+        StrCpy $osyPlayBtn "Грати"
+        StrCpy $osyClose "Закрити"
+        StrCpy $osyTg "Новини та зворотний зв’язок: t.me/osylauncher"
+      ${elseif} $osyLang == ${OSY_EN}
+        StrCpy $osyTerms "en"
+        StrCpy $osyInstall "Install the launcher"
+        StrCpy $osyUpdate "Update the launcher"
+        StrCpy $osyNewText "It takes about a minute. Minecraft itself downloads on first launch."
+        StrCpy $osyOldText "Your worlds, builds, skins and settings stay in place."
+        StrCpy $osyFolder "Launcher folder"
+        StrCpy $osyChange "Choose another folder"
+        StrCpy $osyDesk "Desktop shortcut"
+        StrCpy $osyBtn "Install"
+        StrCpy $osyBtnUp "Update"
+        StrCpy $osyAccept "By continuing you accept the terms. Read them"
+        StrCpy $osyWork "Installing"
+        StrCpy $osyWait "This usually takes less than a minute."
+        StrCpy $osyDone "All set"
+        StrCpy $osyDoneText "The launcher is installed. Create a build and jump in."
+        StrCpy $osyPlayBtn "Play"
+        StrCpy $osyClose "Close"
+        StrCpy $osyTg "News and feedback: t.me/osylauncher"
+      ${else}
+        StrCpy $osyTerms "ru"
+        StrCpy $osyInstall "Установить лаунчер"
+        StrCpy $osyUpdate "Обновить лаунчер"
+        StrCpy $osyNewText "Лаунчер встанет за минуту. Сам Minecraft скачается при первом запуске."
+        StrCpy $osyOldText "Миры, сборки, скины и настройки останутся на месте."
+        StrCpy $osyFolder "Папка для лаунчера"
+        StrCpy $osyChange "Выбрать другую папку"
+        StrCpy $osyDesk "Ярлык на рабочем столе"
+        StrCpy $osyBtn "Установить"
+        StrCpy $osyBtnUp "Обновить"
+        StrCpy $osyAccept "Нажимая кнопку, вы принимаете условия. Прочитать"
+        StrCpy $osyWork "Устанавливаю"
+        StrCpy $osyWait "Обычно это занимает меньше минуты."
+        StrCpy $osyDone "Всё готово"
+        StrCpy $osyDoneText "Лаунчер установлен. Создайте сборку и заходите в мир."
+        StrCpy $osyPlayBtn "Играть"
+        StrCpy $osyClose "Закрыть"
+        StrCpy $osyTg "Новости и обратная связь: t.me/osylauncher"
+      ${endif}
+    FunctionEnd
+
     Function osyStart
       ${if} ${isUpdated}
         Abort
       ${endif}
       Call osyPage
       StrCpy $osyDesktop "1"
-      ${if} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-        ${OsyLabel} 32 14 400 38 "$(osyUpdate)" $osyHead ${OSY_TEXT}
-        Pop $0
-        ${OsyLabel} 32 54 400 42 "$(osyOldText)" $osyBody ${OSY_MUTED}
-        Pop $0
-        ${OsyButton} 472 18 216 54 "$(osyBtnUp)" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} osyNext
-      ${else}
-        ${OsyLabel} 32 14 400 38 "$(osyInstall)" $osyHead ${OSY_TEXT}
-        Pop $0
-        ${OsyLabel} 32 54 400 42 "$(osyNewText)" $osyBody ${OSY_MUTED}
-        Pop $0
-        ${OsyButton} 472 18 216 54 "$(osyBtn)" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} osyNext
-      ${endif}
+      ${OsyLabel} 32 14 400 38 "" $osyHead ${OSY_TEXT}
+      Pop $osyTitle
+      ${OsyLabel} 32 54 400 42 "" $osyBody ${OSY_MUTED}
+      Pop $osyText
+      ${OsyButton} 472 18 216 54 "" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} osyNext
+      StrCpy $osyBtnLabel $R0
 
       ${OsyLabel} 32 108 400 20 "" $osySmall ${OSY_TEXT}
       Pop $osyPath
       ${NSD_AddStyle} $osyPath 0x8000 ; SS_PATHELLIPSIS
       SendMessage $osyPath ${WM_SETTEXT} 0 "STR:$INSTDIR"
-      ${OsyLabel} 32 129 160 20 "$(osyChange)" $osySmall ${OSY_GREEN}
-      Pop $0
-      ${NSD_OnClick} $0 osyBrowse
+      ${OsyLabel} 32 129 200 20 "" $osySmall ${OSY_GREEN}
+      Pop $osyChangeLink
+      ${NSD_AddStyle} $osyChangeLink 0x100 ; SS_NOTIFY
+      ${NSD_OnClick} $osyChangeLink osyBrowse
 
       Call osyCheckbox
       ${NSD_OnClick} $osyCheck osyToggle
       ${NSD_OnClick} $osyNote osyToggle
-      SendMessage $osyNote ${WM_SETTEXT} 0 "STR:$(osyDesk)"
 
-      ${OsyLabel} 472 90 216 40 "$(osyAccept)" $osySmall ${OSY_MUTED}
+      ${OsyLabel} 472 84 216 40 "" $osySmall ${OSY_MUTED}
+      Pop $osyAcceptLink
+      ${NSD_AddStyle} $osyAcceptLink 0x101 ; SS_CENTER | SS_NOTIFY
+      ${NSD_OnClick} $osyAcceptLink osyOpenTerms
+
+      ; переключатель языка: три плоские кнопки в ряд
+      ${OsyButton} 472 164 74 26 "Українська" $osySmall ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} osyPickUk
+      StrCpy $osyChipUk $R0
+      ${OsyButton} 548 164 70 26 "Русский" $osySmall ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} osyPickRu
+      StrCpy $osyChipRu $R0
+      ${OsyButton} 620 164 68 26 "English" $osySmall ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} osyPickEn
+      StrCpy $osyChipEn $R0
+
+      ${OsyLabel} 32 196 300 18 "OsyLauncher ${VERSION}" $osySmall ${OSY_MUTED}
       Pop $0
-      ${NSD_AddStyle} $0 0x1
-      ${NSD_OnClick} $0 osyOpenTerms
+      Call osyRetext
       nsDialogs::Show
+    FunctionEnd
+
+    ; Подписи первой страницы на текущем языке.
+    Function osyRetext
+      ${if} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+        SendMessage $osyTitle ${WM_SETTEXT} 0 "STR:$osyUpdate"
+        SendMessage $osyText ${WM_SETTEXT} 0 "STR:$osyOldText"
+        SendMessage $osyBtnLabel ${WM_SETTEXT} 0 "STR:$osyBtnUp"
+      ${else}
+        SendMessage $osyTitle ${WM_SETTEXT} 0 "STR:$osyInstall"
+        SendMessage $osyText ${WM_SETTEXT} 0 "STR:$osyNewText"
+        SendMessage $osyBtnLabel ${WM_SETTEXT} 0 "STR:$osyBtn"
+      ${endif}
+      SendMessage $osyChangeLink ${WM_SETTEXT} 0 "STR:$osyChange"
+      SendMessage $osyNote ${WM_SETTEXT} 0 "STR:$osyDesk"
+      SendMessage $osyAcceptLink ${WM_SETTEXT} 0 "STR:$osyAccept"
+      Push $osyChipUk
+      Push ${OSY_UK}
+      Call osyChip
+      Push $osyChipRu
+      Push ${OSY_RU}
+      Call osyChip
+      Push $osyChipEn
+      Push ${OSY_EN}
+      Call osyChip
+    FunctionEnd
+    Function osyChip
+      Pop $1
+      Pop $0
+      ${if} $1 == $osyLang
+        SetCtlColors $0 "${OSY_INK}" "${OSY_GREEN}"
+      ${else}
+        SetCtlColors $0 "${OSY_TEXT}" "${OSY_GREY}"
+      ${endif}
+      System::Call 'user32::InvalidateRect(p r0, p 0, i 1)'
+    FunctionEnd
+    Function osyPickUk
+      Pop $0
+      StrCpy $osyLang ${OSY_UK}
+      Call osySwitch
+    FunctionEnd
+    Function osyPickRu
+      Pop $0
+      StrCpy $osyLang ${OSY_RU}
+      Call osySwitch
+    FunctionEnd
+    Function osyPickEn
+      Pop $0
+      StrCpy $osyLang ${OSY_EN}
+      Call osySwitch
+    FunctionEnd
+    Function osySwitch
+      StrCpy $LANGUAGE $osyLang
+      Call osyTexts
+      Call osyRetext
     FunctionEnd
 
     Function osyBrowse
       Pop $0
-      nsDialogs::SelectFolderDialog "$(osyFolder)" "$INSTDIR"
+      nsDialogs::SelectFolderDialog "$osyFolder" "$INSTDIR"
       Pop $0
       ${if} $0 == "error"
         Return
@@ -374,6 +551,7 @@ Var osyNote
       ${endif}
       StrCpy $INSTDIR $0
       SendMessage $osyPath ${WM_SETTEXT} 0 "STR:$INSTDIR"
+      Call osyRetext
     FunctionEnd
 
     Function osyToggle
@@ -394,22 +572,22 @@ Var osyNote
       Pop $0
       SetOutPath $PLUGINSDIR
       File "${BUILD_RESOURCES_DIR}\terms\*.txt"
-      ExecShell "open" "$PLUGINSDIR\license_$(osyTerms).txt"
+      ExecShell "open" "$PLUGINSDIR\license_$osyTerms.txt"
     FunctionEnd
 
     Function osyFinish
       Call osyPage
       StrCpy $osyRun "1"
-      ${OsyLabel} 32 18 400 38 "$(osyDone)" $osyHead ${OSY_TEXT}
+      ${OsyLabel} 32 18 400 38 "$osyDone" $osyHead ${OSY_TEXT}
       Pop $0
-      ${OsyLabel} 32 58 400 46 "$(osyDoneText)" $osyBody ${OSY_MUTED}
+      ${OsyLabel} 32 58 400 46 "$osyDoneText" $osyBody ${OSY_MUTED}
       Pop $0
-      ${OsyLabel} 32 112 400 20 "$(osyTg)" $osySmall ${OSY_GREEN}
+      ${OsyLabel} 32 112 400 20 "$osyTg" $osySmall ${OSY_GREEN}
       Pop $0
       ${NSD_AddStyle} $0 0x100 ; SS_NOTIFY
       ${NSD_OnClick} $0 osyOpenTg
-      ${OsyButton} 472 18 216 54 "$(osyPlayBtn)" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} osyNext
-      ${OsyButton} 472 92 216 36 "$(osyClose)" $osyBody ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} osyQuit
+      ${OsyButton} 472 18 216 54 "$osyPlayBtn" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} osyNext
+      ${OsyButton} 472 92 216 36 "$osyClose" $osyBody ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} osyQuit
       nsDialogs::Show
     FunctionEnd
     Function osyOpenTg
@@ -428,20 +606,67 @@ Var osyNote
       ${endif}
     FunctionEnd
   !else
+    ; Тексты окна удаления на языке лаунчера.
+    Function un.osyTexts
+      ${if} $osyLang == ${OSY_UK}
+        StrCpy $osyUnTitle "Видалити лаунчер?"
+        StrCpy $osyUnWipe "Разом із лаунчером видаляться всі світи, збірки, моди, скриншоти, скіни й профіль. Повернути їх буде неможливо."
+        StrCpy $osyUnKeep "Лаунчер видалиться, а світи, збірки й налаштування залишаться для наступного встановлення."
+        StrCpy $osyUnCheck "Видалити світи й усі дані"
+        StrCpy $osyUnBtn "Видалити"
+        StrCpy $osyUnCancel "Скасувати"
+        StrCpy $osyWork "Видаляю"
+        StrCpy $osyWait "Прибираю файли лаунчера."
+        StrCpy $osyUnDone "Лаунчер видалено"
+        StrCpy $osyUnGone "Світи, збірки й налаштування теж видалено. Наступне встановлення почнеться з чистого аркуша."
+        StrCpy $osyUnKept "Світи й налаштування залишилися на комп’ютері."
+        StrCpy $osyUnBusy "Частину файлів зайнято. Закрийте Minecraft і натисніть «Повторити»."
+        StrCpy $osyClose "Закрити"
+      ${elseif} $osyLang == ${OSY_EN}
+        StrCpy $osyUnTitle "Remove the launcher?"
+        StrCpy $osyUnWipe "All worlds, builds, mods, screenshots, skins and your profile will be deleted too. This cannot be undone."
+        StrCpy $osyUnKeep "The launcher will be removed. Your worlds, builds and settings will stay for the next install."
+        StrCpy $osyUnCheck "Delete worlds and all data"
+        StrCpy $osyUnBtn "Remove"
+        StrCpy $osyUnCancel "Cancel"
+        StrCpy $osyWork "Removing"
+        StrCpy $osyWait "Cleaning up launcher files."
+        StrCpy $osyUnDone "Launcher removed"
+        StrCpy $osyUnGone "Worlds, builds and settings are deleted too. The next install starts fresh."
+        StrCpy $osyUnKept "Your worlds and settings are still on this computer."
+        StrCpy $osyUnBusy "Some files are in use. Close Minecraft and press Retry."
+        StrCpy $osyClose "Close"
+      ${else}
+        StrCpy $osyUnTitle "Удалить лаунчер?"
+        StrCpy $osyUnWipe "Вместе с лаунчером удалятся все миры, сборки, моды, скриншоты, скины и профиль. Вернуть их будет нельзя."
+        StrCpy $osyUnKeep "Лаунчер удалится, а миры, сборки и настройки останутся для следующей установки."
+        StrCpy $osyUnCheck "Удалить миры и все данные"
+        StrCpy $osyUnBtn "Удалить"
+        StrCpy $osyUnCancel "Отмена"
+        StrCpy $osyWork "Удаляю"
+        StrCpy $osyWait "Убираю файлы лаунчера."
+        StrCpy $osyUnDone "Лаунчер удалён"
+        StrCpy $osyUnGone "Миры, сборки и настройки тоже удалены. Следующая установка начнётся с чистого листа."
+        StrCpy $osyUnKept "Миры и настройки остались на компьютере."
+        StrCpy $osyUnBusy "Часть файлов занята. Закройте Minecraft и нажмите «Повтор»."
+        StrCpy $osyClose "Закрыть"
+      ${endif}
+    FunctionEnd
+
     Function un.osyStart
       ; Запуск с ключами деинсталляции без окна сюда не попадает: данные тогда остаются.
       Call un.osyPage
       StrCpy $osyWipe "1"
-      ${OsyLabel} 32 14 400 38 "$(osyUnTitle)" $osyHead ${OSY_TEXT}
+      ${OsyLabel} 32 14 400 38 "$osyUnTitle" $osyHead ${OSY_TEXT}
       Pop $0
-      ${OsyLabel} 32 54 416 84 "$(osyUnWipe)" $osyBody ${OSY_MUTED}
+      ${OsyLabel} 32 54 416 84 "$osyUnWipe" $osyBody ${OSY_MUTED}
       Pop $osyDlg
-      ${OsyButton} 472 18 216 54 "$(osyUnBtn)" $osyPlay ffffff ${OSY_RED} ${OSY_RED_EDGE} un.osyNext
-      ${OsyButton} 472 92 216 36 "$(osyUnCancel)" $osyBody ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} un.osyCancel
+      ${OsyButton} 472 18 216 54 "$osyUnBtn" $osyPlay ffffff ${OSY_RED} ${OSY_RED_EDGE} un.osyNext
+      ${OsyButton} 472 92 216 36 "$osyUnCancel" $osyBody ${OSY_TEXT} ${OSY_GREY} ${OSY_GREY_EDGE} un.osyCancel
       Call un.osyCheckbox
       ${NSD_OnClick} $osyCheck un.osyToggle
       ${NSD_OnClick} $osyNote un.osyToggle
-      SendMessage $osyNote ${WM_SETTEXT} 0 "STR:$(osyUnCheck)"
+      SendMessage $osyNote ${WM_SETTEXT} 0 "STR:$osyUnCheck"
       nsDialogs::Show
     FunctionEnd
     Function un.osyCancel
@@ -454,12 +679,12 @@ Var osyNote
         StrCpy $osyWipe "0"
         SetCtlColors $osyCheck "${OSY_INK}" "${OSY_GREY}"
         SendMessage $osyCheck ${WM_SETTEXT} 0 "STR:"
-        SendMessage $osyDlg ${WM_SETTEXT} 0 "STR:$(osyUnKeep)"
+        SendMessage $osyDlg ${WM_SETTEXT} 0 "STR:$osyUnKeep"
       ${else}
         StrCpy $osyWipe "1"
         SetCtlColors $osyCheck "${OSY_INK}" "${OSY_GREEN}"
         SendMessage $osyCheck ${WM_SETTEXT} 0 "STR:✓"
-        SendMessage $osyDlg ${WM_SETTEXT} 0 "STR:$(osyUnWipe)"
+        SendMessage $osyDlg ${WM_SETTEXT} 0 "STR:$osyUnWipe"
       ${endif}
       System::Call 'user32::InvalidateRect(p $osyCheck, p 0, i 1)'
     FunctionEnd
@@ -472,7 +697,7 @@ Var osyNote
         nsExec::Exec '"$SYSDIR\cmd.exe" /c rd /s /q "\\?\$R0"'
         Pop $R1
         ${if} ${FileExists} "$R0\*.*"
-          MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(osyUnBusy)$\r$\n$\r$\n$R0" /SD IDCANCEL IDRETRY osyAgain
+          MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$osyUnBusy$\r$\n$\r$\n$R0" /SD IDCANCEL IDRETRY osyAgain
           StrCpy $osyWipe "busy"
         ${endif}
       ${endif}
@@ -499,15 +724,15 @@ Var osyNote
 
     Function un.osyFinish
       Call un.osyPage
-      ${OsyLabel} 32 18 400 38 "$(osyUnDone)" $osyHead ${OSY_TEXT}
+      ${OsyLabel} 32 18 400 38 "$osyUnDone" $osyHead ${OSY_TEXT}
       Pop $0
       ${if} $osyWipe == "1"
-        ${OsyLabel} 32 58 416 46 "$(osyUnGone)" $osyBody ${OSY_MUTED}
+        ${OsyLabel} 32 58 416 46 "$osyUnGone" $osyBody ${OSY_MUTED}
       ${else}
-        ${OsyLabel} 32 58 416 46 "$(osyUnKept)" $osyBody ${OSY_MUTED}
+        ${OsyLabel} 32 58 416 46 "$osyUnKept" $osyBody ${OSY_MUTED}
       ${endif}
       Pop $0
-      ${OsyButton} 472 18 216 54 "$(osyClose)" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} un.osyNext
+      ${OsyButton} 472 18 216 54 "$osyClose" $osyPlay ${OSY_INK} ${OSY_GREEN} ${OSY_GREEN_EDGE} un.osyNext
       nsDialogs::Show
     FunctionEnd
   !endif
@@ -520,26 +745,4 @@ Var osyNote
     ${OsyLabel} 62 168 380 22 "" $osyBody ${OSY_TEXT}
     Pop $osyNote
   FunctionEnd
-
-  !ifndef BUILD_UNINSTALLER
-    !insertmacro osyLang ${LANG_RUSSIAN} ru "Установить лаунчер" "Обновить лаунчер" "Лаунчер встанет за минуту. Сам Minecraft скачается при первом запуске." "Миры, сборки, скины и настройки останутся на месте." "Папка для лаунчера" "Выбрать другую папку" "Ярлык на рабочем столе" "Установить" "Обновить" "Нажимая кнопку, вы принимаете условия. Прочитать" "Устанавливаю" "Обычно это занимает меньше минуты." "Всё готово" "Лаунчер установлен. Создайте сборку и заходите в мир." "Играть" "Закрыть"
-    !insertmacro osyLang ${LANG_ENGLISH} en "Install the launcher" "Update the launcher" "It takes about a minute. Minecraft itself downloads on first launch." "Your worlds, builds, skins and settings stay in place." "Launcher folder" "Choose another folder" "Desktop shortcut" "Install" "Update" "By continuing you accept the terms. Read them" "Installing" "This usually takes less than a minute." "All set" "The launcher is installed. Create a build and jump in." "Play" "Close"
-    !insertmacro osyLang ${LANG_GERMAN} en "Launcher installieren" "Launcher aktualisieren" "Das dauert etwa eine Minute. Minecraft wird beim ersten Start geladen." "Welten, Profile, Skins und Einstellungen bleiben erhalten." "Ordner für den Launcher" "Anderen Ordner wählen" "Verknüpfung auf dem Desktop" "Installieren" "Aktualisieren" "Mit dem Klick akzeptieren Sie die Bedingungen. Lesen" "Installation läuft" "Das dauert meist weniger als eine Minute." "Fertig" "Der Launcher ist installiert." "Spielen" "Schließen"
-    !insertmacro osyLang ${LANG_SPANISHINTERNATIONAL} en "Instalar el launcher" "Actualizar el launcher" "Tarda cerca de un minuto. Minecraft se descarga en el primer inicio." "Tus mundos, perfiles, skins y ajustes se conservan." "Carpeta del launcher" "Elegir otra carpeta" "Acceso directo en el escritorio" "Instalar" "Actualizar" "Al continuar aceptas las condiciones. Leer" "Instalando" "Suele tardar menos de un minuto." "Todo listo" "El launcher está instalado." "Jugar" "Cerrar"
-    !insertmacro osyLang ${LANG_FRENCH} en "Installer le launcher" "Mettre à jour le launcher" "Cela prend environ une minute. Minecraft se télécharge au premier lancement." "Vos mondes, profils, skins et réglages sont conservés." "Dossier du launcher" "Choisir un autre dossier" "Raccourci sur le bureau" "Installer" "Mettre à jour" "En continuant, vous acceptez les conditions. Lire" "Installation" "Cela prend généralement moins d’une minute." "C’est prêt" "Le launcher est installé." "Jouer" "Fermer"
-    LangString osyTg ${LANG_RUSSIAN} "Новости и обратная связь: t.me/osylauncher"
-    LangString osyTg ${LANG_ENGLISH} "News and feedback: t.me/osylauncher"
-    LangString osyTg ${LANG_GERMAN} "Neuigkeiten und Feedback: t.me/osylauncher"
-    LangString osyTg ${LANG_SPANISHINTERNATIONAL} "Noticias y comentarios: t.me/osylauncher"
-    LangString osyTg ${LANG_FRENCH} "Actualités et retours : t.me/osylauncher"
-    LangString osyTg ${LANG_POLISH} "Nowości i opinie: t.me/osylauncher"
-    !insertmacro osyLang ${LANG_POLISH} en "Zainstaluj launcher" "Zaktualizuj launcher" "To zajmie około minuty. Minecraft pobierze się przy pierwszym uruchomieniu." "Światy, profile, skiny i ustawienia pozostaną." "Folder launchera" "Wybierz inny folder" "Skrót na pulpicie" "Zainstaluj" "Zaktualizuj" "Kontynuując, akceptujesz warunki. Przeczytaj" "Instalowanie" "Zwykle trwa to mniej niż minutę." "Gotowe" "Launcher jest zainstalowany." "Graj" "Zamknij"
-  !else
-    !insertmacro osyUnLang ${LANG_RUSSIAN} "Удалить лаунчер?" "Вместе с лаунчером удалятся все миры, сборки, моды, скриншоты, скины и профиль. Вернуть их будет нельзя." "Лаунчер удалится, а миры, сборки и настройки останутся для следующей установки." "Удалить миры и все данные" "Удалить" "Отмена" "Удаляю" "Убираю файлы лаунчера." "Лаунчер удалён" "Миры, сборки и настройки тоже удалены. Следующая установка начнётся с чистого листа." "Миры и настройки остались на компьютере." "Часть файлов занята. Закройте Minecraft и нажмите «Повтор»." "Закрыть"
-    !insertmacro osyUnLang ${LANG_ENGLISH} "Remove the launcher?" "All worlds, builds, mods, screenshots, skins and your profile will be deleted too. This cannot be undone." "The launcher will be removed. Your worlds, builds and settings will stay for the next install." "Delete worlds and all data" "Remove" "Cancel" "Removing" "Cleaning up launcher files." "Launcher removed" "Worlds, builds and settings are deleted too. The next install starts fresh." "Your worlds and settings are still on this computer." "Some files are in use. Close Minecraft and press Retry." "Close"
-    !insertmacro osyUnLang ${LANG_GERMAN} "Launcher entfernen?" "Alle Welten, Profile, Mods, Screenshots und Skins werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen." "Der Launcher wird entfernt. Welten, Profile und Einstellungen bleiben erhalten." "Welten und alle Daten löschen" "Entfernen" "Abbrechen" "Wird entfernt" "Dateien werden gelöscht." "Launcher entfernt" "Welten, Profile und Einstellungen wurden ebenfalls gelöscht." "Welten und Einstellungen sind noch auf dem Computer." "Einige Dateien werden verwendet. Schließen Sie Minecraft und versuchen Sie es erneut." "Schließen"
-    !insertmacro osyUnLang ${LANG_SPANISHINTERNATIONAL} "¿Eliminar el launcher?" "También se eliminarán todos los mundos, perfiles, mods, capturas y skins. No se puede deshacer." "Se eliminará el launcher. Los mundos, perfiles y ajustes se conservarán." "Eliminar mundos y todos los datos" "Eliminar" "Cancelar" "Eliminando" "Borrando los archivos del launcher." "Launcher eliminado" "También se eliminaron los mundos, perfiles y ajustes." "Tus mundos y ajustes siguen en el equipo." "Algunos archivos están en uso. Cierra Minecraft y pulsa Reintentar." "Cerrar"
-    !insertmacro osyUnLang ${LANG_FRENCH} "Supprimer le launcher ?" "Tous les mondes, profils, mods, captures et skins seront aussi supprimés. Cette action est définitive." "Le launcher sera supprimé. Vos mondes, profils et réglages seront conservés." "Supprimer les mondes et toutes les données" "Supprimer" "Annuler" "Suppression" "Suppression des fichiers du launcher." "Launcher supprimé" "Les mondes, profils et réglages ont aussi été supprimés." "Vos mondes et réglages sont toujours sur l’ordinateur." "Certains fichiers sont utilisés. Fermez Minecraft et réessayez." "Fermer"
-    !insertmacro osyUnLang ${LANG_POLISH} "Usunąć launcher?" "Usunięte zostaną też wszystkie światy, profile, mody, zrzuty ekranu i skiny. Tego nie można cofnąć." "Launcher zostanie usunięty. Światy, profile i ustawienia pozostaną." "Usuń światy i wszystkie dane" "Usuń" "Anuluj" "Usuwanie" "Usuwanie plików launchera." "Launcher usunięty" "Światy, profile i ustawienia także usunięto." "Światy i ustawienia pozostały na komputerze." "Niektóre pliki są w użyciu. Zamknij Minecraft i ponów próbę." "Zamknij"
-  !endif
 !macroend

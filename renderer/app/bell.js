@@ -25,7 +25,7 @@ function bellReadChat(id) {
 
 const bellUnreadFriends = () => bellItems.filter(item => !item.read).length;
 const bellUnreadNews = () => newsList.filter(n => !newsSeen.has(n.id)).length;
-const newsText = value => (window.osyLocale?.() === 'en' ? value?.en : value?.ru) || value?.ru || '';
+const newsText = value => value?.[window.osyLocale?.() || 'ru'] || value?.ru || '';
 function bellWhen(ts) {
   const lang = window.osyLocale?.() || 'ru', diff = (ts - Date.now()) / 1000;
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });

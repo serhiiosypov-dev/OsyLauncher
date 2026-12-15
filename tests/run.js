@@ -17,6 +17,7 @@ const SUITES = {
   more: () => launcher('more'),
   skin: () => launcher('skin'),
   english: () => launcher('english'),
+  ukrainian: () => launcher('ukrainian'),
   yard: () => launcher('yard'),
   // Совместная «Копать и строить» на двух лаунчерах: нужен интернет, около трёх минут.
   coop: async () => {
