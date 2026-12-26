@@ -1,0 +1,289 @@
+{
+  "news": [
+    {
+      "id": "v4.0.0",
+      "date": "2026-12-26",
+      "title": {
+        "ru": "Что нового в 4.0.0",
+        "uk": "Що нового в 4.0.0",
+        "en": "What’s new in 4.0.0"
+      },
+      "text": {
+        "ru": "Лаунчер переехал на новый движок: установщик весит 16 МБ вместо 132. Миры, сборки, друзья и настройки остались на месте. Память для игры лаунчер теперь может считать сам: по версии, модам и ресурспакам. Если игра упала из-за мода или нехватки памяти, кнопка «Починить» выключит виновный мод или добавит памяти и запустит игру снова. А ещё можно сделать одно управление для всех сборок: «Настройки», «Игровые параметры».",
+        "uk": "Лаунчер переїхав на новий рушій: інсталятор важить 16 МБ замість 132. Світи, збірки, друзі й налаштування залишилися на місці. Пам’ять для гри лаунчер тепер може рахувати сам: за версією, модами й ресурспаками. Якщо гра впала через мод або брак пам’яті, кнопка «Полагодити» вимкне винний мод або додасть пам’яті й запустить гру знову. А ще можна зробити одне керування для всіх збірок: «Налаштування», «Ігрові параметри».",
+        "en": "The launcher has moved to a new engine: the installer weighs 16 MB instead of 132. Your worlds, builds, friends and settings are still in place. The launcher can now work out the memory for the game itself, from its version, mods and resource packs. If the game crashed because of a mod or a lack of memory, the “Repair” button turns off the mod at fault or adds memory and starts the game again. You can also use the same controls in every build: “Settings”, “Game settings”."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.7",
+      "date": "2026-12-26",
+      "title": {
+        "ru": "Что нового в 3.1.7",
+        "uk": "Що нового в 3.1.7",
+        "en": "What’s new in 3.1.7"
+      },
+      "text": {
+        "ru": "Помощник по сбоям больше не путает слова мода со словами Java: раньше он мог посоветовать править аргументы Java, хотя упал мод.",
+        "uk": "Помічник зі збоїв більше не плутає слова мода зі словами Java: раніше він міг порадити виправляти аргументи Java, хоча впав мод.",
+        "en": "The crash helper no longer mistakes a mod’s words for Java’s own: it could suggest fixing the Java arguments when a mod had crashed."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.6",
+      "date": "2026-12-26",
+      "title": {
+        "ru": "Что нового в 3.1.6",
+        "uk": "Що нового в 3.1.6",
+        "en": "What’s new in 3.1.6"
+      },
+      "text": {
+        "ru": "Кнопка «Остановить» больше не обрывает игру: Minecraft сам сохраняет мир и закрывается. В окне новой сборки сразу видно, какие загрузчики есть для выбранной версии: раньше можно было создать Fabric для 1.12.2, а правда всплывала при запуске. Если игра упала, лаунчер чаще называет причину: какого мода не хватает, какой аргумент Java лишний, кончилось ли место на диске. На снапшотах тоже можно зайти к другу. А подсказка, как открыть мир друзьям, теперь совпадает с меню новых версий.",
+        "uk": "Кнопка «Зупинити» більше не обриває гру: Minecraft сам зберігає світ і закривається. У вікні нової збірки одразу видно, які завантажувачі є для вибраної версії: раніше можна було створити Fabric для 1.12.2, а правда з’ясовувалася під час запуску. Якщо гра впала, лаунчер частіше називає причину: якого мода бракує, який аргумент Java зайвий, чи закінчилося місце на диску. На снапшотах теж можна зайти до друга. А підказка, як відкрити світ друзям, тепер збігається з меню нових версій.",
+        "en": "The Stop button no longer cuts the game off: Minecraft saves the world and closes by itself. The new build window shows at once which loaders exist for the chosen version: you used to be able to create Fabric for 1.12.2 and learn the truth only at launch. When the game crashes, the launcher names the cause more often: which mod is missing, which Java argument is wrong, whether the disk is full. You can also join a friend on snapshots. And the hint on opening a world to friends now matches the menu of newer versions."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.5",
+      "date": "2026-12-26",
+      "title": {
+        "ru": "Что нового в 3.1.5",
+        "uk": "Що нового в 3.1.5",
+        "en": "What’s new in 3.1.5"
+      },
+      "text": {
+        "ru": "Впервые заходите к другу на новой версии — игра сразу идёт в его мир: раньше она вставала на английском экране «Welcome to Minecraft». Новые сборки начинаются на языке лаунчера. Готовые сборки обновляются только для вашего Minecraft или более нового, а выбираете вы: раньше лаунчер мог предложить версию для старой игры. Вторая обложка сборки появляется сразу. Сон компьютера больше не считается временем в игре, а время без лаунчера не теряется.",
+        "uk": "Уперше заходите до друга на новій версії — гра одразу йде в його світ: раніше вона зупинялася на англійському екрані «Welcome to Minecraft». Нові збірки починаються мовою лаунчера. Готові збірки оновлюються лише для вашого Minecraft або новішого, а вибираєте ви: раніше лаунчер міг запропонувати версію для старої гри. Друга обкладинка збірки з’являється одразу. Сон комп’ютера більше не вважається часом у грі, а час без лаунчера не губиться.",
+        "en": "Joining a friend for the first time on a new version now goes straight into their world: the game used to stop at the “Welcome to Minecraft” screen. New builds start in the launcher’s language. Modpacks update only for your Minecraft or a newer one, and you choose which: the launcher could offer a version for an older game. A second build cover shows at once. Computer sleep no longer counts as play time, and time played without the launcher is not lost."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.4",
+      "date": "2026-12-25",
+      "title": {
+        "ru": "Что нового в 3.1.4",
+        "uk": "Що нового в 3.1.4",
+        "en": "What’s new in 3.1.4"
+      },
+      "text": {
+        "ru": "Друзья видят друг друга, даже если часы на компьютере спешат или отстают: раньше хватало полутора минут, чтобы друг оказался «не в сети». В «Копать и строить» под потолком Незера появился светокамень, и цель с красной лампой теперь можно выполнить. Лёд, призмарин и осколки аметиста можно сделать самим, так что выполнимы все рецепты. А короткий ник виден целиком даже в самом маленьком окне.",
+        "uk": "Друзі бачать одне одного, навіть якщо годинник на комп’ютері поспішає або відстає: раніше вистачало півтори хвилини, щоб друг опинився «не в мережі». У «Копати й будувати» під стелею Незеру з’явився світлокамінь, і ціль із червоною лампою тепер можна виконати. Лід, призмарин і уламки аметисту можна зробити самому, тож здійсненні всі рецепти. А короткий нік видно повністю навіть у найменшому вікні.",
+        "en": "Friends now see each other even if a computer’s clock is fast or slow: a minute and a half used to be enough to show a friend as offline. In Dig and build, glowstone now hangs from the Nether ceiling, so the redstone lamp goal can be completed. Ice, prismarine and amethyst shards can be crafted, which makes every recipe possible. And a short nickname fits even in the smallest window."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.3",
+      "date": "2026-12-25",
+      "title": {
+        "ru": "Что нового в 3.1.3",
+        "uk": "Що нового в 3.1.3",
+        "en": "What’s new in 3.1.3"
+      },
+      "text": {
+        "ru": "Мелкие исправления. Слова из чата игры больше не закрывают мир для друзей. К другу можно зайти, даже если уже идёт другая ваша игра. Если часть модов друга не скачать с Modrinth, лаунчер об этом скажет. Открытый мир остаётся виден друзьям, даже если окно лаунчера перезагрузилось. Старые тестовые версии Minecraft сами заходят на сервер. Из архива добавляются сразу все миры. А если на диске мало места для копий миров, лаунчер предупредит.",
+        "uk": "Дрібні виправлення. Слова з чату гри більше не закривають світ для друзів. До друга можна зайти, навіть якщо вже йде інша ваша гра. Якщо частину модів друга не завантажити з Modrinth, лаунчер про це скаже. Відкритий світ залишається видимим друзям, навіть якщо вікно лаунчера перезавантажилося. Старі тестові версії Minecraft самі заходять на сервер. З архіву додаються одразу всі світи. А якщо на диску мало місця для копій світів, лаунчер попередить.",
+        "en": "Small fixes. Words in the game chat no longer close your world to friends. You can join a friend even while another game of yours is running. If some of your friend’s mods can’t be downloaded from Modrinth, the launcher tells you. An open world stays visible to friends even if the launcher window reloads. Old Minecraft snapshots join servers by themselves. All worlds in an archive are added at once. And the launcher warns you when the disk is too full for world backups."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.2",
+      "date": "2026-12-25",
+      "title": {
+        "ru": "Что нового в 3.1.2",
+        "uk": "Що нового в 3.1.2",
+        "en": "What’s new in 3.1.2"
+      },
+      "text": {
+        "ru": "Исправлен вход в мир друга на версиях Minecraft до 1.20: раньше игра часто писала «Connection refused». На 1.16.4 и 1.16.5 без лицензии кнопка «Сетевая игра» больше не серая, и чат работает. А на 1.12.2 и старше лаунчер теперь замечает открытый мир, даже если игра на русском. Обновиться лучше обоим: и хозяину мира, и гостю.",
+        "uk": "Виправлено вхід у світ друга на версіях Minecraft до 1.20: раніше гра часто писала «Connection refused». На 1.16.4 і 1.16.5 без ліцензії кнопка «Мережева гра» більше не сіра, і чат працює. А на 1.12.2 і старіших лаунчер тепер помічає відкритий світ, навіть якщо гра українською. Оновитися краще обом: і господарю світу, і гостю.",
+        "en": "Joining a friend’s world on Minecraft versions before 1.20 is fixed: the game often said “Connection refused”. On 1.16.4 and 1.16.5 without a licence the Multiplayer button is no longer greyed out, and the chat works. And on 1.12.2 and older the launcher now notices an open world even if the game is not in English. Both players should update: the host and the guest."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.1",
+      "date": "2026-12-25",
+      "title": {
+        "ru": "Что нового в 3.1.1",
+        "uk": "Що нового в 3.1.1",
+        "en": "What’s new in 3.1.1"
+      },
+      "text": {
+        "ru": "У лаунчера новый логотип: блок земли с травой. С декабря по февраль он сам белеет, а в марте снова становится зелёным: в окне, на заставке, у часов и на ярлыках. Установщик нарисован заново в стиле лаунчера: пока копируются файлы, человечки добывают камень и строят, а в конце запускают салют. Окно удаления тоже новое. И сам установщик стал легче на 32 МБ.",
+        "uk": "У лаунчера новий логотип: блок землі з травою. Із грудня по лютий він сам біліє, а в березні знову стає зеленим: у вікні, на заставці, біля годинника й на ярликах. Інсталятор намальовано заново в стилі лаунчера: поки копіюються файли, чоловічки добувають камінь і будують, а наприкінці запускають салют. Вікно видалення теж нове. І сам інсталятор став легшим на 32 МБ.",
+        "en": "The launcher has a new logo: a block of dirt with grass. From December to February it turns white by itself, and in March it is green again: in the window, on the splash screen, by the clock and on the shortcuts. The installer has been redrawn in the launcher’s style: while files are copied, little people mine and build, and finish with fireworks. The uninstall window is new too. And the installer itself is 32 MB smaller."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.1.0",
+      "date": "2026-12-25",
+      "title": {
+        "ru": "Что нового в 3.1.0",
+        "uk": "Що нового в 3.1.0",
+        "en": "What’s new in 3.1.0"
+      },
+      "text": {
+        "ru": "«Копать и строить» теперь можно пройти вдвоём: с чатом, общими вещами и возвратом после обрыва связи. Две разные сборки запускаются одновременно. У сборки меняются версия Minecraft и загрузчик, а готовую сборку с Modrinth можно обновить, не потеряв миры и свои моды. Открываются сборки Prism Launcher и MultiMC, а архив можно просто перетащить на окно. Миры сами копируются после игры, удалённая сборка две недели лежит в «Хранилище», а скин попадает в корзину. Помощник по сбоям называет виновный мод. Перед входом на сервер лаунчер предупредит, если версия не подходит, а на ноутбуке с двумя видеокартами выберет мощную. В чате есть даты и ссылки, друзей можно перенести на другой компьютер, а надоедливых заблокировать. Моды ищутся и по-русски, установку можно отменить, а для слабых компьютеров есть «Беречь память». И новый логотип!",
+        "uk": "«Копати й будувати» тепер можна пройти вдвох: із чатом, спільними речами й поверненням після обриву зв’язку. Дві різні збірки запускаються одночасно. У збірки змінюються версія Minecraft і завантажувач, а готову збірку з Modrinth можна оновити, не втративши світи й свої моди. Відкриваються збірки Prism Launcher і MultiMC, а архів можна просто перетягнути на вікно. Світи самі копіюються після гри, видалена збірка два тижні лежить у «Сховищі», а скін потрапляє до кошика. Помічник зі збоїв називає винний мод. Перед входом на сервер лаунчер попередить, якщо версія не підходить, а на ноутбуці з двома відеокартами вибере потужну. У чаті є дати й посилання, друзів можна перенести на інший комп’ютер, а надокучливих заблокувати. Моди шукаються й українською, встановлення можна скасувати, а для слабких комп’ютерів є «Берегти пам’ять». І новий логотип!",
+        "en": "You can now finish Dig and build together: with a chat, shared items and a way back after a lost connection. Two different builds can run at once. A build can change its Minecraft version and mod loader, and a Modrinth modpack can be updated without losing worlds or your own mods. Prism Launcher and MultiMC builds open too, and you can simply drop an archive on the window. Worlds are backed up after you play, a deleted build stays in Storage for two weeks, and a skin goes to the recycle bin. The crash assistant names the mod to blame. The launcher warns you if a server’s version does not match, and picks the powerful card on a laptop with two. The chat has dates and links, friends can be moved to another computer, and pushy people blocked. Mod search understands Russian and Ukrainian, installs can be cancelled, and weaker computers get “Save memory”. And a new logo!"
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.0.1",
+      "date": "2026-12-24",
+      "title": {
+        "ru": "Что исправлено в 3.0.1",
+        "uk": "Що виправлено в 3.0.1",
+        "en": "What’s fixed in 3.0.1"
+      },
+      "text": {
+        "ru": "Игра запускается и там, где раньше не скачивалась Java: лаунчер берёт её у Mojang и учитывает прокси, VPN и сертификаты Windows. Если что-то не вышло, окно назовёт причину, а журнал откроется кнопкой. Запуск можно отменить. Друзей больше не выкидывает из мира, моды не ставятся вторым экземпляром, с лицензией можно играть без интернета, а у каждого аккаунта теперь свой скин. Постройки записываются и в старые миры, обновления находятся для всех модов большой сборки, а настройки не теряются после сбоя. Снова запускаются самые старые версии и Forge для 1.6–1.11, а загрузчик модов теперь обновляется. Пока вы играете, лаунчер в трее почти не занимает процессор и видеокарту.",
+        "uk": "Гра запускається й там, де раніше не завантажувалася Java: лаунчер бере її в Mojang і враховує проксі, VPN та сертифікати Windows. Якщо щось не вийшло, вікно назве причину, а журнал відкриється кнопкою. Запуск можна скасувати. Друзів більше не викидає зі світу, моди не встановлюються другим екземпляром, з ліцензією можна грати без інтернету, а в кожного акаунта тепер свій скін. Будівлі записуються й у старі світи, оновлення знаходяться для всіх модів великої збірки, а налаштування не губляться після збою. Знову запускаються найстаріші версії та Forge для 1.6–1.11, а завантажувач модів тепер оновлюється. Поки ви граєте, лаунчер у треї майже не займає процесор і відеокарту.",
+        "en": "The game now starts where Java could not be downloaded before: the launcher gets it from Mojang and respects your proxy, VPN and Windows certificates. If something goes wrong, a window names the reason and a button opens the log. You can cancel a launch. Friends are no longer thrown out of your world, mods are not installed twice, a licensed account can play offline, and every account has its own skin. Builds are saved to old worlds too, updates are found for every mod in a large build, and settings survive a crash. The oldest versions and Forge for 1.6–1.11 start again, and the mod loader can now be updated. While you play, the launcher in the tray barely uses your CPU and graphics card."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v3.0.0",
+      "date": "2026-12-23",
+      "title": {
+        "ru": "Что нового в 3.0",
+        "uk": "Що нового в 3.0",
+        "en": "What's new in 3.0"
+      },
+      "text": {
+        "ru": "Исправлены различные баги: гостя больше не выкидывает из игры «Копать и строить», лаунчер занимает намного меньше памяти, снова идёт снег, а проверка сборки не требует удалённых модов. Все установленные моды видны списком, а на любой мод, ресурспак или шейдер можно нажать и прочитать о нём. Скин надевается одним щелчком, сохраняется сам и сразу виден друзьям.",
+        "uk": "Виправлено різні баги: гостя більше не викидає з гри «Копати й будувати», лаунчер займає набагато менше пам’яті, знову йде сніг, а перевірка збірки не вимагає видалених модів. Усі встановлені моди видно списком, а на будь-який мод, ресурспак чи шейдер можна натиснути й прочитати про нього. Скін вдягається одним клацанням, зберігається сам і одразу видний друзям.",
+        "en": "Various bugs fixed: guests are no longer thrown out of Dig and build, the launcher uses far less memory, it snows again, and the build check no longer asks for deleted mods. All installed mods are listed, and you can click any mod, resource pack or shader to read about it. A skin goes on with one click, saves itself and shows up for friends right away."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v2.0.0",
+      "date": "2026-12-23",
+      "title": {
+        "ru": "Что нового в 2.0",
+        "uk": "Що нового в 2.0",
+        "en": "What's new in 2.0"
+      },
+      "text": {
+        "ru": "«Копать и строить» выросла в настоящую песочницу: бесконечный мир с биомами, пещерами, Незером и Краем, больше 700 блоков, голод, зелья, торговля, питомцы, лодки и элитры. Игру можно пройти до конца и победить дракона. Есть карта (M), полный экран, отдаление камеры (Ctrl + колесо) и стены за спиной (Alt). Персонаж в редакторе ожил: новые глаза, румянец, эмоции и десятки вещей.",
+        "uk": "«Копати й будувати» виросла у справжню пісочницю: нескінченний світ із біомами, печерами, Незером і Краєм, понад 700 блоків, голод, зілля, торгівля, улюбленці, човни та елітри. Гру можна пройти до кінця й перемогти дракона. Є карта (M), повний екран, віддалення камери (Ctrl + коліщатко) і стіни за спиною (Alt). Персонаж у редакторі ожив: нові очі, рум’янець, емоції та десятки речей.",
+        "en": "Dig and build has grown into a real sandbox: an endless world with biomes, caves, the Nether and the End, over 700 blocks, hunger, potions, trading, pets, boats and elytra. You can play it to the end and defeat the dragon. There is a map (M), full screen, camera zoom (Ctrl + wheel) and walls behind you (Alt). The character in the editor came alive: new eyes, blush, emotions and dozens of items."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v1.26.0",
+      "date": "2026-12-23",
+      "title": {
+        "ru": "Что нового в 1.26",
+        "uk": "Що нового в 1.26",
+        "en": "What's new in 1.26"
+      },
+      "text": {
+        "ru": "Редактор персонажа на вкладке «Скин»: одежда, причёски, шляпы, очки, эмоции и плащи поверх любого скина — всё это видно и в Minecraft. Двор нарисован заново: у человечков живые лица, а коты, лисы и другие звери получили свои мордочки. «Копать и строить» стала маленькой игрой с мастерской, ночью, рудой и мобами. А ещё новые звуки, новый вид лаунчера и установщик.",
+        "uk": "Редактор персонажа на вкладці «Скін»: одяг, зачіски, капелюхи, окуляри, емоції та плащі поверх будь-якого скіна — усе це видно й у Minecraft. Двір намальовано заново: у чоловічків живі обличчя, а коти, лисиці та інші звірі отримали власні мордочки. «Копати й будувати» стала маленькою грою з майстернею, ніччю, рудою та мобами. А ще нові звуки, новий вигляд лаунчера й установник.",
+        "en": "A character editor on the Skin tab: clothes, hairstyles, hats, glasses, emotions and capes on top of any skin, all visible in Minecraft too. The yard is redrawn: figures have lively faces, and cats, foxes and other animals have their own. Dig and build became a small game with a workshop, nights, ores and mobs. Plus new sounds, a new launcher look and a new installer."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v1.22.0",
+      "date": "2026-12-13",
+      "title": {
+        "ru": "Что нового в 1.22",
+        "uk": "Що нового в 1.22",
+        "en": "What's new in 1.22"
+      },
+      "text": {
+        "ru": "Главная ожила и стала вашим двором. Человечек засыпает, если долго ничего не делать, и танцует от двух кликов. Гуляют курица, овечка и кот, стоит ёлка с игрушками и подарком каждый день. Можно лепить снеговиков и ставить блоки. Ночью приходят зомби и криперы. Нажмите на небо — будет салют, а на солнце — сменится погода. Друзья приходят в гости и видят ваш двор в профиле. А ещё — новая заставка и приветствие. Подсказка: кнопка «?» во дворе.",
+        "uk": "Головна ожила й стала вашим двором. Чоловічок засинає, якщо довго нічого не робити, і танцює від двох кліків. Гуляють курка, овечка й кіт, стоїть ялинка з іграшками та подарунком щодня. Можна ліпити сніговиків і ставити блоки. Уночі приходять зомбі й крипери. Натисніть на небо — буде салют, а на сонце — зміниться погода. Друзі приходять у гості й бачать ваш двір у профілі. А ще — нова заставка й привітання. Підказка: кнопка «?» у дворі.",
+        "en": "The home screen came alive and became your yard. Your figure falls asleep when idle and dances on a double click. A chicken, a sheep and a cat walk around, and a tree has ornaments and a daily gift. Build snowmen and place blocks. Zombies and creepers come at night. Click the sky for fireworks and the sun to change the weather. Friends come to visit and see your yard in your profile. Plus a new splash screen and welcome. Tip: the “?” button in the yard."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v1.21.0",
+      "date": "2026-12-13",
+      "title": {
+        "ru": "Что нового в 1.21",
+        "uk": "Що нового в 1.21",
+        "en": "What's new in 1.21"
+      },
+      "text": {
+        "ru": "Достижения из игры: когда вы получаете достижение в Minecraft, лаунчер сразу его показывает, а у каждой сборки есть кнопка «Достижения» со всем списком. В профиле теперь витрина достижений, статистика из миров и награды лаунчера — и друзья всё это видят, а вы видите их достижения.",
+        "uk": "Досягнення з гри: коли ви отримуєте досягнення в Minecraft, лаунчер одразу його показує, а в кожної збірки є кнопка «Досягнення» з усім списком. У профілі тепер вітрина досягнень, статистика зі світів і нагороди лаунчера — і друзі все це бачать, а ви бачите їхні досягнення.",
+        "en": "In-game advancements: when you make an advancement in Minecraft, the launcher shows it right away, and every build has an Advancements button with the full list. Your profile now has an advancement showcase, world statistics and launcher awards — friends can see all of it, and you see theirs."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v1.20.0",
+      "date": "2026-12-13",
+      "title": {
+        "ru": "Что нового в 1.20",
+        "uk": "Що нового в 1.20",
+        "en": "What's new in 1.20"
+      },
+      "text": {
+        "ru": "Новые шрифты: майнкрафтовский, пиксельный, аркадный и стильный — выберите в «Настройки → Внешний вид → Шрифт». Ещё в меню появились пиксельные значки, интерфейс стал плавнее, а звуков стало больше: четыре новых набора, звуки снега и снежков.",
+        "uk": "Нові шрифти: майнкрафтівський, піксельний, аркадний і стильний — виберіть у «Налаштування → Зовнішній вигляд → Шрифт». Ще в меню з’явилися піксельні значки, інтерфейс став плавнішим, а звуків побільшало: чотири нові набори, звуки снігу та сніжок.",
+        "en": "New fonts: Minecraft, pixel, arcade and stylish — pick one in Settings → Appearance → Font. Menus got pixel icons, the interface moves more smoothly, and there are more sounds: four new sound sets plus snow and snowball sounds."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v1.19.0",
+      "date": "2026-12-13",
+      "title": {
+        "ru": "Что нового в 1.19",
+        "uk": "Що нового в 1.19",
+        "en": "What's new in 1.19"
+      },
+      "text": {
+        "ru": "Лаунчер теперь обновляется сам: когда выйдет новая версия, сверху появится кнопка «Обновить». А ещё можно поиграть в снежки: зажмите левую кнопку мыши на пустом месте, слепите снежок и отпустите на взмахе — человечек на главной отлетит.",
+        "uk": "Лаунчер тепер оновлюється сам: коли вийде нова версія, згори з’явиться кнопка «Оновити». А ще можна погратися в сніжки: затисніть ліву кнопку миші на порожньому місці, зліпіть сніжку й відпустіть на замаху — чоловічок на головній відлетить.",
+        "en": "The launcher now updates itself: when a new version is out, an Update button appears at the top. You can also have a snowball fight: hold the left mouse button on an empty spot, make a snowball and let go mid-swing to knock over the little figure on the home screen."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "v1.18.0",
+      "date": "2026-12-13",
+      "title": {
+        "ru": "Что нового в 1.18",
+        "uk": "Що нового в 1.18",
+        "en": "What's new in 1.18"
+      },
+      "text": {
+        "ru": "Зима пришла в лаунчер: снег ложится на кнопки, его можно смахнуть или поймать курсором, а сверху горит гирлянда. Отключить их можно в «Настройки → Внешний вид → Праздник». А в этом колокольчике теперь собираются сообщения друзей, заявки, приглашения и новости.",
+        "uk": "Зима прийшла в лаунчер: сніг лягає на кнопки, його можна змахнути або впіймати курсором, а згори світиться гірлянда. Вимкнути їх можна в «Налаштування → Зовнішній вигляд → Свято». А в цьому дзвіночку тепер збираються повідомлення друзів, заявки, запрошення й новини.",
+        "en": "Winter is here: snow settles on buttons, and you can sweep it off or catch it with the cursor, while a garland glows at the top. Turn them off in Settings → Appearance → Holiday. This bell now collects friends' messages, requests, invites and news."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
+      "id": "telegram",
+      "date": "2026-12-13",
+      "title": {
+        "ru": "Канал OsyLauncher в Telegram",
+        "uk": "Канал OsyLauncher у Telegram",
+        "en": "OsyLauncher on Telegram"
+      },
+      "text": {
+        "ru": "Новости, новые версии и обратная связь. Идеи и ошибки пишите в комментариях.",
+        "uk": "Новини, нові версії та зворотний зв’язок. Ідеї й помилки пишіть у коментарях.",
+        "en": "News, new versions and feedback. Post ideas and bugs in the comments."
+      },
+      "url": "https://t.me/osylauncher"
+    }
+  ]
+}

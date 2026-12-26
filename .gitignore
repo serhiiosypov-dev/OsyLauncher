@@ -1,0 +1,7 @@
+dist/
+tests/out/
+src-tauri/turn-key.json
+src-tauri/target/
+src-tauri/gen/
+logs/
+*.log

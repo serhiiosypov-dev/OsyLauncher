@@ -1,0 +1,64 @@
+:root { --spring: cubic-bezier(.3, 1.5, .5, 1); --ease-out: cubic-bezier(.2, .8, .2, 1); }
+
+#play:not([hidden]), .page:not([hidden]) { animation: page-in .26s var(--ease-out); }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+.settings-panes > [data-pane]:not([hidden]) { animation: pane-in .22s var(--ease-out); }
+@keyframes pane-in { from { opacity: 0; transform: translateX(10px); } }
+
+.menu:not([hidden]) { animation: menu-in .16s var(--ease-out); transform-origin: top left; }
+.account-menu:not([hidden]), .bell-menu:not([hidden]) { transform-origin: top right; }
+@keyframes menu-in { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
+.menu-item { transition: background .12s, padding-left .14s var(--ease-out); }
+.menu-item:hover:has(.px), .menu-item:focus-visible:has(.px) { padding-left: 11px; }
+
+dialog[open] { animation: dialog-in .26s var(--spring); }
+dialog[open]::backdrop { animation: fade-in .2s ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+.toast { animation: toast-in .32s var(--spring); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(40px) scale(.96); } }
+
+nav button .px, .settings-nav .px { transition: transform .18s var(--spring), opacity .15s; }
+nav button:hover .px, .settings-nav button:hover .px { transform: translateY(-2px) rotate(-5deg); }
+nav button.on .px, .settings-nav button.on .px { animation: icon-hop .42s var(--spring); }
+@keyframes icon-hop { 30% { transform: translateY(-5px) scale(1.12); } 60% { transform: translateY(0) scale(.96); } }
+
+.build { transition: background .14s, transform .18s var(--spring); }
+.build:hover { transform: translateX(3px); }
+.build .slot img { transition: transform .2s var(--spring); }
+.build:hover .slot img { transform: rotate(-6deg) scale(1.08); }
+.build.on::before { animation: build-mark .3s var(--spring); transform-origin: center; }
+@keyframes build-mark { from { transform: scaleY(0); } }
+.builds-import .px { transition: transform .2s var(--spring); }
+.builds-import:hover .px { transform: translateY(2px); }
+
+.build-links .px { transition: transform .18s var(--spring); }
+.build-links .ghost:hover .px { transform: translateY(-2px) scale(1.12); }
+
+.play { position: relative; overflow: hidden; isolation: isolate; }
+.play::after { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; z-index: -1; pointer-events: none; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .28), transparent); transform: skewX(-18deg); opacity: 0; }
+.play:hover:enabled::after { animation: shine .9s ease-out; }
+@keyframes shine { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+
+.theme-swatch i { transition: transform .18s var(--spring), outline-color .15s; }
+.theme-swatch:hover i { transform: translateY(-3px); }
+.theme-swatch.on i { animation: icon-hop .4s var(--spring); }
+.font-swatch.on { animation: swatch-pick .32s var(--spring); }
+@keyframes swatch-pick { 40% { transform: scale(1.04); } }
+
+input[type=checkbox]::before { transition: transform .22s var(--spring), background .15s; }
+.switch button { transition: background .14s, color .14s; }
+.switch button.on { animation: swatch-pick .28s var(--spring); }
+
+.update-bar:not([hidden]) { animation: update-in .4s var(--spring); }
+@keyframes update-in { from { opacity: 0; transform: translate(-50%, -24px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.recolor, body.recolor *:not(canvas) { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+}
+.empty-card { animation: page-in .3s var(--ease-out); }
+.empty-card > .px { animation: icon-hop .5s .15s var(--spring) both; }
+.icon-action .px { transition: transform .18s var(--spring); }
+.icon-action:hover .px { transform: translateY(-2px) scale(1.1); }
