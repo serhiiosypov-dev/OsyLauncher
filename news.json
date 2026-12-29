@@ -1,6 +1,21 @@
 {
   "news": [
     {
+      "id": "v5.1.0",
+      "date": "2026-12-30",
+      "title": {
+        "ru": "Что нового в 5.1.0",
+        "uk": "Що нового в 5.1.0",
+        "en": "What’s new in 5.1.0"
+      },
+      "text": {
+        "ru": "«Копать и строить» сильно похорошела: тени падают от солнца, блоки раскалываются на куски, взрывы с огнём и дымом. Мобы стали меньше, а удар теперь надо копить, как в Minecraft. Рельсы соединяются на склонах. Если друг далеко, у края экрана видно, где он. Чат можно листать, а клавиша C включает умный курсор: он сам находит ближайший блок. Блоки и предметы называются так же, как в Minecraft. Если вас засыпало песком или замуровали, вы останетесь на месте и сможете выкопаться. А в самом Minecraft снова видно скины друзей.",
+        "uk": "«Копати й будувати» дуже погарнішала: тіні падають від сонця, блоки розколюються на шматки, вибухи з вогнем і димом. Моби стали меншими, а удар тепер треба накопичувати, як у Minecraft. Рейки з’єднуються на схилах. Якщо друг далеко, біля краю екрана видно, де він. Чат можна гортати, а клавіша C вмикає розумний курсор: він сам знаходить найближчий блок. Блоки й предмети називаються так само, як у Minecraft. Якщо вас засипало піском або замурували, ви залишитеся на місці й зможете викопатися. А в самому Minecraft знову видно скіни друзів.",
+        "en": "“Dig and build” looks much better: the sun casts shadows, blocks break into pieces, explosions have fire and smoke. Mobs are smaller, and a hit now needs time to charge, like in Minecraft. Rails join on slopes. If a friend is far away, the edge of the screen shows where they are. The chat scrolls, and the C key turns on a smart cursor that finds the nearest block by itself. Blocks and items have the same names as in Minecraft. If sand buries you or friends wall you in, you stay where you are and can dig yourself out. And friends’ skins show up in Minecraft again."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
       "id": "v5.0.0",
       "date": "2026-12-27",
       "title": {
