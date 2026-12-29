@@ -33,8 +33,6 @@
 
 Скачайте установщик со [страницы релизов](https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest) и запустите. Нужна Windows 10 или 11.
 
-Как собрать из исходников, написано в [DEVELOPMENT-RU.md](DEVELOPMENT-RU.md).
-
 ## Данные и лицензия
 
 Рекламы, аналитики и своего сервера у лаунчера нет. Подробнее в [политике конфиденциальности](PRIVACY.md).
