@@ -1,6 +1,21 @@
 {
   "news": [
     {
+      "id": "v5.2.0",
+      "date": "2026-12-30",
+      "title": {
+        "ru": "Что нового в 5.2.0",
+        "uk": "Що нового в 5.2.0",
+        "en": "What’s new in 5.2.0"
+      },
+      "text": {
+        "ru": "«Копать и строить» не узнать: закаты и облака, горы вдали, солнечные лучи, тени от человечков и мобов, падающие листья и светлячки. Блоки стали объёмными и меньше, а человечек рядом с ними такого же роста, как в Minecraft. Огонь теперь живой: дымит, перекидывается на траву, деревья и доски и сжигает их. Потушить его можно одним ударом, водой или дождём. Вода и лава текут по-настоящему: ищут спуск, падают струёй, сносят по течению, а пролитая лава поджигает доски. Текстуры блоков нарисованы заново. Все мобы и дракон теперь объёмные, а человечки сгибают колени и локти. Человечки смотрят туда, где курсор, а эмоции видно на лице. У них теперь две руки, а факел в любой из них освещает дорогу. Появились рывок (дважды A или D), серия из трёх ударов и шаг крадучись на Ctrl. Клавиша Esc ставит игру на паузу, там же громкость и все настройки графики. Еда теперь на V, а F перекладывает предмет в другую руку. К друзьям теперь проще зайти. Лаунчер дольше пробует соединиться напрямую и повторяет попытки, а если не вышло, идёт через реле, в том числе там, где сеть пропускает только обычный интернет. Во вкладке «Друзья» видно, какая у вас связь и какая задержка.",
+        "uk": "«Копати й будувати» не впізнати: заходи сонця й хмари, гори вдалині, сонячні промені, тіні від чоловічків і мобів, листя, що падає, і світлячки. Блоки стали об’ємними й меншими, а чоловічок поруч із ними такого ж зросту, як у Minecraft. Вогонь тепер живий: димить, перекидається на траву, дерева й дошки та спалює їх. Загасити його можна одним ударом, водою або дощем. Вода й лава течуть по-справжньому: шукають спуск, падають струменем, зносять за течією, а розлита лава підпалює дошки. Текстури блоків намальовано заново. Усі моби й дракон тепер об’ємні, а чоловічки згинають коліна й лікті. Чоловічки дивляться туди, де курсор, а емоції видно на обличчі. У них тепер дві руки, а смолоскип у будь-якій з них освітлює дорогу. З’явилися ривок (двічі A або D), серія з трьох ударів і тихий крок на Ctrl. Клавіша Esc ставить гру на паузу, там само гучність і всі налаштування графіки. Їжа тепер на V, а F перекладає предмет в іншу руку. До друзів тепер простіше зайти. Лаунчер довше пробує з’єднатися напряму й повторює спроби, а якщо не вийшло, іде через реле, зокрема там, де мережа пропускає лише звичайний інтернет. У вкладці «Друзі» видно, який у вас зв’язок і яка затримка.",
+        "en": "“Dig and build” looks like a new game: sunsets and clouds, mountains far away, sun rays, shadows of people and mobs, falling leaves and fireflies. Blocks are 3D and smaller, and people next to them are as tall as in Minecraft. Fire is alive now: it smokes, spreads to grass, trees and planks and burns them down. One hit, water or rain puts it out. Water and lava really flow: they look for a way down, fall in streams and carry you along, and spilled lava sets planks on fire. Block textures are drawn anew. All mobs and the dragon are 3D now, and people bend their knees and elbows. People look where the cursor is, and emotes show on their faces. They have two hands now, and a torch in either of them lights the way. There is a dash (press A or D twice), a series of three hits and sneaking with Ctrl. Esc pauses the game, with volume and every graphics setting there. Eating is on V now, and F moves an item to the other hand. It is easier to join friends now. The launcher tries longer to connect directly and repeats the attempts, and if that fails it goes through a relay, even on networks that only let ordinary web traffic through. The Friends tab shows what kind of connection you have and its delay."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
       "id": "v5.1.0",
       "date": "2026-12-30",
       "title": {
