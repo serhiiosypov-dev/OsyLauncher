@@ -1,6 +1,21 @@
 {
   "news": [
     {
+      "id": "v5.3.0",
+      "date": "2026-12-31",
+      "title": {
+        "ru": "Что нового в 5.3.0",
+        "uk": "Що нового в 5.3.0",
+        "en": "What’s new in 5.3.0"
+      },
+      "text": {
+        "ru": "Большое обновление «Копать и строить». Новый босс, огромный вождь гоблинов. Сделайте рог и протрубите в него под открытым небом. Боевые цепи. Щелчок бьёт издалека, а если держать правую кнопку, герой крутит цепь вокруг себя. Арбалет и трезубец, который возвращается в руку. Новые мобы: ведьма, утопленник, рыцарь, гоблин, голем, лошадь, волк, пчела и рыбы. На лошади можно ездить. Деревни, шахты, комнаты с ловушками и лагеря гоблинов. В старых мирах они появятся там, где вы ещё не были. Больше 70 новых блоков: черепица, мрамор, паркет, обои, неон, батут, конвейер, шипы. Путевые камни, между ними можно переноситься. Рамки для предметов, стойки для брони и ульи с мёдом. Четыре уровня сложности. Можно включить, чтобы вещи не терялись после гибели. Клавиша X. Подойдите вплотную к дому, и герой обойдёт его. Так же можно войти в портал и выйти из него. Мобы больше не видят вас сквозь стены, пол и крышу. Мобы не появляются в домах. Если убить жителя, новый на его место не придёт. Лава и высокий тростник рисуются без щелей. Инвентарь, пауза и другие окна игры сделаны заново. В «Копать и строить» 5.3.0 и более старые версии вместе не играют. Обновиться нужно всем.",
+        "uk": "Велике оновлення «Копати й будувати». Новий бос, величезний вождь гоблінів. Зробіть ріг і просурміть у нього просто неба. Бойові ланцюги. Клік б’є здалеку, а якщо тримати праву кнопку, герой крутить ланцюг навколо себе. Арбалет і тризуб, який повертається в руку. Нові моби: відьма, потопельник, лицар, гоблін, голем, кінь, вовк, бджола й риби. На коні можна їздити. Села, шахти, кімнати з пастками й табори гоблінів. У старих світах вони з’являться там, де ви ще не були. Понад 70 нових блоків: черепиця, мармур, паркет, шпалери, неон, батут, конвеєр, шипи. Шляхові камені, між ними можна переноситися. Рамки для предметів, стійки для броні й вулики з медом. Чотири рівні складності. Можна ввімкнути, щоб речі не губилися після загибелі. Клавіша X. Підійдіть впритул до будинку, і герой обійде його. Так само можна увійти в портал і вийти з нього. Моби більше не бачать вас крізь стіни, підлогу й дах. Моби не з’являються в будинках. Якщо вбити жителя, новий на його місце не прийде. Лава й висока тростина малюються без щілин. Інвентар, пауза та інші вікна гри зроблені наново. У «Копати й будувати» 5.3.0 і старіші версії разом не грають. Оновитися треба всім.",
+        "en": "A big update of “Dig and build”. A new boss, a huge goblin chief. Craft a horn and blow it under the open sky. Battle chains. A click hits from afar, and holding the right button spins the chain around you. A crossbow, and a trident that comes back to your hand. New mobs: witch, drowned, knight, goblin, golem, horse, wolf, bee and fish. You can ride the horse. Villages, mines, trap rooms and goblin camps. In old worlds they appear where you have not been yet. More than 70 new blocks: roof tiles, marble, parquet, wallpaper, neon, a trampoline, a conveyor, spikes. Waystones that let you travel between them. Item frames, armor stands and beehives with honey. Four difficulty levels. You can also choose to keep your items after death. The X key. Step right up to a house and the hero goes round it. It also takes you into a portal and out of it. Mobs no longer see you through walls, floors and roofs. Mobs do not appear in houses. If you kill a villager, a new one does not come. Lava and tall sugar cane are drawn without gaps. The inventory, the pause screen and other game windows are made anew. In “Dig and build”, 5.3.0 and older versions do not play together, so everyone needs to update."
+      },
+      "url": "https://github.com/serhiiosypov-dev/OsyLauncher/releases/latest"
+    },
+    {
       "id": "v5.2.0",
       "date": "2026-12-30",
       "title": {
